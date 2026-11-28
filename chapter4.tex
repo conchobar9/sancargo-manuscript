@@ -347,9 +347,9 @@ The tests reported in the rest of this chapter are the unit tests, the system te
         \hline
         \textbf{Label} & \textbf{Used for} & \textbf{Meaning} \\
         \hline
-        Pass & Unit tests, system cases, beta tasks & The actual result matched the expected result written before the test. A system case on a physical device is a Pass only when all five rounds succeeded. \\
+        Pass & Unit tests, system cases, beta tasks & The actual result matched the expected result written before the test. A unit test or a system case (alpha testing) was run by the proponents in five rounds and is a Pass only when all five runs passed with no issue or error (5 of 5, or 100\%). A beta task had a single round and is a Pass when it gave the expected result in that round. \\
         \hline
-        Fail & Unit tests, system cases, beta tasks & The actual result differed from the expected result. Every Fail is entered in the defect log with a severity (Section~\ref{sec:phases}); a beta tester also writes what was seen instead. \\
+        Fail & Unit tests, system cases, beta tasks & The actual result differed from the expected result. A unit test or a system case is a Fail when 100\% was not reached, that is, when at least one of the five runs failed or had an error. A beta task is a Fail when it gave a different result in its single round. Every Fail is entered in the defect log with a severity (Section~\ref{sec:phases}); a beta tester also writes what was seen instead. \\
         \hline
         Skipped & Unit tests & The test did not run because an input it needs was not supplied. It is neither a Pass nor a Fail. \\
         \hline
@@ -366,7 +366,7 @@ A Pass means that the application behaved as the expected result said, in the se
 
 \section{Alpha Testing: Unit Testing}
 \label{sec:unit-results}
-Unit testing was run with \texttt{flutter test} and the Cloud Functions test suite. All 390 Flutter tests passed on the final build, with no failures and none skipped, which is a 100\% pass rate. All nine Cloud Functions verification scripts were run on the final build and all passed (matchRide, geofence, Places, Ride Tokens, Routes API, alternative drop-off ranking, the Firestore and Storage security rules, and the fuel price parser). Table~\ref{tab:unit} shows the Flutter tests by area.
+Unit testing was run with \texttt{flutter test} and the Cloud Functions test suite. The unit tests were run in five rounds, and all 390 Flutter tests passed in every round of the final build, with no failures and none skipped, which is a 100\% pass rate (5 of 5 runs). All nine Cloud Functions verification scripts were run on the final build and all passed (matchRide, geofence, Places, Ride Tokens, Routes API, alternative drop-off ranking, the Firestore and Storage security rules, and the fuel price parser). Table~\ref{tab:unit} shows the Flutter tests by area.
 
 \begin{table}[htbp]
     \centering
@@ -390,7 +390,7 @@ Unit testing was run with \texttt{flutter test} and the Cloud Functions test sui
 
 \section{Alpha Testing: System Testing}
 \label{sec:system-results}
-System testing ran 32 cases. On the emulator, all 32 passed on the first run, with none failed (a 100\% first-run pass rate). On the three physical devices (a Samsung Galaxy A06 5G, an iPhone 17, and an iPhone 15 Pro Max), each case was run in five rounds and passed only when all five rounds succeeded. All 32 cases passed on the Android phone. The iPhones could not receive push notifications, because the proponents used free Apple IDs (Section~\ref{sec:scope}), so the four notification cases (S-E1 to S-E4) could not be tested on them and are marked N/A. The other 28 cases passed on both iPhones, with none failed. Three cases (S-B5, S-B7, and S-D2) were run for one round only. Table~\ref{tab:system} shows the results by area.
+System testing ran 32 cases, and each case was run in five rounds and passed only when all five rounds passed with no issue or error. On the emulator, all 32 cases passed, with none failed (5 of 5 rounds, or 100\%). On the three physical devices (a Samsung Galaxy A06 5G, an iPhone 17, and an iPhone 15 Pro Max), all 32 cases passed on the Android phone. The iPhones could not receive push notifications, because the proponents used free Apple IDs (Section~\ref{sec:scope}), so the four notification cases (S-E1 to S-E4) could not be tested on them and are marked N/A. The other 28 cases passed on both iPhones, with none failed. Three cases (S-B5, S-B7, and S-D2) were the exception and were run for one round only (Section~\ref{sec:alpha-limits}). Table~\ref{tab:system} shows the results by area.
 
 \begin{table}[htbp]
     \centering
@@ -439,7 +439,7 @@ Table~\ref{tab:measure} gives the measurements recorded during system testing. R
 
 The app sizes in Table~\ref{tab:measure} are those of the release builds, as read from the storage settings of each phone: 199~MB on the Android phone and 197~MB on the iPhones.
 
-\subsection{Limits Found}
+\subsection{Limits Found}\label{sec:alpha-limits}
 The main limit found in alpha testing was the difficulty of performing matched rides with physical devices. Matching needs a driver and a passenger device in the right places at the same time. Three cases that need such rides (S-B5, S-B7, and S-D2) were run for one round only, against five rounds for the other cases. Each round of these cases needed a driver to drive a vehicle with a passenger device in the matching area, and the proponents limited it to one round to save fuel and time.
 
 \section{Beta Testing}
@@ -447,7 +447,7 @@ The main limit found in alpha testing was the difficulty of performing matched r
 Twelve volunteers were recruited and all twelve finished the feedback survey. Each tester used one physical device with SanCarGo installed, taken from the ten devices in Table~\ref{tab:betadevices}, and two Android emulators, one playing the passenger and one the driver. The physical device was used for the tasks that did not involve inbound or outbound trips, and the emulators were used for the trips. The iPhones could not show push notifications (Section~\ref{sec:scope}), so the testers tried the notification and chat tasks on the emulators, which can receive them. Only four iPhones were available, so the iOS testers shared devices. The testers signed up themselves, using dummy accounts in the USC email domain (usc.edu.ph) whose credentials the proponents gave them. The average session lasted 40 minutes, against the 45 minutes planned. Eleven of the twelve testers (91.7\%) never use ridesharing applications, and one (8.3\%) sometimes does, so most ratings come from people new to this kind of application.
 
 \subsection{Task Results}
-Overall, all of the task results recorded as Pass or Fail were Pass (201 of 201, or 100\%), above the 80\% target of Table~\ref{tab:betapass}. All of the required tasks (T1 to T3 and W1 to W11) were reported as Pass by every tester. Of the optional tasks (O1 to O3), 91.7\% were reported as Pass and 8.3\% as Could not try (three task results in total), which are left out of the pass rate as Table~\ref{tab:resultlabels} states. No crashes were reported, so the condition of no crash on the core tasks was met.
+Each tester did each task once, in a single round, so a Pass or a Fail refers to that one round. Overall, all of the task results recorded as Pass or Fail were Pass (201 of 201, or 100\%), above the 80\% target of Table~\ref{tab:betapass}. All of the required tasks (T1 to T3 and W1 to W11) were reported as Pass by every tester. Of the optional tasks (O1 to O3), 91.7\% were reported as Pass and 8.3\% as Could not try (three task results in total), which are left out of the pass rate as Table~\ref{tab:resultlabels} states. No crashes were reported, so the condition of no crash on the core tasks was met.
 
 \subsection{Experience Ratings}
 Testers rated seven statements about their experience from 1 (strongly disagree) to 5 (strongly agree). Table~\ref{tab:beta-ratings} gives the averages. All were above 4. The highest was the understanding of why location and microphone access are requested (4.6), and the lowest was the readability of the screens and the map (4.1).
