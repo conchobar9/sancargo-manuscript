@@ -1,0 +1,39 @@
+% Appendix: Project Checking Strategy
+\chapter{Project Checking Strategy}\label{app:checking}
+\indent Following the panelists' instruction, the project checking was a live demonstration of actual ride activity (pickup, driving, and drop-off) with the participants physically present, so the proponents and panelists could observe system behavior, user interaction, and backend updates concurrently. All of it was done inside the USC-TC campus. The participants were drawn from the UAT participants rather than from a separately recruited group. The project checking was held between November 30 and December 4, 2026, in one of the Computer Engineering classrooms or laboratories on the second floor of the Bunzel building, and it followed the safety protocol of Section~\ref{sec:uat-safety}. The pickup and drop-off places of the demonstration were campus buildings: the inbound trip was built around SAS, which was the pickup point of the inbound trip, and the outbound trip started at the Bunzel building and ended at SAFAD and SAS.
+
+\indent The demonstration followed the structured roles below:
+\begin{itemize}
+    \item Two (2) Student-Drivers proceeded through the registration, logged in to their dashboard menu, and navigated through the app’s driver dashboard.
+    \item Four (4) Student-Passengers also registered and logged in through their respective user flow, viewing their version of the dashboard post-verification.
+    \item The Proponents managed the approval of all participant registrations using the admin dashboard and monitored backend data changes via Firebase.
+\end{itemize}
+
+\vspace{1em}
+\indent The simulation was divided into two major trip scenarios:
+
+\section[Inbound Trip (iOS -- Driver A)]{Inbound Trip (iOS -- Driver A)}
+\vspace{1em}
+    \begin{enumerate}
+        \item Driver A started at SAFAD, which is outside the Bunzel geofence, and initiated a rideshare trip using an Apple device.
+        \item During the trip, Driver A intentionally deviated from the assigned route, using the campus roads only.
+        \item The app triggered automatic rerouting through Google Maps.
+        \item The AI model activated and rated the sound in the vehicle as ``Lively''.
+        \item The system matched Driver A with Passenger A, whose mood preference was also Lively.
+        \item Driver A picked up Passenger A at SAS.
+        \item Passenger B, who preferred Calm, was not matched with the Lively driver, so the request stayed unmatched. After waiting about two minutes, Passenger B was prompted to change the mood preference and chose Lively (Section~\ref{sec:moodmatch}). Driver A could then see the request and picked up Passenger B at SAS.
+        \item The driver completed the trip, arriving at the Bunzel building with both passengers.
+    \end{enumerate}
+
+\section[Outbound Trip (Android -- Driver B)]{Outbound Trip (Android -- Driver B)}
+\vspace{1em}
+    \begin{enumerate}
+        \item Driver B started at the Bunzel building, inside the geofence, and initiated an outbound rideshare trip using an Android device.
+        \item The AI model activated and detected a ``Calm'' mood.
+        \item Driver B was matched with Passenger C, who preferred Calm and was waiting in the Bunzel building, and picked Passenger C up there.
+        \item The system detected no match with Passenger D, who had no stated preference and whose destination was not aligned with the route of Driver B.
+        \item Passenger D was also picked up in the Bunzel building, to test the ride inclusion logic.
+        \item Driver B completed the ride by dropping off Passenger C at SAFAD and then Passenger D at SAS.
+    \end{enumerate}
+
+\indent This structured testing process ensured all key system components—registration flows, admin controls, routing and rerouting mechanisms, AI-based mood detection, and match compatibility—were executed in observable and verifiable conditions. The test also provided a qualitative basis for evaluating the app’s tolerance for imperfect match cases and real-world variability.
