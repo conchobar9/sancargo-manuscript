@@ -210,7 +210,7 @@ The driver will start at the RH Building, outside the geofence, so the applicati
 The two RH passengers (Scenario K) will be the first pickup and will travel the whole shared distance, so they will split the first-passenger value equally.
 
 \section{Ride Token Reference}\label{sec:chk-tokens}
-The expected values will be recomputed on the day from the live fuel price, the route lengths measured by the application, and the vehicle category of the car. Table~\ref{tab:chk-tokens} shows the same values as Scenarios M and N of Section~\ref{sec:tokens}, which use a fuel price of PHP 52 per liter and a vehicle of 12~km/L, and a first passenger who gets off 0.60~km from the Bunzel Lobby on Trip 1.
+The expected values will be recomputed on the day from the live fuel price, the route lengths measured by the application, and the vehicle category of the car. Table~\ref{tab:chk-tokens} shows the same values as Scenarios M and N of Section~\ref{sec:tokens}, which use a gasoline price of PHP 68.16 per liter and a vehicle of 12~km/L, and a first passenger who gets off 0.60~km from the Bunzel Lobby on Trip 1.
 
 \begin{longtable}{|c|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|>{\raggedright\arraybackslash}p{.31\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|}
 \caption{Expected Ride Tokens of the Two Trips}\label{tab:chk-tokens}\\
@@ -222,13 +222,13 @@ The expected values will be recomputed on the day from the live fuel price, the 
 \textbf{Trip} & \textbf{Who (A / B)} & \textbf{Point} & \textbf{Rule} & \textbf{Expected} \\
 \hline
 \endhead
-1 & Ad1 / V1 (first passenger, leaves early) & RH Building, exit at 0.60 km & Fuel cost on the distance driven, divided by 5 & 0.52 \\
+1 & Ad1 / V1 (first passenger, leaves early) & RH Building, exit at 0.60 km & Fuel cost on the distance driven, divided by 5 & 0.69 \\
 \hline
 1 & Pn1 / V3 & USC TC Portal (regular) & $0.14 / (0.60 - 0.14)$ & 0.31 \\
 \hline
 1 & Ad2, Pn2 / V2, V4 & Early drop-offs & Flat rate, 1 each & 2.00 \\
 \hline
-2 & Ad1, Ad2 / V1, V2 & RH Building (whole distance) & First-passenger value shared equally & 0.57 in total \\
+2 & Ad1, Ad2 / V1, V2 & RH Building (whole distance) & First-passenger value shared equally & 0.74 in total (0.37 each) \\
 \hline
 2 & Pn2 / V4 & SMED/Dorm & $0.45 / (0.65 - 0.45)$ & 2.25 \\
 \hline
