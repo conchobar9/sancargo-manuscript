@@ -917,30 +917,17 @@ Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens w
 
 \subsection{Admin}
 \label{sec:flow-admin}
-Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in with secure credentials, and the dashboard shows how many items are waiting for a decision (Figure~\ref{fig:ui-admin}a). From the dashboard, the administrator has access to the following sections:
+Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in with secure credentials, and the dashboard shows how many items are waiting for a decision. From the dashboard, the administrator has access to the following sections:
 \begin{itemize}
-    \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying (Figure~\ref{fig:ui-admin}b). Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
-    \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised (Figure~\ref{fig:ui-admin}c).
-    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim (Figure~\ref{fig:ui-admin}d).
-    \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines (Figure~\ref{fig:ui-admin}g).
-    \item Ride Points: Admins maintain the approved pickup and drop-off points (Figure~\ref{fig:ui-admin}e).
-    \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap (Figure~\ref{fig:ui-admin}f).
+    \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying. Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
+    \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised.
+    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim.
+    \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines.
+    \item Ride Points: Admins maintain the approved pickup and drop-off points.
+    \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap.
 \end{itemize}
 
     \flowsplit{Admin Menu}{fig: admin menu}{admin}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot[0.27\textwidth]{admin-dashboard}{(a) Dashboard}\hfill
-        \uishot[0.27\textwidth]{admin-registrations}{(b) Registrations}\hfill
-        \uishot[0.27\textwidth]{admin-reports}{(c) Reports and alerts}\\[6pt]
-        \uishot[0.27\textwidth]{admin-token-claim}{(d) Token claim}\hfill
-        \uishot[0.27\textwidth]{admin-ride-points}{(e) Ride Points}\hfill
-        \uishot[0.27\textwidth]{admin-fuel-price}{(f) Fuel Price}\\[6pt]
-        \uishot[0.27\textwidth]{admin-ridelogs-expanded}{(g) Ride Logs}
-        \caption{Screens of the Admin flow}
-        \label{fig:ui-admin}
-    \end{figure}
 
 This flow ensures that a central authority maintains order, enforces safety protocols, and provides accountability within the USC student ridesharing ecosystem.
 
@@ -1062,7 +1049,7 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
     \item \textbf{Read the trip.} The function loads every ride of the trip from Firestore. Every ride must belong to the calling driver, must be completed, and must have pickup and drop-off coordinates. The function also reads whether the trip is inbound or outbound.
     \item \textbf{Separate the early drop-offs.} A passenger who left before the final drop-off is an early drop-off. Such a passenger is not measured, earns the flat 1 Ride Token, and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees them. The first passenger of an outbound trip is priced like a regular rider if that passenger leaves early, and the distance is measured to where the passenger actually got off. The first passenger is the one with the earliest pickup time on the request. On an inbound trip every early drop-off earns the flat token.
-    \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price.
+    \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price. Where the price comes from is described after these steps (Figures~\ref{fig:fuel-doe-page} to~\ref{fig:fuel-sync-alert}).
     \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip (Figure~\ref{fig:token-legs}). The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
     \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
     \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared (eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, Table~\ref{tab:efficiency}). The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator of 5 gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
@@ -1070,6 +1057,48 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review} (Figure~\ref{fig:token-ledger-doc}). It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens. The function runs from the \texttt{asia-southeast1} region (Figure~\ref{fig:token-function}).
     \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown (Figures~\ref{fig:token-admin-card} and~\ref{fig:token-admin-early}). The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:token-history}).
 \end{enumerate}
+
+\textit{Where the fuel price comes from.} The price is the weekly price of the Philippine DOE for Cebu City, and it is read entirely on the server. The phone never reads or sends a price. The proposal named the Global Petrol Prices API as the source of the fuel price. The system uses the DOE instead because the DOE is a government source and needs no API key. Every day at 2:00 p.m. Manila time, a scheduled function reads the DOE page of the Visayas pump prices~\cite{doeVisayasPumpPrices} (Figure~\ref{fig:fuel-doe-page}) and looks for the newest weekly report, because the DOE does not always post on the same day. The function reads the Cebu City rows for RON 91 gasoline and for diesel in that report~\cite{doeWeeklyReport} (Figure~\ref{fig:fuel-doe-report}). If the report prints a Cebu City Common Price for the week, the common price is used. If it does not, the median of the individual retailer prices that the report lists for Cebu City is used, and a station range such as 76.4 to 78.5 counts as its midpoint. The result is stored in \texttt{config/fuel\_price} with the week it covers, the basis that was used, and the source (Figure~\ref{fig:fuel-config-doc}). The admin Fuel Price screen shows the same values and a button to refresh the price by hand (Figure~\ref{fig:fuel-admin}).
+
+A parsed price must be a positive number under PHP 300 per liter. If the page, the file, or the parse fails, or if the week is not newer than the stored one, the sync counts as failed. The stored price is then left untouched, and the last good week keeps being used. The outcome of every attempt is recorded, and when a sync newly fails every approved administrator receives an alert (Figure~\ref{fig:fuel-sync-alert}), so that a stuck price is noticed. The price used for a claim is saved on that claim, so an award can be reproduced later even after the weekly price changes.
+
+\TODO{Supply the screenshots fig-fuel-doe-page, fig-fuel-doe-report (a week with a Common Price), fig-fuel-doe-report-median (a week without one), and fig-fuel-config-doc (images/ui folder), and optionally fig-fuel-sync-alert. The captions of the two DOE screenshots give 29 November 2026 as the retrieval date, so change it if the screenshots are taken on another day. Show no user IDs, names, or emails.}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.85\textwidth]{fig-fuel-doe-page}{}
+    \caption{The page of the DOE that lists the weekly reports of the Visayas pump prices, which the system reads. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
+    \label{fig:fuel-doe-page}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.85\textwidth]{fig-fuel-doe-report}{(a) A week with a Cebu City Common Price, which is used}\\[8pt]
+    \uishot[0.85\textwidth]{fig-fuel-doe-report-median}{(b) A week without a Common Price, where the median of the Cebu City retailer prices is used}
+    \caption{The prices that the system extracts from a weekly report, with the Cebu City rows for RON 91 gasoline and for diesel highlighted. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
+    \label{fig:fuel-doe-report}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{admin-fuel-price}{}
+    \caption{The admin Fuel Price screen, with the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button}
+    \label{fig:fuel-admin}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.80\textwidth]{fig-fuel-config-doc}{}
+    \caption{The \texttt{config/fuel\_price} document in the Firebase console, with the prices, the two bases, the week, the city, and the source}
+    \label{fig:fuel-config-doc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-fuel-sync-alert}{}
+    \caption{The alert that every approved administrator receives when a fuel price sync newly fails}
+    \label{fig:fuel-sync-alert}
+\end{figure}
 
 \begin{figure}[htbp]
     \centering
