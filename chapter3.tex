@@ -968,7 +968,7 @@ The ceilings above are enforced on the server. The driver's running total cannot
 
 \vspace{1em}
 
-To better understand the scheme, the following example scenarios are provided. They use a fuel price of PHP 52 per liter, the example price used in the original proposal, and a driver who declared the mid-size SUV category (12~km/L, Table~\ref{tab:efficiency}). The vehicle category matters: the same 11~km trip earns about 2.08 Ride Tokens for a scooter and 9.54 for this SUV, so reaching the semester cap takes between about 32 and 145 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to M are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips, like the rides of the controlled testing, with the distances between campus buildings: about 0.5~km from the RH Building to the Bunzel building, about 0.4~km from the Bunzel building to SAFAD, and about 0.1~km from the MR Hall to the chapel. Scenario M uses assumed pickup points along the 0.5~km trip. These four scenarios show how the scheme behaves in the controlled testing; they are not examples of the Ride Tokens earned in real-life commuting, which is the setting the scheme was designed for and is illustrated by Scenarios A to I.
+To better understand the scheme, the following example scenarios are provided. They use a fuel price of PHP 52 per liter, the example price used in the original proposal, and a driver who declared the mid-size SUV category (12~km/L, Table~\ref{tab:efficiency}). The vehicle category matters: the same 11~km trip earns about 2.08 Ride Tokens for a scooter and 9.54 for this SUV, so reaching the semester cap takes between about 32 and 145 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to N are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips, like the rides of the controlled testing, with the distances between campus buildings: about 0.65~km from the RH Building to the Bunzel building, about 0.4~km from the Bunzel building to SAFAD, and about 0.1~km from the MR Hall to the chapel. Scenario M uses the pickup points RH Building, SMED/Dorm (0.45~km), and USC TC Portal (0.14~km), and Scenario N uses the same trip in the outbound direction. These five scenarios show how the scheme behaves in the controlled testing; they are not examples of the Ride Tokens earned in real-life commuting, which is the setting the scheme was designed for and is illustrated by Scenarios A to I.
 
 \vspace{1em}
 \noindent\textit{Scenario A: Long-Distance Carpooler (11 km one way)}
@@ -1180,17 +1180,17 @@ The driver of the mid-size SUV starts an outbound trip from the Bunzel building 
 \end{itemize}
 
 \vspace{1em}
-\noindent\textit{Scenario J: A Campus-Length Trip (0.5 km)}\\\textit{[Controlled setting, demonstration only]}
+\noindent\textit{Scenario J: A Campus-Length Trip (0.65 km)}\\\textit{[Controlled setting, demonstration only]}
 \begin{itemize}
-    \item A Student Driver takes Student Passenger A on an inbound trip of 0.5 km from the RH Building to the Bunzel building.
-    \item Fuel consumption: 0.5/12 $\approx$ 0.042 L.
+    \item A Student Driver takes Student Passenger A on an inbound trip of 0.65 km from the RH Building to the Bunzel building.
+    \item Fuel consumption: 0.65/12 $\approx$ 0.054 L.
     \item Applying the Ride Token Regulator:
     \[
-    \frac{52 \times (0.5/12)}{5} \approx 0.44 \text{ Ride Tokens per trip}
+    \frac{52 \times (0.65/12)}{5} \approx 0.57 \text{ Ride Tokens per trip}
     \]
     \item To reach the semester ceiling of 300 Ride Tokens:
     \[
-    \frac{300}{0.44} \approx 682 \text{ trips}
+    \frac{300}{0.57} \approx 526 \text{ trips}
     \]
     \item A campus trip earns far less than a commute of 11 km, so the ceiling is not reached in a short period of campus testing.
     \item Other pairs of campus points give even less: the 0.4 km from the Bunzel building to SAFAD earns about 0.35 Ride Tokens, and the 0.1 km from the MR Hall to the chapel earns about 0.09.
@@ -1199,12 +1199,12 @@ The driver of the mid-size SUV starts an outbound trip from the Bunzel building 
 \vspace{1em}
 \noindent\textit{Scenario K: Two Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
 \begin{itemize}
-    \item Passenger A and Passenger B board at the same campus building and travel to the same destination, 0.5 km away.
-    \item The full value of the trip is 0.44 Ride Tokens (Scenario J), shared equally:
+    \item Passenger A and Passenger B board at the same campus building and travel to the same destination, 0.65 km away.
+    \item The full value of the trip is 0.57 Ride Tokens (Scenario J), shared equally:
     \[
-    \frac{0.44}{2} = 0.22 \text{ Ride Tokens each}
+    \frac{0.57}{2} \approx 0.29 \text{ Ride Tokens each}
     \]
-    \item The driver earns 0.44 Ride Tokens in total.
+    \item The driver earns 0.57 Ride Tokens in total.
 \end{itemize}
 
 \vspace{1em}
@@ -1212,21 +1212,34 @@ The driver of the mid-size SUV starts an outbound trip from the Bunzel building 
 \begin{itemize}
     \item On the inbound trip of Scenario J, the passenger asks to get off before the destination, and the driver confirms.
     \item The early drop-off earns the flat rate of 1 Ride Token, whatever the length of the ride.
-    \item If the passenger had stayed until the destination, the award would have been 0.44 Ride Tokens. On a short ride, the flat rate pays more than the fuel formula, which is the trade-off accepted for early drop-offs.
+    \item If the passenger had stayed until the destination, the award would have been 0.57 Ride Tokens. On a short ride, the flat rate pays more than the fuel formula, which is the trade-off accepted for early drop-offs.
 \end{itemize}
 
 \vspace{1em}
 \noindent\textit{Scenario M: Several Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
 The scheme was designed for real commutes, where distances are in kilometers and the pickup points are far apart. This scenario shows why the calculation can look off on a campus-length trip.
 \begin{itemize}
-    \item The inbound trip of Scenario J has four passengers, with assumed pickup points 0.5, 0.3, 0.2, and 0.1~km from the destination.
-    \item \textbf{A} (0.5 km): full trip value, 0.43 Ride Tokens.
-    \item \textbf{B} (0.3 km): $\frac{0.3}{0.5-0.3} = 1.5$ Ride Tokens.
-    \item \textbf{C} (0.2 km): $\frac{0.2}{0.5-0.2} \approx 0.667$ Ride Tokens.
-    \item \textbf{D} (0.1 km): $\frac{0.1}{0.5-0.1} = 0.25$ Ride Tokens.
-    \item \textbf{Total Ride Tokens earned:} 2.85, which is more than six times the 0.44 of a trip with one passenger.
+    \item An inbound trip starts at the RH Building, 0.65~km from the Bunzel building. Two passengers board at the RH Building, one at SMED/Dorm (0.45~km from the Bunzel building), and one at USC TC Portal (0.14~km).
+    \item \textbf{The two RH passengers} (0.65 km, the whole shared distance): the full trip value, $\frac{52 \times (0.65/12)}{5} \approx 0.57$ Ride Tokens, is shared equally (Scenario K), about 0.29 Ride Tokens each.
+    \item \textbf{SMED/Dorm} (0.45 km): $\frac{0.45}{0.65-0.45} = 2.25$ Ride Tokens.
+    \item \textbf{USC TC Portal} (0.14 km): $\frac{0.14}{0.65-0.14} \approx 0.27$, which is rounded up to 0.28 Ride Tokens.
+    \item \textbf{Total Ride Tokens earned:} $0.57 + 2.25 + 0.28 = 3.10$, which is more than five times the 0.57 of a trip with one passenger.
 \end{itemize}
-The ratio in Equation~(\ref{eq:extra}) depends only on how the pickup points lie along the trip and not on how long the trip is, whereas the value of the first passenger follows the fuel burned and so shrinks with the distance. On a commute of 11~km the two are of similar size (Scenario C). On a campus trip of 0.5~km, the first passenger earns 0.44 Ride Tokens and the other three earn 1.5, 0.67, and 0.25, so the total looks large for the short distance driven. The scheme was designed for real-life commutes. Scenarios J to M belong to the controlled setting and are shown only to demonstrate and explain this behavior; they are not a typical outcome of the scheme.
+The ratio in Equation~(\ref{eq:extra}) depends only on how the pickup points lie along the trip and not on how long the trip is, whereas the value of the first passenger follows the fuel burned and so shrinks with the distance. On a commute of 11~km the two are of similar size (Scenario C). On a campus trip of 0.65~km, the passengers at the RH Building earn 0.57 Ride Tokens together, while the other two earn 2.25 and 0.28, so the total looks large for the short distance driven, and the passenger at SMED/Dorm earns more than the first passenger. The scheme was designed for real-life commutes. Scenarios J to N belong to the controlled setting and are shown only to demonstrate and explain this behavior; they are not a typical outcome of the scheme.
+
+\vspace{1em}
+\noindent\textit{Scenario N: The First Passenger of an Outbound Campus Trip Leaves Early}\\\textit{[Controlled setting, demonstration only]}
+The driver of the mid-size SUV starts an outbound trip from the Bunzel building with two passengers who both asked for the RH Building (0.65~km). The driver stops about 50~m before it, outside the distance within which a drop-off can be confirmed (Table~\ref{tab:rules-by-setting}), so the ride is ended as an early drop-off after 0.60~km.
+\begin{itemize}
+    \item The first passenger is priced like a regular rider, on the distance actually driven to the exit point (0.60 km):
+    \[
+    \frac{52 \times (0.60/12)}{5} = 0.52 \text{ Ride Tokens}
+    \]
+    \item Measuring to the requested drop-off point (0.65 km) would have given 0.57 Ride Tokens, which is not paid.
+    \item The second passenger leaves early and earns the flat rate of 1 Ride Token.
+    \item Total Ride Tokens earned: $0.52 + 1 = 1.52$.
+    \item On a campus-length trip, the rule for the first passenger pays less than the flat rate would (0.52 against 1), which is the opposite of Scenario H.
+\end{itemize}
 
 \vspace{1em}
 Table~\ref{tab:scenario-summary} lists the example scenarios and what each one shows.
@@ -1250,10 +1263,11 @@ Table~\ref{tab:scenario-summary} lists the example scenarios and what each one s
         G & Inbound trip with early drop-offs only & 3.00 \\
         H & First passenger of an outbound trip leaves early & 6.03 \\
         I & Award cut by the semester ceiling & 5.00 of 9.54 \\
-        J & Controlled setting only: one passenger, campus-length trip (0.5 km, RH Building to Bunzel) & 0.44 \\
-        K & Controlled setting only: two passengers with the same pickup point and destination, campus length & 0.44 in total \\
+        J & Controlled setting only: one passenger, campus-length trip (0.65 km, RH Building to Bunzel) & 0.57 \\
+        K & Controlled setting only: two passengers with the same pickup point and destination, campus length & 0.57 in total \\
         L & Controlled setting only: early drop-off on a campus-length trip & 1.00 \\
-        M & Controlled setting only: several passengers on a campus-length trip (assumed distances) & 2.85 \\
+        M & Controlled setting only: several passengers on a campus-length trip (RH Building, SMED/Dorm, USC TC Portal) & 3.10 \\
+        N & Controlled setting only: first passenger of an outbound campus-length trip leaves early & 1.52 \\
         \hline
     \end{tabular}
 \end{table}
