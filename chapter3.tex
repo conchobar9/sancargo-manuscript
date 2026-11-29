@@ -154,6 +154,251 @@ Android builds for user acceptance testing are delivered through Firebase App Di
 The exact availability of platform services and notifications should be reported according to the devices and configurations used during testing.
 
 
+\section{Routing System}
+\label{sec:routing}
+
+The routing system classifies trips relative to an operational polygon around the Bunzel Building. A user located inside or on the polygon is classified as outbound; a user outside the polygon is classified as inbound. This polygon is smaller than the USC-TC campus boundary. Consequently, a user may be outside the Bunzel geofence while still inside the campus.
+
+Bunzel Point is the fixed terminal for the study: inbound requests end at Bunzel, while outbound requests begin there. The other points selected for testing and demonstration are USC TC Portal, SMED/Dorm, SAS, RH Building, LRC Building, MR Hall, SAFAD, and TC Church. These points are within USC-TC but outside the Bunzel geofence.
+
+The application maintains a local copy of the polygon for an immediate direction indication and offline fallback. The server also classifies the passenger’s supplied current location when creating a request. For an inbound request, the server requires the destination to be at the Bunzel anchor and the passenger to be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). For an outbound request, the server requires the pickup to be at the Bunzel anchor.
+
+The direction follows the passenger's position while the screen is open. A passenger on the outbound screen who walks out of the Bunzel polygon is switched to the inbound screen when no request is active (Figure~\ref{fig:ui-leaves-bunzel}), and a pending outbound request is cancelled with the message ``Ride request cancelled because you left the Bunzel pickup area.''
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{po-leaves-bunzel-switches-inbound}{}
+    \caption{Passenger screen after leaving the Bunzel geofence: the outbound screen has switched to the inbound screen}
+    \label{fig:ui-leaves-bunzel}
+\end{figure}
+
+The application requests route geometry, distance, and duration through a Firebase Cloud Function using the Google Routes API. If the primary request fails or times out, the application may attempt to obtain a route from OSRM. During a trip, the regular movement-based rerouting check can request an updated route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. Relevant changes to assigned stops or request status can also trigger a forced route refresh. These thresholds describe implementation behavior and do not establish routing accuracy.
+
+Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
+    \caption{Example of an Inbound Route toward Bunzel}
+    \label{fig:pdf-inbound-route}
+\end{figure}
+
+Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
+    \caption{Estimated Proximity Zone for Inbound USC-TC Ride}
+    \label{fig: Proximity zone inbound}
+\end{figure}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
+    \caption{Estimated Proximity Zone for Outbound USC-TC Ride}
+    \label{fig: Proximity zone outbound}
+\end{figure}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
+    \caption{Routing Example}
+    \label{fig:routing}
+\end{figure}
+
+The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation. \TODO{Replace or verify these screenshots against the app version, test method, and campus-only study setting.}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
+    \caption{Sample Outbound Route from Bunzel}
+    \label{fig: generated route}
+\end{figure}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.48\textwidth]{images/recalculated outbound.png} % Adjust width as needed
+    \caption{Sample Recalculated Route after Driver Deviates (Outbound TC)}
+    \label{fig: recalculated route}
+\end{figure}
+
+
+\section{Ride-matching Algorithm}
+\label{sec:matching}
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/Ride_Matching_Markers_Inbound_Outbound.png} % Adjust width as needed
+    \caption{Map Markers Used in the Ride-Matching Process}
+    \label{fig: entities}
+\end{figure}
+Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
+
+\vspace{1em}
+\subsection{Inbound Ride-Matching System Logic}
+For inbound trips toward Bunzel within USC Talamban Campus, the driver can review requests associated with pickup points near the route. The application displays a route toward Bunzel using the primary routing service or its fallback. Approved pickup points near the route may appear on the driver's map; eligible pending requests are shown with separate markers. The driver can review and attempt to accept a request subject to the matching conditions. Figure~\ref{fig: sample inbound ride matching} shows the driver's inbound interface.
+
+\TODO{Verify or replace the inbound screenshot with one from the study version and test setting.}
+
+Figure~\ref{fig:pdf-inbound-matching} provides an additional example from the driver interface.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_matching.jpg}
+    \caption{Example of Inbound Requests on the Driver's Interface}
+    \label{fig:pdf-inbound-matching}
+\end{figure}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/RIDE MATCHING FIGURES.png} % Adjust width as needed
+    \caption{Sample Inbound Ride-Matching System Logic}
+    \label{fig: sample inbound ride matching}
+\end{figure}
+
+The driver interface presents requests associated with points near the remaining route: the pickup point for an inbound request and the destination for an outbound request. The client excludes a point behind the start of the remaining route unless a later segment passes it. The notification function separately checks the relevant point against the driver's published remaining route; the acceptance function does not independently enforce route alignment.
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.60\textwidth,height=0.82\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png} % Adjust width as needed
+    \caption{Ride-Matching Conditions Checked by the Driver Application and Server (Distances of the Controlled Setting)}
+    \label{fig: matching conditions}
+\end{figure}
+
+On the driver's screen, the relevant point must be within the route-match distance of the remaining route (Table~\ref{tab:rules-by-setting}). Requests at the same queue point and direction are ordered by creation time, with the request identifier breaking timestamp ties. The \texttt{matchRide} function checks that the request is pending, the driver is approved and available, new requests have not been paused, the direction and position relative to the Bunzel geofence agree, and a seat remains. The driver's straight-line distance from the pickup must not exceed the acceptance distance of the setting. The function also checks queue order, vehicle and mood preferences, and an outbound destination. An unknown vehicle type is treated as compatible. The request and capacity are updated in a transaction that re-reads the request status and capacity; route alignment is not rechecked by this acceptance function.
+
+Once at least one passenger has been accepted, the driver's Available switch no longer takes the driver offline: switching it off only pauses new requests. The application turns auto-accept off and hides the pending list and the request markers, and the server refuses acceptance attempts and stops sending request notifications while the pause lasts (Figure~\ref{fig:ui-paused}).
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{di-paused}{}
+    \caption{Driver Inbound with new requests paused after a passenger was accepted}
+    \label{fig:ui-paused}
+\end{figure}
+
+The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). Table~\ref{tab:rules-by-setting} gives both. The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
+\caption{Distance and Area Rules by Setting}\label{tab:rules-by-setting}\\
+\hline \textbf{Rule} & \textbf{Design setting (real-life commuting)} & \textbf{Controlled setting (testing and demonstration)} \\ \hline
+\endfirsthead
+\hline \textbf{Rule} & \textbf{Design setting (continued)} & \textbf{Controlled setting (continued)} \\ \hline
+\endhead
+Geofence area & A polygon around the USC-TC campus & A smaller polygon around the Bunzel building \\ \hline
+Trip direction & Inside or on the geofence: outbound. Outside: inbound. & Inside or on the Bunzel geofence: outbound. Outside: inbound. \\ \hline
+Inbound request distance (passenger to the selected pickup point) & Within 100~m & Within 20~m \\ \hline
+Outbound request (passenger) & Inside the campus geofence and within 100~m of Bunzel; pickup at Bunzel & Inside the Bunzel geofence; pickup at Bunzel \\ \hline
+Route-match distance (point to the driver's remaining route) & Within 100~m & Within 30~m \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{Route matching applies to the requests shown on the driver's screen and to the eligible-request notification. It is not rechecked when the request is accepted.}} \\ \hline
+Acceptance distance, inbound (driver to the pickup point) & Within 400~m & Within 100~m \\ \hline
+Acceptance distance, outbound (driver to the pickup point) & Within 400~m & Within 400~m \\ \hline
+Pickup confirmation & No separate distance check after acceptance & No separate distance check after acceptance \\ \hline
+Inbound ride completion & Inside the campus geofence or within 150~m of Bunzel & Inside the Bunzel geofence or within 150~m of Bunzel \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{If the location is unavailable at completion, the location check does not block the completion; the other completion conditions still apply.}} \\ \hline
+Normal outbound drop-off confirmation & Valid driver location within 150~m of the passenger's destination & Valid driver location within 30~m of the passenger's destination \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{An early drop-off is a separate action that the driver confirms, and it does not use the drop-off distance.}} \\ \hline
+\end{longtable}}
+
+For an inbound ride, the passenger must be within the inbound request distance of the selected pickup point when submitting a request. To determine whether a driver should be notified, the server evaluates eligibility and checks whether the relevant point is within the route-match distance of the driver's remaining route. The driver must also be within the inbound pickup acceptance distance, and there is no minimum distance. To limit distraction, the driver is therefore notified only of requests that are close enough to accept and along the remaining route; the original design used a window of 300 to 400~m. The route check considers the point's position relative to the route start and allows for cases in which a later route segment passes near it. If a usable route is unavailable, the route check does not pass. Eligibility does not establish that a notification was received or acted upon. After acceptance, participant display details and the driver's vehicle details are copied into the request to support identification.
+
+In the controlled setting, the passenger's screen lists only the pickup points within 20~m, and a passenger who tries to select or request a point that is farther away gets the alert of Figure~\ref{fig:ui-too-far}. The same limit is enforced by the server when the request is created, and a pending request is cancelled if the passenger later moves more than 20~m from the pickup point (Table~\ref{tab:rules-by-setting}).
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{pi-too-far-20m}{}
+    \caption{Alert shown to an inbound passenger who is more than 20~m from the selected pickup point (controlled setting)}
+    \label{fig:ui-too-far}
+\end{figure}
+
+This logic is consistent with optimization practices found in ride-hailing literature, where user fairness and system-level route efficiency are jointly considered to balance service quality and operational practicality \cite{cao2021optimization}. Additionally, minimizing cognitive load on drivers through controlled notifications aligns with research showing that poorly timed prompts can contribute to distracted driving and reduce overall safety, particularly among younger, less experienced drivers such as university students \cite{xing2024understanding,oviedo2018young}. By showing a driver only requests that are on the route, close enough to accept, and within capacity, and by notifying only when a request becomes eligible, the system limits unnecessary prompts while maintaining real-time responsiveness in a multi-user environment.
+
+For inbound matching, a passenger may select acceptable ride moods or choose any mood. When enabled for a car and microphone access is available, the driver's app analyzes in-cabin sound to assign a Calm, Lively, or Quiet label. The driver interface and server compare a known label with the passenger's preference as one of the matching checks. If the label is unknown or the passenger accepts any mood, the mood check does not reject the request. Motorcycles do not use the in-cabin sensing pipeline. The label describes a sound-based classification, not a measured emotional state.
+
+\vspace{1em}
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/OUTBOUND.png} % Adjust width as needed
+    \caption{Sample Outbound Ride-Matching System Logic}
+    \label{fig: sample outbound ride matching}
+\end{figure}
+
+\subsection{Outbound Ride-Matching System Logic}
+For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
+
+Figure~\ref{fig:pdf-outbound-matching} provides an additional example of the outbound driver interface.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_outbound_matching.jpg}
+    \caption{Example of Outbound Requests on the Driver's Interface}
+    \label{fig:pdf-outbound-matching}
+\end{figure}
+
+The application requests a route from Bunzel to the selected destination using Google Routes through a Cloud Function, with OSRM as a fallback. Before the trip begins, the approved drop-off points near the route are listed with the number of passengers who have an active request at each, so that the driver can judge the demand along the chosen path, and eligible pending requests can be displayed using different markers. The driver accepts the requests for the drop-off points they are willing to serve, and passengers are then grouped by shared drop-off point. A request is accepted only if it satisfies the matching conditions in Table~\ref{tab:rules-by-setting}. The server checks acceptance eligibility and updates the request and capacity; it does not independently recheck route alignment.
+
+Outbound passengers board at Bunzel before departure. The application monitors progress and can update the route when the configured conditions are met. Normal drop-off confirmation requires a valid driver location within the drop-off distance of the passenger's destination. A passenger may request an early drop-off as a separate action, which the driver can confirm. A driver may pause new requests, and the server rejects acceptance attempts while that pause is active.
+
+Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the driver that confirming starts the trip and closes it to more passengers, and shows how many seats are still open (Figure~\ref{fig:ui-start-trip}). After that, the Confirm drop-off button of a passenger appears only when the driver is within 30~m of that passenger's destination, and it stays hidden when the phone has no location fix (Figure~\ref{fig:ui-confirm}; Table~\ref{tab:rules-by-setting}). When the driver cannot get that close, the passenger can ask for an early drop-off instead.
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{do-start-trip-dialog}{}
+    \caption{The ``Start the trip?'' dialog on the Driver Outbound screen}
+    \label{fig:ui-start-trip}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{do-confirm-toofar}{(a) Too far: no Confirm drop-off}\hspace{1.5em}
+    \uishot[0.30\textwidth]{do-confirm-in-range}{(b) Within 30~m: Confirm drop-off}
+    \caption{The outbound drop-off confirmation (controlled setting), before and after the driver comes within 30~m of the passenger's destination}
+    \label{fig:ui-confirm}
+\end{figure}
+
+Outbound requests use the same mood-preference check as inbound requests. A passenger may accept any mood or choose one or more labels, and a known driver's label is compared with that preference alongside the other matching conditions. If the label is unknown, the mood check does not block the match. The driver app stops sensing when an acceptance is attempted and retains the current label while the accepted ride is active; if the acceptance fails, sensing may resume. Motorcycles do not use in-cabin mood sensing.
+
+If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives using their proximity to the selected destinations of currently available outbound drivers, so that the passenger can see, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}, and a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over.
+
+RideAmigos and transportation demand management resources provide related context for coordinated commute planning~\cite{rideamigosHomepage,wsutdm}. The effectiveness of SanCarGo's matching in reducing detours or congestion must be established through study evidence rather than inferred from these sources.
+
+\subsection{The Design and Controlled Settings Compared}\label{sec:settings-compared}
+The matching logic is the same in both settings. What changes is the size of the geofence and the distances in Table~\ref{tab:rules-by-setting}. This subsection explains why the two settings exist and how they differ, because the results of the study were gathered under both.
+
+\textit{Why there are two settings.} The design setting is the one the system was built for: students commuting between their homes and the campus, on public roads, with ride points that can lie several kilometers from the campus. The study was limited to the campus, so that setting could not be tested on public roads. Testing and demonstration therefore took place inside USC-TC, where the pickup and drop-off points are only about 0.1 to 0.65~km from the Bunzel Lobby, and the controlled setting was introduced to make the rules workable at that scale.
+
+\textit{What the controlled setting changes.} Four things change, and each one is the same kind of change: the distances shrink to fit the campus.
+\begin{itemize}
+    \item \textbf{Area.} The geofence is a small polygon around the Bunzel building and not the whole campus, so a point on the campus outside the building counts as outside the fence, and a trip that starts there is inbound.
+    \item \textbf{Requests and acceptance.} An inbound passenger must be within 20~m of the pickup point (100~m in the design setting), and an inbound driver must be within 100~m of it before accepting (400~m in the design setting). At the scale of the campus, the design value of 400~m would be satisfied by a driver almost anywhere on it, so the check would hardly restrict anything.
+    \item \textbf{Route matching.} A point must be within 30~m of the driver's remaining route to be shown (100~m in the design setting). At the scale of the campus, 100~m would also bring in points on neighboring roads that the driver is not taking.
+    \item \textbf{Drop-off.} A normal outbound drop-off is confirmed within 30~m of the passenger's destination (150~m in the design setting), a stricter check, because the stops on the campus are close together.
+\end{itemize}
+
+\textit{What does not change.} The server-side checks of \texttt{matchRide}, the queue order, the capacity limit, the mood and vehicle filters (which fail open), the early drop-off, the Ride Token formulas and the semester ceilings, and the privacy controls are the same in both settings. Outbound acceptance stays at 400~m in both, and pickup confirmation has no distance check in either.
+
+\textit{What this means for the results.} The alpha and beta testing and the dry run mostly used the design values, and the UAT, the controlled-setting test run, and the project checking used the controlled values. Because the formulas do not depend on the setting but the distances do, the Ride Tokens earned in the controlled setting are small (Scenarios J to N), and they are shown to demonstrate the behavior and not as a typical outcome. A result gathered in the controlled setting shows that the rules work at the scale of the campus; it does not by itself show how they perform for commuters on public roads, which the study did not test.
+
+% \uishot[width]{file-name-without-extension}{caption under the screen}
+\providecommand{\uishot}[3][0.23\textwidth]{%
+  \begin{minipage}[t]{#1}\centering
+    \IfFileExists{images/ui/#2.png}%
+      {\includegraphics[width=\linewidth]{images/ui/#2.png}}%
+      {\fbox{\parbox[c][6.2cm][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Screenshot pending:\\[2pt]\texttt{#2}}}}\\[3pt]
+    {\footnotesize #3}
+  \end{minipage}}
+
+% \flowimg{width as a fraction of the text width}{flowchart file name without extension}
+\providecommand{\flowimg}[2]{%
+  \IfFileExists{images/#2.png}%
+    {\includegraphics[width=#1\textwidth,height=0.80\textheight,keepaspectratio]{images/#2.png}}%
+    {\fbox{\parbox[c][7cm][c]{0.8\textwidth}{\centering Flowchart pending:\\[2pt]\texttt{#2}}}}}
+
+% \flowsplit{caption}{label}{chart name}: a compact swimlane flowchart (images/compact-flowcharts/<name>.png),
+% set as one figure at full text width so that it fits on a single page.
+\providecommand{\flowsplit}[3]{%
+  \begin{figure}[htbp]\centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/compact-flowcharts/#3.png}
+    \caption{#1}\label{#2}
+  \end{figure}}
+
 \section{Mood-based AI Matching System}
 \label{sec:ai}
 A mood-based artificial intelligence (AI) is integrated into ride matching. It listens to the sound inside the driver's vehicle on the driver's phone, reports one label at a time, and the label is matched with the moods that the passenger accepts. This section presents the AI from the requirements and the theoretical design down to its implementation, and then the plan for evaluating it. The results are in Section~\ref{sec:ai-results}. The backend and device architecture are in Section~\ref{sec:tools}.
@@ -533,403 +778,6 @@ Motorcycles & Never run the microphone. Proposal: treated like cars. & Treat lik
 \hline
 \end{longtable}
 }
-
-\section{Routing System}
-\label{sec:routing}
-
-The routing system classifies trips relative to an operational polygon around the Bunzel Building. A user located inside or on the polygon is classified as outbound; a user outside the polygon is classified as inbound. This polygon is smaller than the USC-TC campus boundary. Consequently, a user may be outside the Bunzel geofence while still inside the campus.
-
-Bunzel Point is the fixed terminal for the study: inbound requests end at Bunzel, while outbound requests begin there. The other points selected for testing and demonstration are USC TC Portal, SMED/Dorm, SAS, RH Building, LRC Building, MR Hall, SAFAD, and TC Church. These points are within USC-TC but outside the Bunzel geofence.
-
-The application maintains a local copy of the polygon for an immediate direction indication and offline fallback. The server also classifies the passenger’s supplied current location when creating a request. For an inbound request, the server requires the destination to be at the Bunzel anchor and the passenger to be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). For an outbound request, the server requires the pickup to be at the Bunzel anchor.
-
-The direction follows the passenger's position while the screen is open. A passenger on the outbound screen who walks out of the Bunzel polygon is switched to the inbound screen when no request is active (Figure~\ref{fig:ui-leaves-bunzel}), and a pending outbound request is cancelled with the message ``Ride request cancelled because you left the Bunzel pickup area.''
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{po-leaves-bunzel-switches-inbound}{}
-    \caption{Passenger screen after leaving the Bunzel geofence: the outbound screen has switched to the inbound screen}
-    \label{fig:ui-leaves-bunzel}
-\end{figure}
-
-The application requests route geometry, distance, and duration through a Firebase Cloud Function using the Google Routes API. If the primary request fails or times out, the application may attempt to obtain a route from OSRM. During a trip, the regular movement-based rerouting check can request an updated route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. Relevant changes to assigned stops or request status can also trigger a forced route refresh. These thresholds describe implementation behavior and do not establish routing accuracy.
-
-Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
-    \caption{Example of an Inbound Route toward Bunzel}
-    \label{fig:pdf-inbound-route}
-\end{figure}
-
-Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Inbound USC-TC Ride}
-    \label{fig: Proximity zone inbound}
-\end{figure}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Outbound USC-TC Ride}
-    \label{fig: Proximity zone outbound}
-\end{figure}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
-    \caption{Routing Example}
-    \label{fig:routing}
-\end{figure}
-
-The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation. \TODO{Replace or verify these screenshots against the app version, test method, and campus-only study setting.}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
-    \caption{Sample Outbound Route from Bunzel}
-    \label{fig: generated route}
-\end{figure}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.48\textwidth]{images/recalculated outbound.png} % Adjust width as needed
-    \caption{Sample Recalculated Route after Driver Deviates (Outbound TC)}
-    \label{fig: recalculated route}
-\end{figure}
-
-
-\section{Ride-matching Algorithm}
-\label{sec:matching}
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.95\textwidth]{images/Ride_Matching_Markers_Inbound_Outbound.png} % Adjust width as needed
-    \caption{Map Markers Used in the Ride-Matching Process}
-    \label{fig: entities}
-\end{figure}
-Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
-
-\vspace{1em}
-\subsection{Inbound Ride-Matching System Logic}
-For inbound trips toward Bunzel within USC Talamban Campus, the driver can review requests associated with pickup points near the route. The application displays a route toward Bunzel using the primary routing service or its fallback. Approved pickup points near the route may appear on the driver's map; eligible pending requests are shown with separate markers. The driver can review and attempt to accept a request subject to the matching conditions. Figure~\ref{fig: sample inbound ride matching} shows the driver's inbound interface.
-
-\TODO{Verify or replace the inbound screenshot with one from the study version and test setting.}
-
-Figure~\ref{fig:pdf-inbound-matching} provides an additional example from the driver interface.
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_matching.jpg}
-    \caption{Example of Inbound Requests on the Driver's Interface}
-    \label{fig:pdf-inbound-matching}
-\end{figure}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.6\textwidth]{images/RIDE MATCHING FIGURES.png} % Adjust width as needed
-    \caption{Sample Inbound Ride-Matching System Logic}
-    \label{fig: sample inbound ride matching}
-\end{figure}
-
-The driver interface presents requests associated with points near the remaining route: the pickup point for an inbound request and the destination for an outbound request. The client excludes a point behind the start of the remaining route unless a later segment passes it. The notification function separately checks the relevant point against the driver's published remaining route; the acceptance function does not independently enforce route alignment.
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.60\textwidth,height=0.82\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png} % Adjust width as needed
-    \caption{Ride-Matching Conditions Checked by the Driver Application and Server (Distances of the Controlled Setting)}
-    \label{fig: matching conditions}
-\end{figure}
-
-On the driver's screen, the relevant point must be within the route-match distance of the remaining route (Table~\ref{tab:rules-by-setting}). Requests at the same queue point and direction are ordered by creation time, with the request identifier breaking timestamp ties. The \texttt{matchRide} function checks that the request is pending, the driver is approved and available, new requests have not been paused, the direction and position relative to the Bunzel geofence agree, and a seat remains. The driver's straight-line distance from the pickup must not exceed the acceptance distance of the setting. The function also checks queue order, vehicle and mood preferences, and an outbound destination. An unknown vehicle type is treated as compatible. The request and capacity are updated in a transaction that re-reads the request status and capacity; route alignment is not rechecked by this acceptance function.
-
-Once at least one passenger has been accepted, the driver's Available switch no longer takes the driver offline: switching it off only pauses new requests. The application turns auto-accept off and hides the pending list and the request markers, and the server refuses acceptance attempts and stops sending request notifications while the pause lasts (Figure~\ref{fig:ui-paused}).
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{di-paused}{}
-    \caption{Driver Inbound with new requests paused after a passenger was accepted}
-    \label{fig:ui-paused}
-\end{figure}
-
-The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). Table~\ref{tab:rules-by-setting} gives both. The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line.
-
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
-\caption{Distance and Area Rules by Setting}\label{tab:rules-by-setting}\\
-\hline \textbf{Rule} & \textbf{Design setting (real-life commuting)} & \textbf{Controlled setting (testing and demonstration)} \\ \hline
-\endfirsthead
-\hline \textbf{Rule} & \textbf{Design setting (continued)} & \textbf{Controlled setting (continued)} \\ \hline
-\endhead
-Geofence area & A polygon around the USC-TC campus & A smaller polygon around the Bunzel building \\ \hline
-Trip direction & Inside or on the geofence: outbound. Outside: inbound. & Inside or on the Bunzel geofence: outbound. Outside: inbound. \\ \hline
-Inbound request distance (passenger to the selected pickup point) & Within 100~m & Within 20~m \\ \hline
-Outbound request (passenger) & Inside the campus geofence and within 100~m of Bunzel; pickup at Bunzel & Inside the Bunzel geofence; pickup at Bunzel \\ \hline
-Route-match distance (point to the driver's remaining route) & Within 100~m & Within 30~m \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{Route matching applies to the requests shown on the driver's screen and to the eligible-request notification. It is not rechecked when the request is accepted.}} \\ \hline
-Acceptance distance, inbound (driver to the pickup point) & Within 400~m & Within 100~m \\ \hline
-Acceptance distance, outbound (driver to the pickup point) & Within 400~m & Within 400~m \\ \hline
-Pickup confirmation & No separate distance check after acceptance & No separate distance check after acceptance \\ \hline
-Inbound ride completion & Inside the campus geofence or within 150~m of Bunzel & Inside the Bunzel geofence or within 150~m of Bunzel \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{If the location is unavailable at completion, the location check does not block the completion; the other completion conditions still apply.}} \\ \hline
-Normal outbound drop-off confirmation & Valid driver location within 150~m of the passenger's destination & Valid driver location within 30~m of the passenger's destination \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{An early drop-off is a separate action that the driver confirms, and it does not use the drop-off distance.}} \\ \hline
-\end{longtable}}
-
-For an inbound ride, the passenger must be within the inbound request distance of the selected pickup point when submitting a request. To determine whether a driver should be notified, the server evaluates eligibility and checks whether the relevant point is within the route-match distance of the driver's remaining route. The driver must also be within the inbound pickup acceptance distance, and there is no minimum distance. To limit distraction, the driver is therefore notified only of requests that are close enough to accept and along the remaining route; the original design used a window of 300 to 400~m. The route check considers the point's position relative to the route start and allows for cases in which a later route segment passes near it. If a usable route is unavailable, the route check does not pass. Eligibility does not establish that a notification was received or acted upon. After acceptance, participant display details and the driver's vehicle details are copied into the request to support identification.
-
-In the controlled setting, the passenger's screen lists only the pickup points within 20~m, and a passenger who tries to select or request a point that is farther away gets the alert of Figure~\ref{fig:ui-too-far}. The same limit is enforced by the server when the request is created, and a pending request is cancelled if the passenger later moves more than 20~m from the pickup point (Table~\ref{tab:rules-by-setting}).
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{pi-too-far-20m}{}
-    \caption{Alert shown to an inbound passenger who is more than 20~m from the selected pickup point (controlled setting)}
-    \label{fig:ui-too-far}
-\end{figure}
-
-This logic is consistent with optimization practices found in ride-hailing literature, where user fairness and system-level route efficiency are jointly considered to balance service quality and operational practicality \cite{cao2021optimization}. Additionally, minimizing cognitive load on drivers through controlled notifications aligns with research showing that poorly timed prompts can contribute to distracted driving and reduce overall safety, particularly among younger, less experienced drivers such as university students \cite{xing2024understanding,oviedo2018young}. By showing a driver only requests that are on the route, close enough to accept, and within capacity, and by notifying only when a request becomes eligible, the system limits unnecessary prompts while maintaining real-time responsiveness in a multi-user environment.
-
-For inbound matching, a passenger may select acceptable ride moods or choose any mood. When enabled for a car and microphone access is available, the driver's app analyzes in-cabin sound to assign a Calm, Lively, or Quiet label. The driver interface and server compare a known label with the passenger's preference as one of the matching checks. If the label is unknown or the passenger accepts any mood, the mood check does not reject the request. Motorcycles do not use the in-cabin sensing pipeline. The label describes a sound-based classification, not a measured emotional state.
-
-\vspace{1em}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.6\textwidth]{images/OUTBOUND.png} % Adjust width as needed
-    \caption{Sample Outbound Ride-Matching System Logic}
-    \label{fig: sample outbound ride matching}
-\end{figure}
-
-\subsection{Outbound Ride-Matching System Logic}
-For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
-
-Figure~\ref{fig:pdf-outbound-matching} provides an additional example of the outbound driver interface.
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_outbound_matching.jpg}
-    \caption{Example of Outbound Requests on the Driver's Interface}
-    \label{fig:pdf-outbound-matching}
-\end{figure}
-
-The application requests a route from Bunzel to the selected destination using Google Routes through a Cloud Function, with OSRM as a fallback. Before the trip begins, the approved drop-off points near the route are listed with the number of passengers who have an active request at each, so that the driver can judge the demand along the chosen path, and eligible pending requests can be displayed using different markers. The driver accepts the requests for the drop-off points they are willing to serve, and passengers are then grouped by shared drop-off point. A request is accepted only if it satisfies the matching conditions in Table~\ref{tab:rules-by-setting}. The server checks acceptance eligibility and updates the request and capacity; it does not independently recheck route alignment.
-
-Outbound passengers board at Bunzel before departure. The application monitors progress and can update the route when the configured conditions are met. Normal drop-off confirmation requires a valid driver location within the drop-off distance of the passenger's destination. A passenger may request an early drop-off as a separate action, which the driver can confirm. A driver may pause new requests, and the server rejects acceptance attempts while that pause is active.
-
-Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the driver that confirming starts the trip and closes it to more passengers, and shows how many seats are still open (Figure~\ref{fig:ui-start-trip}). After that, the Confirm drop-off button of a passenger appears only when the driver is within 30~m of that passenger's destination, and it stays hidden when the phone has no location fix (Figure~\ref{fig:ui-confirm}; Table~\ref{tab:rules-by-setting}). When the driver cannot get that close, the passenger can ask for an early drop-off instead.
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{do-start-trip-dialog}{}
-    \caption{The ``Start the trip?'' dialog on the Driver Outbound screen}
-    \label{fig:ui-start-trip}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{do-confirm-toofar}{(a) Too far: no Confirm drop-off}\hspace{1.5em}
-    \uishot[0.30\textwidth]{do-confirm-in-range}{(b) Within 30~m: Confirm drop-off}
-    \caption{The outbound drop-off confirmation (controlled setting), before and after the driver comes within 30~m of the passenger's destination}
-    \label{fig:ui-confirm}
-\end{figure}
-
-Outbound requests use the same mood-preference check as inbound requests. A passenger may accept any mood or choose one or more labels, and a known driver's label is compared with that preference alongside the other matching conditions. If the label is unknown, the mood check does not block the match. The driver app stops sensing when an acceptance is attempted and retains the current label while the accepted ride is active; if the acceptance fails, sensing may resume. Motorcycles do not use in-cabin mood sensing.
-
-If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives using their proximity to the selected destinations of currently available outbound drivers, so that the passenger can see, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}, and a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over.
-
-RideAmigos and transportation demand management resources provide related context for coordinated commute planning~\cite{rideamigosHomepage,wsutdm}. The effectiveness of SanCarGo's matching in reducing detours or congestion must be established through study evidence rather than inferred from these sources.
-
-\subsection{The Design and Controlled Settings Compared}\label{sec:settings-compared}
-The matching logic is the same in both settings. What changes is the size of the geofence and the distances in Table~\ref{tab:rules-by-setting}. This subsection explains why the two settings exist and how they differ, because the results of the study were gathered under both.
-
-\textit{Why there are two settings.} The design setting is the one the system was built for: students commuting between their homes and the campus, on public roads, with ride points that can lie several kilometers from the campus. The study was limited to the campus, so that setting could not be tested on public roads. Testing and demonstration therefore took place inside USC-TC, where the pickup and drop-off points are only about 0.1 to 0.65~km from the Bunzel Lobby, and the controlled setting was introduced to make the rules workable at that scale.
-
-\textit{What the controlled setting changes.} Four things change, and each one is the same kind of change: the distances shrink to fit the campus.
-\begin{itemize}
-    \item \textbf{Area.} The geofence is a small polygon around the Bunzel building and not the whole campus, so a point on the campus outside the building counts as outside the fence, and a trip that starts there is inbound.
-    \item \textbf{Requests and acceptance.} An inbound passenger must be within 20~m of the pickup point (100~m in the design setting), and an inbound driver must be within 100~m of it before accepting (400~m in the design setting). At the scale of the campus, the design value of 400~m would be satisfied by a driver almost anywhere on it, so the check would hardly restrict anything.
-    \item \textbf{Route matching.} A point must be within 30~m of the driver's remaining route to be shown (100~m in the design setting). At the scale of the campus, 100~m would also bring in points on neighboring roads that the driver is not taking.
-    \item \textbf{Drop-off.} A normal outbound drop-off is confirmed within 30~m of the passenger's destination (150~m in the design setting), a stricter check, because the stops on the campus are close together.
-\end{itemize}
-
-\textit{What does not change.} The server-side checks of \texttt{matchRide}, the queue order, the capacity limit, the mood and vehicle filters (which fail open), the early drop-off, the Ride Token formulas and the semester ceilings, and the privacy controls are the same in both settings. Outbound acceptance stays at 400~m in both, and pickup confirmation has no distance check in either.
-
-\textit{What this means for the results.} The alpha and beta testing and the dry run mostly used the design values, and the UAT, the controlled-setting test run, and the project checking used the controlled values. Because the formulas do not depend on the setting but the distances do, the Ride Tokens earned in the controlled setting are small (Scenarios J to N), and they are shown to demonstrate the behavior and not as a typical outcome. A result gathered in the controlled setting shows that the rules work at the scale of the campus; it does not by itself show how they perform for commuters on public roads, which the study did not test.
-
-% \uishot[width]{file-name-without-extension}{caption under the screen}
-\providecommand{\uishot}[3][0.23\textwidth]{%
-  \begin{minipage}[t]{#1}\centering
-    \IfFileExists{images/ui/#2.png}%
-      {\includegraphics[width=\linewidth]{images/ui/#2.png}}%
-      {\fbox{\parbox[c][6.2cm][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Screenshot pending:\\[2pt]\texttt{#2}}}}\\[3pt]
-    {\footnotesize #3}
-  \end{minipage}}
-
-% \flowimg{width as a fraction of the text width}{flowchart file name without extension}
-\providecommand{\flowimg}[2]{%
-  \IfFileExists{images/#2.png}%
-    {\includegraphics[width=#1\textwidth,height=0.80\textheight,keepaspectratio]{images/#2.png}}%
-    {\fbox{\parbox[c][7cm][c]{0.8\textwidth}{\centering Flowchart pending:\\[2pt]\texttt{#2}}}}}
-
-% \flowsplit{caption}{label}{chart name}: a compact swimlane flowchart (images/compact-flowcharts/<name>.png),
-% set as one figure at full text width so that it fits on a single page.
-\providecommand{\flowsplit}[3]{%
-  \begin{figure}[htbp]\centering
-    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/compact-flowcharts/#3.png}
-    \caption{#1}\label{#2}
-  \end{figure}}
-
-\section{System Flow}
-\label{sec:flow}
-This section follows a user through the application. Each flow is shown twice: as a flowchart that gives the logic, and as screenshots of the actual application that show what the user sees at each step. The flowcharts use one colour per role (blue for steps shared by every user, green for drivers, yellow for passengers, and red for administrators). Circles name the screen a flow starts from or continues to.
-
-\subsection{User Registration and Login}
-A new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents are then uploaded (Figure~\ref{fig:ui-register}c): the USC School ID and Study Load for every user, plus the driver's license, OR/CR, and campus Motor Vehicle Pass for drivers, and proof of a second helmet for motorcycle drivers (Section~\ref{sec:safety}). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
-
-    \flowsplit{User Registration}{fig: registration}{Registration}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot{reg-welcome}{(a) Welcome}\hfill
-        \uishot{reg-account}{(b) Create account}\hfill
-        \uishot{reg-documents}{(c) Documents}\hfill
-        \uishot{reg-pending}{(d) Awaiting approval}
-        \caption{Screens of the registration flow}
-        \label{fig:ui-register}
-    \end{figure}
-
-Login is shown in Figure~\ref{fig: login}. The user signs in with the USC email and password (Figure~\ref{fig:ui-login}a). If the email has not been verified, the application sends the verification link again and signs the user out. If the account is not approved, the status screen is shown. Approved administrators go to the Admin Menu. Everyone else arrives at the Home screen (Figure~\ref{fig:ui-login}b), which has four tabs (Home, Rides, Chats, and Profile). A first-time user is offered a short tour that can be skipped. A driver account has a mode switch on Home that chooses between Driver and Passenger (Figure~\ref{fig:ui-login}c); a passenger account always uses Passenger mode.
-
-    \flowsplit{User Login}{fig: login}{Login}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot[0.3\textwidth]{login}{(a) Login}\hfill
-        \uishot[0.3\textwidth]{home-passenger}{(b) Home (passenger mode)}\hfill
-        \uishot[0.3\textwidth]{home-driver}{(c) Home (driver mode)}
-        \caption{Screens of the login flow}
-        \label{fig:ui-login}
-    \end{figure}
-
-\subsection{Driver's Perspective}
-\label{sec:flow-driver}
-Figure~\ref{fig:driver menu} shows the user flow for the Driver Menu. The driver sets the rideshare details, which are the number of seats on offer, up to the capacity of the registered vehicle (Figure~\ref{fig:ui-driver-menu}a). Each driver's vehicle category and fuel type are declared in their profile, since the Ride Token calculation depends on them (Section~\ref{sec:tokens}). The driver then taps \emph{Confirm and check my location}. The application reads the driver's GPS position and asks the server to classify it against the geofence (Section~\ref{sec:routing}; the Bunzel Building polygon in the controlled setting); if the server cannot be reached, the app uses its own copy of the geofence. A driver inside the geofence is offered an outbound trip, and a driver outside it an inbound trip (Figure~\ref{fig:ui-driver-menu}b and c).
-
-    \flowsplit{Driver Menu}{fig:driver menu}{Driver Menu}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot[0.3\textwidth]{driver-details}{(a) Rideshare details}\hfill
-        \uishot[0.3\textwidth]{driver-direction-outbound}{(b) Inside USC-TC: outbound}\hfill
-        \uishot[0.3\textwidth]{driver-direction-inbound}{(c) Outside USC-TC: inbound}
-        \caption{Screens of the Driver Menu}
-        \label{fig:ui-driver-menu}
-    \end{figure}
-
-\paragraph{Inbound USC-TC} Figures~\ref{fig: Driver Inbound} and~\ref{fig: Driver Inbound 2} show the process a student driver follows when offering rides to USC-TC. The application draws a route from the driver's location to the Bunzel Lobby (Figure~\ref{fig:ui-driver-inbound}a). When the driver switches \emph{Available} on, the application saves the driver's availability, begins sharing the driver's location, and, for cars, starts mood detection (Section~\ref{sec:ai}). Requests whose pickup point lies within the route-match distance of the route are listed, oldest first at each pickup point, and drawn on the map (Figure~\ref{fig:ui-driver-inbound}b). The driver accepts a request by tapping \emph{Accept}, or turns on \emph{Auto-accept}, in which case the application accepts the oldest eligible request itself. In both cases the server repeats the checks of Section~\ref{sec:matching} before the request is accepted. After an acceptance, the seat count drops and the route is rebuilt through the accepted pickup points (Figure~\ref{fig:ui-driver-inbound}c). At each pickup point the driver taps \emph{Confirm pickup}; the first confirmation starts the trip and live tracking for the passengers. If the driver leaves the route by 75~m or more, the route is recalculated automatically. During the trip, a passenger may ask for an early drop-off, which the driver confirms. A driver may cancel a passenger who has not yet been picked up, which frees the seat, or end the whole trip early, in which case the passengers on board are recorded as \emph{terminated early} and no Ride Tokens are earned. When every accepted passenger has been picked up, the driver taps \emph{Complete ride} (Figure~\ref{fig:ui-driver-inbound}d).
-
-    \flowsplit{Driver Inbound to USC-TC (1 of 2): going available and accepting requests}{fig: Driver Inbound}{Driver Inbound 1}
-
-    \flowsplit{Driver Inbound to USC-TC (2 of 2): the trip}{fig: Driver Inbound 2}{Driver Inbound 2}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot{di-route}{(a) Route and Available switch}\hfill
-        \uishot{di-requests}{(b) Pending requests}\hfill
-        \uishot{di-accepted}{(c) Accepted pickups}\hfill
-        \uishot{di-complete}{(d) Complete ride}
-        \caption{Screens of the Driver Inbound flow}
-        \label{fig:ui-driver-inbound}
-    \end{figure}
-
-\paragraph{Outbound USC-TC} In Figures~\ref{fig:Driver Outbound} and~\ref{fig:Driver Outbound 2}, the driver offers rides from the campus to various destinations (for example, homes or malls). The driver types a destination in the search box or drops a pin on the map (Figure~\ref{fig:ui-driver-outbound}a). The application saves the destination, draws the route from the Bunzel Lobby, and lists the approved drop-off points along that route, each with the number of passengers waiting to be dropped there (Figure~\ref{fig:ui-driver-outbound}b). After switching \emph{Available} on, the driver accepts the requests for the drop-off points they are willing to serve (Figure~\ref{fig:ui-driver-outbound}c), or uses \emph{Auto-accept}. The server checks that the driver is within 400~m of the Bunzel Lobby and applies the other conditions of Section~\ref{sec:matching}. Accepted passengers are grouped by drop-off point. At the Bunzel Lobby the driver confirms each pickup, which starts the trip. Along the route the driver confirms each drop-off when within the confirmation distance of its point (Table~\ref{tab:rules-by-setting}) (Figure~\ref{fig:ui-driver-outbound}d); when the last passenger is dropped off, the trip is complete. Early drop-offs, cancellations, and early termination work as in the inbound flow.
-
-    \flowsplit{Driver Outbound from USC-TC (1 of 2): going available and accepting requests}{fig:Driver Outbound}{Driver Outbound 1}
-
-    \flowsplit{Driver Outbound from USC-TC (2 of 2): the trip}{fig:Driver Outbound 2}{Driver Outbound 2}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot{do-destination}{(a) Destination search}\hfill
-        \uishot{do-dropoffs}{(b) Drop-off points on the route}\hfill
-        \uishot{do-requests}{(c) Pending requests}\hfill
-        \uishot{do-confirm}{(d) Confirm drop-off}
-        \caption{Screens of the Driver Outbound flow}
-        \label{fig:ui-driver-outbound}
-    \end{figure}
-
-\subsection{Passenger's Perspective}
-\label{sec:flow-passenger}
-Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The application reads the passenger's GPS position and asks the server to classify it against the geofence, as for drivers. A passenger inside the geofence is taken to the outbound screen and one outside it to the inbound screen. If location is off or not permitted, an error with a \emph{Retry} button is shown.
-
-    \flowsplit{Passenger Menu}{fig: passenger menu}{Passenger Menu}
-
-\paragraph{Inbound USC-TC} Figures~\ref{fig: Passenger Inbound} and~\ref{fig: Passenger Inbound 2} outline the passenger's journey to the campus. The application shows the approved pickup points near the passenger, each marked \emph{In range} or \emph{Too far} (Figure~\ref{fig:ui-pax-inbound}a). A request can only be made for a point within the inbound request distance of the passenger. The passenger then chooses which moods to accept and a vehicle preference, where \emph{Any} matches every driver (Figure~\ref{fig:ui-pax-inbound}b), and taps \emph{Request ride}. The server creates the request, sets its direction from the passenger's own position, and fixes the passenger's place in the first-in, first-out queue of that pickup point. The waiting screen reads \emph{Looking for a driver} (Figure~\ref{fig:ui-pax-inbound}c). If the passenger moves away from the pickup point by more than that distance while waiting, the request is cancelled automatically. After about two minutes without a match, the passenger may accept more moods or vehicle types; this edits the same request, so the queue place does not change (Section~\ref{sec:moodmatch}). When a driver accepts, the passenger is notified, can follow the driver's location on the map, and can chat with the driver (Figure~\ref{fig:ui-pax-inbound}d). If the driver cancels or ends the trip early, the passenger sees a notice and may request again. A passenger who needs to leave before the end can ask for an early drop-off, which the driver confirms.
-
-    \flowsplit{Passenger Inbound to USC-TC (1 of 2): requesting a ride}{fig: Passenger Inbound}{Passenger Inbound 1}
-
-    \flowsplit{Passenger Inbound to USC-TC (2 of 2): the trip}{fig: Passenger Inbound 2}{Passenger Inbound 2}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot{pi-points}{(a) Pickup points}\hfill
-        \uishot{pi-preferences}{(b) Mood and vehicle preference}\hfill
-        \uishot{pi-waiting}{(c) Waiting for a driver}\hfill
-        \uishot{pi-matched}{(d) Driver on the way}
-        \caption{Screens of the Passenger Inbound flow}
-        \label{fig:ui-pax-inbound}
-    \end{figure}
-
-\paragraph{Outbound USC-TC} Figures~\ref{fig: Passenger Outbound} and~\ref{fig: Passenger Outbound 2} detail how a passenger books a trip from the campus to an external destination. The passenger must be inside the geofence, and the Bunzel Lobby is the only pickup point (Table~\ref{tab:rules-by-setting}). The passenger opens the drop-off picker and selects one of the approved drop-off points (Figure~\ref{fig:ui-pax-outbound}a), sets the preferences as for inbound trips, and taps \emph{Request ride}. If no driver accepts, the passenger can try a different drop-off point; the alternatives are ranked by how many available drivers are heading that way (Figure~\ref{fig:ui-pax-outbound}b, Section~\ref{sec:matching}). Once a driver accepts, the passenger is notified (Figure~\ref{fig:ui-pax-outbound}c), is picked up at the Bunzel Lobby, and is dropped off at the chosen point.
-
-    \flowsplit{Passenger Outbound from USC-TC (1 of 2): requesting a ride}{fig: Passenger Outbound}{Passenger Outbound 1}
-
-    \flowsplit{Passenger Outbound from USC-TC (2 of 2): the trip}{fig: Passenger Outbound 2}{Passenger Outbound 2}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot[0.3\textwidth]{po-picker}{(a) Drop-off picker}\hfill
-        \uishot[0.3\textwidth]{po-different}{(b) Try a different drop-off point}\hfill
-        \uishot[0.3\textwidth]{po-matched}{(c) Driver on the way}
-        \caption{Screens of the Passenger Outbound flow}
-        \label{fig:ui-pax-outbound}
-    \end{figure}
-
-\subsection{After the Ride}
-\label{sec:flow-after}
-Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-after}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-after}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}c). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}d). Either user can report a problem, and an emergency button is available during a ride; pressing it notifies the administrators and records the user's name, role, and the time (Figure~\ref{fig:ui-after}e and f).
-
-    \flowsplit{Driver After the Ride}{fig:after-driver}{Driver After}
-
-    \flowsplit{Passenger After the Ride}{fig:after-passenger}{Passenger After}
-
-    \begin{figure}[htbp]
-        \centering
-        \uishot[0.27\textwidth]{after-driver-complete}{(a) Driver completion screen}\hfill
-        \uishot[0.27\textwidth]{after-token-history}{(b) Token History}\hfill
-        \uishot[0.27\textwidth]{after-passenger-rating}{(c) Passenger rating}\\[6pt]
-        \uishot[0.27\textwidth]{after-chat}{(d) Ride chat}\hfill
-        \uishot[0.27\textwidth]{after-report}{(e) Report a problem}\hfill
-        \uishot[0.27\textwidth]{after-emergency}{(f) Emergency button}
-        \caption{Screens after and during a ride}
-        \label{fig:ui-after}
-    \end{figure}
-
-\subsection{Admin}
-\label{sec:flow-admin}
-Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in with secure credentials, and the dashboard shows how many items are waiting for a decision. From the dashboard, the administrator has access to the following sections:
-\begin{itemize}
-    \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying. Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
-    \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised.
-    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim.
-    \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines.
-    \item Ride Points: Admins maintain the approved pickup and drop-off points.
-    \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap.
-\end{itemize}
-
-    \flowsplit{Admin Menu}{fig: admin menu}{admin}
-
-This flow ensures that a central authority maintains order, enforces safety protocols, and provides accountability within the USC student ridesharing ecosystem.
 
 \section{Non-Monetary Incentive System}
 \label{sec:tokens}
@@ -1494,6 +1342,158 @@ Table~\ref{tab:scenario-summary} lists the example scenarios and what each one s
         \hline
     \end{tabular}
 \end{table}
+
+\section{System Flow}
+\label{sec:flow}
+This section follows a user through the application. Each flow is shown twice: as a flowchart that gives the logic, and as screenshots of the actual application that show what the user sees at each step. The flowcharts use one colour per role (blue for steps shared by every user, green for drivers, yellow for passengers, and red for administrators). Circles name the screen a flow starts from or continues to.
+
+\subsection{User Registration and Login}
+A new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents are then uploaded (Figure~\ref{fig:ui-register}c): the USC School ID and Study Load for every user, plus the driver's license, OR/CR, and campus Motor Vehicle Pass for drivers, and proof of a second helmet for motorcycle drivers (Section~\ref{sec:safety}). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
+
+    \flowsplit{User Registration}{fig: registration}{Registration}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot{reg-welcome}{(a) Welcome}\hfill
+        \uishot{reg-account}{(b) Create account}\hfill
+        \uishot{reg-documents}{(c) Documents}\hfill
+        \uishot{reg-pending}{(d) Awaiting approval}
+        \caption{Screens of the registration flow}
+        \label{fig:ui-register}
+    \end{figure}
+
+Login is shown in Figure~\ref{fig: login}. The user signs in with the USC email and password (Figure~\ref{fig:ui-login}a). If the email has not been verified, the application sends the verification link again and signs the user out. If the account is not approved, the status screen is shown. Approved administrators go to the Admin Menu. Everyone else arrives at the Home screen (Figure~\ref{fig:ui-login}b), which has four tabs (Home, Rides, Chats, and Profile). A first-time user is offered a short tour that can be skipped. A driver account has a mode switch on Home that chooses between Driver and Passenger (Figure~\ref{fig:ui-login}c); a passenger account always uses Passenger mode.
+
+    \flowsplit{User Login}{fig: login}{Login}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot[0.3\textwidth]{login}{(a) Login}\hfill
+        \uishot[0.3\textwidth]{home-passenger}{(b) Home (passenger mode)}\hfill
+        \uishot[0.3\textwidth]{home-driver}{(c) Home (driver mode)}
+        \caption{Screens of the login flow}
+        \label{fig:ui-login}
+    \end{figure}
+
+\subsection{Driver's Perspective}
+\label{sec:flow-driver}
+Figure~\ref{fig:driver menu} shows the user flow for the Driver Menu. The driver sets the rideshare details, which are the number of seats on offer, up to the capacity of the registered vehicle (Figure~\ref{fig:ui-driver-menu}a). Each driver's vehicle category and fuel type are declared in their profile, since the Ride Token calculation depends on them (Section~\ref{sec:tokens}). The driver then taps \emph{Confirm and check my location}. The application reads the driver's GPS position and asks the server to classify it against the geofence (Section~\ref{sec:routing}; the Bunzel Building polygon in the controlled setting); if the server cannot be reached, the app uses its own copy of the geofence. A driver inside the geofence is offered an outbound trip, and a driver outside it an inbound trip (Figure~\ref{fig:ui-driver-menu}b and c).
+
+    \flowsplit{Driver Menu}{fig:driver menu}{Driver Menu}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot[0.3\textwidth]{driver-details}{(a) Rideshare details}\hfill
+        \uishot[0.3\textwidth]{driver-direction-outbound}{(b) Inside USC-TC: outbound}\hfill
+        \uishot[0.3\textwidth]{driver-direction-inbound}{(c) Outside USC-TC: inbound}
+        \caption{Screens of the Driver Menu}
+        \label{fig:ui-driver-menu}
+    \end{figure}
+
+\paragraph{Inbound USC-TC} Figures~\ref{fig: Driver Inbound} and~\ref{fig: Driver Inbound 2} show the process a student driver follows when offering rides to USC-TC. The application draws a route from the driver's location to the Bunzel Lobby (Figure~\ref{fig:ui-driver-inbound}a). When the driver switches \emph{Available} on, the application saves the driver's availability, begins sharing the driver's location, and, for cars, starts mood detection (Section~\ref{sec:ai}). Requests whose pickup point lies within the route-match distance of the route are listed, oldest first at each pickup point, and drawn on the map (Figure~\ref{fig:ui-driver-inbound}b). The driver accepts a request by tapping \emph{Accept}, or turns on \emph{Auto-accept}, in which case the application accepts the oldest eligible request itself. In both cases the server repeats the checks of Section~\ref{sec:matching} before the request is accepted. After an acceptance, the seat count drops and the route is rebuilt through the accepted pickup points (Figure~\ref{fig:ui-driver-inbound}c). At each pickup point the driver taps \emph{Confirm pickup}; the first confirmation starts the trip and live tracking for the passengers. If the driver leaves the route by 75~m or more, the route is recalculated automatically. During the trip, a passenger may ask for an early drop-off, which the driver confirms. A driver may cancel a passenger who has not yet been picked up, which frees the seat, or end the whole trip early, in which case the passengers on board are recorded as \emph{terminated early} and no Ride Tokens are earned. When every accepted passenger has been picked up, the driver taps \emph{Complete ride} (Figure~\ref{fig:ui-driver-inbound}d).
+
+    \flowsplit{Driver Inbound to USC-TC (1 of 2): going available and accepting requests}{fig: Driver Inbound}{Driver Inbound 1}
+
+    \flowsplit{Driver Inbound to USC-TC (2 of 2): the trip}{fig: Driver Inbound 2}{Driver Inbound 2}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot{di-route}{(a) Route and Available switch}\hfill
+        \uishot{di-requests}{(b) Pending requests}\hfill
+        \uishot{di-accepted}{(c) Accepted pickups}\hfill
+        \uishot{di-complete}{(d) Complete ride}
+        \caption{Screens of the Driver Inbound flow}
+        \label{fig:ui-driver-inbound}
+    \end{figure}
+
+\paragraph{Outbound USC-TC} In Figures~\ref{fig:Driver Outbound} and~\ref{fig:Driver Outbound 2}, the driver offers rides from the campus to various destinations (for example, homes or malls). The driver types a destination in the search box or drops a pin on the map (Figure~\ref{fig:ui-driver-outbound}a). The application saves the destination, draws the route from the Bunzel Lobby, and lists the approved drop-off points along that route, each with the number of passengers waiting to be dropped there (Figure~\ref{fig:ui-driver-outbound}b). After switching \emph{Available} on, the driver accepts the requests for the drop-off points they are willing to serve (Figure~\ref{fig:ui-driver-outbound}c), or uses \emph{Auto-accept}. The server checks that the driver is within 400~m of the Bunzel Lobby and applies the other conditions of Section~\ref{sec:matching}. Accepted passengers are grouped by drop-off point. At the Bunzel Lobby the driver confirms each pickup, which starts the trip. Along the route the driver confirms each drop-off when within the confirmation distance of its point (Table~\ref{tab:rules-by-setting}) (Figure~\ref{fig:ui-driver-outbound}d); when the last passenger is dropped off, the trip is complete. Early drop-offs, cancellations, and early termination work as in the inbound flow.
+
+    \flowsplit{Driver Outbound from USC-TC (1 of 2): going available and accepting requests}{fig:Driver Outbound}{Driver Outbound 1}
+
+    \flowsplit{Driver Outbound from USC-TC (2 of 2): the trip}{fig:Driver Outbound 2}{Driver Outbound 2}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot{do-destination}{(a) Destination search}\hfill
+        \uishot{do-dropoffs}{(b) Drop-off points on the route}\hfill
+        \uishot{do-requests}{(c) Pending requests}\hfill
+        \uishot{do-confirm}{(d) Confirm drop-off}
+        \caption{Screens of the Driver Outbound flow}
+        \label{fig:ui-driver-outbound}
+    \end{figure}
+
+\subsection{Passenger's Perspective}
+\label{sec:flow-passenger}
+Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The application reads the passenger's GPS position and asks the server to classify it against the geofence, as for drivers. A passenger inside the geofence is taken to the outbound screen and one outside it to the inbound screen. If location is off or not permitted, an error with a \emph{Retry} button is shown.
+
+    \flowsplit{Passenger Menu}{fig: passenger menu}{Passenger Menu}
+
+\paragraph{Inbound USC-TC} Figures~\ref{fig: Passenger Inbound} and~\ref{fig: Passenger Inbound 2} outline the passenger's journey to the campus. The application shows the approved pickup points near the passenger, each marked \emph{In range} or \emph{Too far} (Figure~\ref{fig:ui-pax-inbound}a). A request can only be made for a point within the inbound request distance of the passenger. The passenger then chooses which moods to accept and a vehicle preference, where \emph{Any} matches every driver (Figure~\ref{fig:ui-pax-inbound}b), and taps \emph{Request ride}. The server creates the request, sets its direction from the passenger's own position, and fixes the passenger's place in the first-in, first-out queue of that pickup point. The waiting screen reads \emph{Looking for a driver} (Figure~\ref{fig:ui-pax-inbound}c). If the passenger moves away from the pickup point by more than that distance while waiting, the request is cancelled automatically. After about two minutes without a match, the passenger may accept more moods or vehicle types; this edits the same request, so the queue place does not change (Section~\ref{sec:moodmatch}). When a driver accepts, the passenger is notified, can follow the driver's location on the map, and can chat with the driver (Figure~\ref{fig:ui-pax-inbound}d). If the driver cancels or ends the trip early, the passenger sees a notice and may request again. A passenger who needs to leave before the end can ask for an early drop-off, which the driver confirms.
+
+    \flowsplit{Passenger Inbound to USC-TC (1 of 2): requesting a ride}{fig: Passenger Inbound}{Passenger Inbound 1}
+
+    \flowsplit{Passenger Inbound to USC-TC (2 of 2): the trip}{fig: Passenger Inbound 2}{Passenger Inbound 2}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot{pi-points}{(a) Pickup points}\hfill
+        \uishot{pi-preferences}{(b) Mood and vehicle preference}\hfill
+        \uishot{pi-waiting}{(c) Waiting for a driver}\hfill
+        \uishot{pi-matched}{(d) Driver on the way}
+        \caption{Screens of the Passenger Inbound flow}
+        \label{fig:ui-pax-inbound}
+    \end{figure}
+
+\paragraph{Outbound USC-TC} Figures~\ref{fig: Passenger Outbound} and~\ref{fig: Passenger Outbound 2} detail how a passenger books a trip from the campus to an external destination. The passenger must be inside the geofence, and the Bunzel Lobby is the only pickup point (Table~\ref{tab:rules-by-setting}). The passenger opens the drop-off picker and selects one of the approved drop-off points (Figure~\ref{fig:ui-pax-outbound}a), sets the preferences as for inbound trips, and taps \emph{Request ride}. If no driver accepts, the passenger can try a different drop-off point; the alternatives are ranked by how many available drivers are heading that way (Figure~\ref{fig:ui-pax-outbound}b, Section~\ref{sec:matching}). Once a driver accepts, the passenger is notified (Figure~\ref{fig:ui-pax-outbound}c), is picked up at the Bunzel Lobby, and is dropped off at the chosen point.
+
+    \flowsplit{Passenger Outbound from USC-TC (1 of 2): requesting a ride}{fig: Passenger Outbound}{Passenger Outbound 1}
+
+    \flowsplit{Passenger Outbound from USC-TC (2 of 2): the trip}{fig: Passenger Outbound 2}{Passenger Outbound 2}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot[0.3\textwidth]{po-picker}{(a) Drop-off picker}\hfill
+        \uishot[0.3\textwidth]{po-different}{(b) Try a different drop-off point}\hfill
+        \uishot[0.3\textwidth]{po-matched}{(c) Driver on the way}
+        \caption{Screens of the Passenger Outbound flow}
+        \label{fig:ui-pax-outbound}
+    \end{figure}
+
+\subsection{After the Ride}
+\label{sec:flow-after}
+Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-after}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-after}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}c). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}d). Either user can report a problem, and an emergency button is available during a ride; pressing it notifies the administrators and records the user's name, role, and the time (Figure~\ref{fig:ui-after}e and f).
+
+    \flowsplit{Driver After the Ride}{fig:after-driver}{Driver After}
+
+    \flowsplit{Passenger After the Ride}{fig:after-passenger}{Passenger After}
+
+    \begin{figure}[htbp]
+        \centering
+        \uishot[0.27\textwidth]{after-driver-complete}{(a) Driver completion screen}\hfill
+        \uishot[0.27\textwidth]{after-token-history}{(b) Token History}\hfill
+        \uishot[0.27\textwidth]{after-passenger-rating}{(c) Passenger rating}\\[6pt]
+        \uishot[0.27\textwidth]{after-chat}{(d) Ride chat}\hfill
+        \uishot[0.27\textwidth]{after-report}{(e) Report a problem}\hfill
+        \uishot[0.27\textwidth]{after-emergency}{(f) Emergency button}
+        \caption{Screens after and during a ride}
+        \label{fig:ui-after}
+    \end{figure}
+
+\subsection{Admin}
+\label{sec:flow-admin}
+Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in with secure credentials, and the dashboard shows how many items are waiting for a decision. From the dashboard, the administrator has access to the following sections:
+\begin{itemize}
+    \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying. Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
+    \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised.
+    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim.
+    \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines.
+    \item Ride Points: Admins maintain the approved pickup and drop-off points.
+    \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap.
+\end{itemize}
+
+    \flowsplit{Admin Menu}{fig: admin menu}{admin}
+
+This flow ensures that a central authority maintains order, enforces safety protocols, and provides accountability within the USC student ridesharing ecosystem.
 
 \section{Safety Measures}\label{sec:safety}
 \subsection{Registration}\label{sec:registration}
