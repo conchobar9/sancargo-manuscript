@@ -17,3 +17,10 @@ Old shots in `screenshots/ui/` are untouched. RETAKE = replaces a stale shot of 
 | driver-mood-consent.png | extra, DO NOT USE | Dialog text is stale ("10-second clips") - fix the code first |
 
 Not captured: do-confirm-toofar, po-outside-bunzel, admin-ridelogs-grouped, motorcycle mood note.
+
+## Added for Fig. 3.28 and Fig. 3.29
+
+| File | Type | Where to place it |
+|---|---|---|
+| fig-token-period.png | NEW | Fig. 3.28: admin Semester Period screen (2026 First Semester, Aug 10 to Dec 12, 2026, Save visible) |
+| after-token-history.png | NEW | Fig. 3.29: driver Token History, Approved filter, three approved claims with amount, status and date. Replaces images/ui/after-token-history.png, which is also used in the "after the ride" figure |
