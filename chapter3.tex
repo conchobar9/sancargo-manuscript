@@ -166,6 +166,28 @@ Bunzel Point is the fixed terminal for the study: inbound requests end at Bunzel
 
 The application maintains a local copy of the polygon for an immediate direction indication and offline fallback. The server also classifies the passenger’s supplied current location when creating a request. For an inbound request, the server requires the destination to be at the Bunzel Lobby and the passenger to be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). For an outbound request, the server requires the pickup to be at the Bunzel Lobby.
 
+\subsection{Inbound Trips}
+An inbound trip ends at the Bunzel Lobby. The driver starts outside the geofence, and the application draws the route from the driver's location to the Bunzel Lobby. The driver interface lists the requests whose pickup points lie within the route-match distance of the remaining route, and the passenger must be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). After the driver accepts a request, the route is rebuilt through the accepted pickup points and ends at the Bunzel Lobby. The trip is complete when the driver is inside the geofence or within 150~m of the Bunzel Lobby. Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
+    \caption{Example of an Inbound Route toward Bunzel}
+    \label{fig:pdf-inbound-route}
+\end{figure}
+
+Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig:routing}, \ref{fig: generated route}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
+    \caption{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
+    \label{fig: Proximity zone inbound}
+\end{figure}
+
+\subsection{Outbound Trips}
+An outbound trip starts at the Bunzel Lobby, which lies inside the geofence. The driver selects a destination by search or on the map, and the application draws the route from the Bunzel Lobby to that destination. The approved drop-off points near the route are listed, and the passengers board at the Bunzel Lobby before the trip starts. While a passenger is still to be picked up, the route runs through the Bunzel Lobby, and it then continues through the accepted drop-off points to the final destination. The normal drop-off of a passenger is confirmed within the drop-off distance of the passenger's destination (Table~\ref{tab:rules-by-setting}).
+
 The direction follows the passenger's position while the screen is open. A passenger on the outbound screen who walks out of the Bunzel polygon is switched to the inbound screen when no request is active (Figure~\ref{fig:ui-leaves-bunzel}), and a pending outbound request is cancelled with the message ``Ride request cancelled because you left the Bunzel pickup area.''
 
 \begin{figure}[htbp]
@@ -175,27 +197,6 @@ The direction follows the passenger's position while the screen is open. A passe
     \label{fig:ui-leaves-bunzel}
 \end{figure}
 
-The application requests route geometry, distance, and duration through a Firebase Cloud Function using the Google Routes API. If the primary request fails or times out, the application may attempt to obtain a route from OSRM. During a trip, the regular movement-based rerouting check can request an updated route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. Relevant changes to assigned stops or request status can also trigger a forced route refresh. These thresholds describe implementation behavior and do not establish routing accuracy.
-
-Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
-    \caption{Example of an Inbound Route toward Bunzel}
-    \label{fig:pdf-inbound-route}
-\end{figure}
-
-Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
-
-Figures~\ref{fig: Proximity zone inbound} to~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
-    \label{fig: Proximity zone inbound}
-\end{figure}
-
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
@@ -203,20 +204,24 @@ Figures~\ref{fig: Proximity zone inbound} to~\ref{fig: recalculated route} illus
     \label{fig: Proximity zone outbound}
 \end{figure}
 
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
-    \caption{Routing Example (design setting, illustration)}
-    \label{fig:routing}
-\end{figure}
-
-The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation.
+\subsection{Generated Route}
+The application requests route geometry, distance, and duration through a Firebase Cloud Function using the Google Routes API. If the primary request fails or times out, the application may attempt to obtain a route from OSRM. The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figure~\ref{fig: generated route} illustrates an outbound route.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
     \caption{Sample Outbound Route from Bunzel (design setting, illustration)}
     \label{fig: generated route}
+\end{figure}
+
+\subsection{Rerouting}
+During a trip, the regular movement-based rerouting check can request an updated route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. Relevant changes to assigned stops or request status can also trigger a forced route refresh. These thresholds describe implementation behavior and do not establish routing accuracy. Figure~\ref{fig:routing} shows an initial route and an updated route, and Figure~\ref{fig: recalculated route} illustrates a route recalculated after a deviation.
+
+\begin{figure}[htbp] % 'h' means "here" (suggested placement)
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
+    \caption{Routing Example (design setting, illustration)}
+    \label{fig:routing}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
@@ -226,6 +231,7 @@ The driver interface compares ride points with the remaining route, rather than 
     \label{fig: recalculated route}
 \end{figure}
 
+Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
 
 \section{Ride-matching Algorithm}
 \label{sec:matching}
