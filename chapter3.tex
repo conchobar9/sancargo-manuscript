@@ -142,7 +142,7 @@ Table~\ref{tab: tools} lists the tools and technologies used.
 
         Notifications & Firebase Cloud Messaging & Push alerts for requests, ride status, chat messages, and administrator decisions. \\ 
 
-        Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase App Check, Firebase Security Rules & Crash reporting, offline indicator, app verification, and role-based access to data and uploaded documents. \\ 
+        Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase Security Rules & Crash reporting, offline indicator, and role-based access to data and uploaded documents through Firebase Security Rules and server-side checks in Cloud Functions. Firebase App Check is installed but not enabled (Section~\ref{sec:privacy-controls}). \\ 
         Mood-Based AI System & YAMNet (TensorFlow Lite) + x-vector (ONNX) + Firebase & Rates the arousal of the sound in the driver's car as Lively, Calm, or Quiet. YAMNet tells speech, music, and neither apart, and a speech head or a music head rates the arousal. Matching is improved by aligning the driver's mood label with the rider's preference. \\ 
 
         Audio Processing & Google Colab (training of the heads) and on-device inference in Flutter & The heads are trained in Colab on RAVDESS and DEAM and exported as small files. On the device, 5.295-second windows of 16~kHz audio are converted in memory and passed to the models. \\ 
@@ -1398,6 +1398,8 @@ Account withdrawal & An authenticated function deletes specified records subject
 \end{longtable}}
 
 Firebase Authentication identifies signed-in users. Firestore Security Rules restrict client access according to the user’s authentication, approval, role, and the record involved. Server-side Cloud Functions handle sensitive operations such as request creation and ride acceptance.
+
+\label{sec:privacy-controls}Firebase App Check, which verifies that requests come from the genuine application, is included in the project but was not enabled. The study was a campus-only demonstration with a small group of approved testers, so the main protections were sign-in with USC email verification, administrator approval, Security Rules, and server-side checks, which hold whatever client makes a request. Enabling App Check would have needed extra setup for each test device, particularly the iPhones installed with free Apple IDs, and a mistake in that setup could have locked testers out. It is recommended before any wider release (Section~\ref{sec:recs}).
 
 Registration documents are stored in Cloud Storage under the applicant’s identifier. The source rules allow the applicant and approved administrators to read them and restrict uploads to files with a declared PDF, JPEG, or PNG content type and a size of no more than 5~MB. Replacement and deletion are restricted according to the registration state.
 
