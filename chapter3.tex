@@ -23,6 +23,49 @@ The Ride Token and CES point system (Section~\ref{sec:tokens}) rewards student d
 Firebase Cloud Messaging supports push notifications for selected events, including ride requests and acceptance confirmations. Delivery depends on device configuration and connectivity.
 
 
+\section{Software Framework and Tools}
+\label{sec:tools}
+
+SanCarGo follows a client-server architecture. The Flutter mobile application provides the user interface, location and map interactions, while Firebase services support authentication, data storage, server-side processing, and notifications.
+Table~\ref{tab: tools} lists the tools and technologies used.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Development Tools and Technologies}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.26\textwidth}|>{\raggedright\arraybackslash}p{0.45\textwidth}|}
+        \hline
+        \textbf{Component} & \textbf{Technology Used} & \textbf{Justification} \\ 
+        \hline
+        Frontend & Flutter (Dart) & Cross-platform development (iOS \& Android) \\ 
+        
+        Backend & Firebase Firestore & Stores application records, including profiles, ride requests, driver availability, selected location data, Ride Token awards, and the weekly fuel price. \\
+
+        Authentication & Firebase Auth & Secure login with USC email verification \\ 
+        
+        Mapping \& GPS & Google Maps SDK; Google Routes API (through a Cloud Function), with OSRM as fallback; Google Places API (New) & Map display and location tracking on the device; the primary route service obtains geometry, distance, and duration through a Cloud Function; OSRM is a fallback; Places supports destination search. \\
+        
+        Proximity Detection \& Matching & Firebase Cloud Functions & Classify trip direction, create requests, check acceptance eligibility, check a driver's published remaining route before eligible-request notifications, calculate Ride Tokens, and refresh the fuel price. \\
+
+        Notifications & Firebase Cloud Messaging & Push alerts for requests, ride status, chat messages, and administrator decisions. \\ 
+
+        Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase Security Rules & Crash reporting, offline indicator, and role-based access to data and uploaded documents through Firebase Security Rules and server-side checks in Cloud Functions. Firebase App Check is installed but not enabled (Section~\ref{sec:privacy-controls}). \\ 
+                Pre-release Distribution & Firebase App Distribution & Delivers Android test builds to invited UAT testers by email, without an app store listing (Section~\ref{sec:distribution}). Android Studio and Xcode build and install the Android and iOS apps directly on testing devices (Section~\ref{sec:install}). \\
+
+        \hline
+    \end{tabular}
+    \label{tab: tools}
+\end{table}
+
+Android builds for user acceptance testing are delivered through Firebase App Distribution (Section~\ref{sec:distribution}), and other builds are installed directly from Android Studio and Xcode (Section~\ref{sec:install}).
+
+The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
+
+The exact availability of platform services and notifications should be reported according to the devices and configurations used during testing.
+
+
 \section{System Features}
 
 SanCarGo provides features for requesting, coordinating, and monitoring shared rides within a restricted student community:
@@ -56,7 +99,7 @@ SanCarGo defines three principal user roles: passenger, driver, and administrato
 \textbf{Feature} & \textbf{Passenger} & \textbf{Driver} & \textbf{Admin} \\
 \hline
 \endfirsthead
-\multicolumn{4}{l}{\small\textit{Table 3.1 (continued)}}\\
+\multicolumn{4}{l}{\small\textit{Table \thetable\ (continued)}}\\
 \hline
 \textbf{Feature} & \textbf{Passenger} & \textbf{Driver} & \textbf{Admin} \\
 \hline
@@ -106,49 +149,6 @@ Figure~\ref{fig:pdf-user-roles} summarizes examples of the operations available 
     \caption{Overview of User Roles}
     \label{fig:pdf-user-roles}
 \end{figure}
-
-\section{Software Framework and Tools}
-\label{sec:tools}
-
-SanCarGo follows a client-server architecture. The Flutter mobile application provides the user interface, location and map interactions, while Firebase services support authentication, data storage, server-side processing, and notifications.
-Table~\ref{tab: tools} lists the tools and technologies used.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Development Tools and Technologies}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.26\textwidth}|>{\raggedright\arraybackslash}p{0.45\textwidth}|}
-        \hline
-        \textbf{Component} & \textbf{Technology Used} & \textbf{Justification} \\ 
-        \hline
-        Frontend & Flutter (Dart) & Cross-platform development (iOS \& Android) \\ 
-        
-        Backend & Firebase Firestore & Stores application records, including profiles, ride requests, driver availability, selected location data, Ride Token awards, and the weekly fuel price. \\
-
-        Authentication & Firebase Auth & Secure login with USC email verification \\ 
-        
-        Mapping \& GPS & Google Maps SDK; Google Routes API (through a Cloud Function), with OSRM as fallback; Google Places API (New) & Map display and location tracking on the device; the primary route service obtains geometry, distance, and duration through a Cloud Function; OSRM is a fallback; Places supports destination search. \\
-        
-        Proximity Detection \& Matching & Firebase Cloud Functions & Classify trip direction, create requests, check acceptance eligibility, check a driver's published remaining route before eligible-request notifications, calculate Ride Tokens, and refresh the fuel price. \\
-
-        Notifications & Firebase Cloud Messaging & Push alerts for requests, ride status, chat messages, and administrator decisions. \\ 
-
-        Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase Security Rules & Crash reporting, offline indicator, and role-based access to data and uploaded documents through Firebase Security Rules and server-side checks in Cloud Functions. Firebase App Check is installed but not enabled (Section~\ref{sec:privacy-controls}). \\ 
-                Pre-release Distribution & Firebase App Distribution & Delivers Android test builds to invited UAT testers by email, without an app store listing (Section~\ref{sec:distribution}). Android Studio and Xcode build and install the Android and iOS apps directly on testing devices (Section~\ref{sec:install}). \\
-
-        \hline
-    \end{tabular}
-    \label{tab: tools}
-\end{table}
-
-Android builds for user acceptance testing are delivered through Firebase App Distribution (Section~\ref{sec:distribution}), and other builds are installed directly from Android Studio and Xcode (Section~\ref{sec:install}).
-
-The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
-
-The exact availability of platform services and notifications should be reported according to the devices and configurations used during testing.
-
 
 \section{Routing System}
 \label{sec:routing}
