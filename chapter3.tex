@@ -910,8 +910,6 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
 
 A parsed price must be a positive number under PHP 300 per liter. If the page, the file, or the parse fails, or if the week is not newer than the stored one, the sync counts as failed. The stored price is then left untouched, and the last good week keeps being used. The outcome of every attempt is recorded, and when a sync newly fails every approved administrator receives an alert, so that a stuck price is noticed. The price used for a claim is saved on that claim, so an award can be reproduced later even after the weekly price changes.
 
-\TODO{Supply the screenshots fig-fuel-doe-page, fig-fuel-doe-report (a week with a Common Price), fig-fuel-doe-report-median (a week without one), and fig-fuel-config-doc (images/ui folder). The captions of the two DOE screenshots give 29 November 2026 as the retrieval date, so change it if the screenshots are taken on another day. Show no user IDs, names, or emails.}
-
 \begin{figure}[htbp]
     \centering
     \uishot[0.85\textwidth]{fig-fuel-doe-page}{}
@@ -921,9 +919,8 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.85\textwidth]{fig-fuel-doe-report}{(a) A week with a Cebu City Common Price, which is used}\\[8pt]
-    \uishot[0.85\textwidth]{fig-fuel-doe-report-median}{(b) A week without a Common Price, where the median of the Cebu City retailer prices is used}
-    \caption{The prices that the system extracts from a weekly report, with the Cebu City rows for RON 91 gasoline and for diesel highlighted. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
+    \uishot[0.95\textwidth]{fig-fuel-doe-report}{}
+    \caption{The prices that the system extracts from the weekly report for 24 to 30 November 2026, with the Cebu City rows for RON 91 gasoline and for diesel marked by the box. The report prints no Common Price for Cebu City this week, so the median of the individual retailer prices is used. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
     \label{fig:fuel-doe-report}
 \end{figure}
 
@@ -937,7 +934,7 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 \begin{figure}[htbp]
     \centering
     \uishot[0.80\textwidth]{fig-fuel-config-doc}{}
-    \caption{The \texttt{config/fuel\_price} document in the Firebase console, with the prices, the two bases, the week, the city, and the source}
+    \caption{The \texttt{config/fuel\_price} document in the Firebase console after the sync of 28 November 2026, with the prices, the two bases, the week, the city, and the source}
     \label{fig:fuel-config-doc}
 \end{figure}
 
