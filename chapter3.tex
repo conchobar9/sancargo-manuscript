@@ -132,7 +132,7 @@ User Registration and Login  & \cmark & \cmark & -- \\
 \end{longtable}
 }
 
-The dash indicates that the administrator registration and email-verification workflow has not been verified for this table.
+The dash indicates that administrators do not use the registration and USC email verification flow of the application. The researchers create an administrator account themselves. They create the login in Firebase Authentication and then create the matching user document in Firestore with the role of administrator and the approved status, and the Firestore Security Rules treat an account as an administrator only when the document has both. The application has no screen or function that makes an account an administrator, so a passenger or a driver cannot promote an account.
 
 \begin{figure}[htbp]
     \centering
