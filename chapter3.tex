@@ -134,6 +134,13 @@ User Registration and Login  & \cmark & \cmark & -- \\
 
 The dash indicates that the administrator registration and email-verification workflow has not been verified for this table.
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/pdf_user_roles.png}
+    \caption{Overview of User Roles}
+    \label{fig:pdf-user-roles}
+\end{figure}
+
 Passenger. A passenger can submit a ride request, select an available ride point, the moods they accept, and a vehicle preference, monitor the request, view the matched driver’s location during the trip, communicate with the driver, and provide feedback or submit a report.
 
 Driver. An approved driver can specify availability and passenger capacity, select an outbound destination when applicable, view eligible requests, accept requests, pause new requests during a trip, and manage pickup and trip completion. A driver can earn Ride Tokens for completed rides and can also communicate with matched passengers and submit feedback or reports.
@@ -143,12 +150,6 @@ Administrator. An administrator reviews registration submissions and supporting 
 A role-based design limits access according to the operation and record involved; it does not eliminate the need to test the rules and review their deployed configuration.
 
 Figure~\ref{fig:pdf-user-roles} summarizes examples of the operations available to each role.
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.95\textwidth]{images/pdf_user_roles.png}
-    \caption{Overview of User Roles}
-    \label{fig:pdf-user-roles}
-\end{figure}
 
 \section{Routing System}
 \label{sec:routing}
