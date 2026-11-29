@@ -879,7 +879,7 @@ An early drop-off, in which a passenger leaves the vehicle before the final drop
 The ceilings above are enforced on the server. The driver's running total cannot exceed 300 Ride Tokens in the current semester or 1,800 across the programme. A ride that would pass a ceiling still completes, but the award is cut to the amount that fits and the excess is forfeited, not carried over; the ledger keeps both the uncapped value and the reason for the cut so that the administrator can see what the trip was really worth. The semester is defined by the dates that the administrator sets on the Semester Period screen. Until those dates are set, only the 1,800 ceiling applies.
 
 \subsection{Server-side Calculation of Ride Tokens}\label{sec:token-server}
-\TODO{Supply the figure files fig-token-flow.png and fig-token-legs.png (images folder) and the screenshots fig-token-admin-card, fig-token-admin-early, fig-token-admin-capped, fig-token-period, fig-token-ledger-doc, fig-token-function, and fig-token-calculator (images/ui folder). Blur or crop user IDs, real names, emails, and plate numbers in every screenshot, and use test accounts only.}
+\TODO{Supply the figure file fig-token-flow.png (images folder) and the screenshots fig-token-period and fig-token-calculator (images/ui folder). Blur or crop user IDs, real names, emails, and plate numbers in every screenshot, and use test accounts only.}
 This subsection explains how the \texttt{calculateRideTokens} Cloud Function applies the formulas of this section. It does not change any formula, number, or decision stated above.
 
 \textit{Why the calculation runs on the server.} Early versions let the driver's phone measure its own trip and write the claim. The security rules could check the arithmetic of the claim, but they could not know whether the trip was 8~km or 80~km, so a modified application could inflate a claim. In the current system the phone sends only a trip identifier. It never sends a distance, a fuel price, or an amount. The function reads or measures every input itself, and it is the only writer of the reward ledger (\texttt{reward\_ledger}). The security rules refuse every client write to that collection. The function is a callable Firebase Cloud Function in the \texttt{asia-southeast1} region (Singapore). It uses the Firebase Admin SDK, which bypasses the client security rules, and a Google Routes API key that is stored as a server secret and never ships in the application. Figure~\ref{fig:token-flow} shows the flow.
@@ -897,20 +897,20 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
     \item \textbf{Read the trip.} The function loads every ride of the trip from Firestore. Every ride must belong to the calling driver, must be completed, and must have pickup and drop-off coordinates. The function also reads whether the trip is inbound or outbound.
     \item \textbf{Separate the early drop-offs.} A passenger who left before the final drop-off is an early drop-off. Such a passenger is not measured, earns the flat 1 Ride Token, and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees them. The first passenger of an outbound trip is priced like a regular rider if that passenger leaves early, and the distance is measured to where the passenger actually got off. The first passenger is the one with the earliest pickup time on the request. On an inbound trip every early drop-off earns the flat token.
-    \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price. Where the price comes from is described after these steps (Figures~\ref{fig:fuel-doe-page} to~\ref{fig:fuel-sync-alert}).
-    \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip (Figure~\ref{fig:token-legs}). The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
+    \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price. Where the price comes from is described after these steps (Figures~\ref{fig:fuel-doe-page} to~\ref{fig:fuel-config-doc}).
+    \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip. The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
     \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
     \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared (eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, Table~\ref{tab:efficiency}). The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator of 5 gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
-    \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:token-period}), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason (Figure~\ref{fig:token-admin-capped}).
-    \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review} (Figure~\ref{fig:token-ledger-doc}). It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens. The function runs from the \texttt{asia-southeast1} region (Figure~\ref{fig:token-function}).
-    \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown (Figures~\ref{fig:token-admin-card} and~\ref{fig:token-admin-early}). The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:token-history}).
+    \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:token-period}), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason.
+    \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review}. It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens.
+    \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown. The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:token-history}).
 \end{enumerate}
 
 \textit{Where the fuel price comes from.} The price is the weekly price of the Philippine DOE for Cebu City, and it is read entirely on the server. The phone never reads or sends a price. The proposal named the Global Petrol Prices API as the source of the fuel price. The system uses the DOE instead because the DOE is a government source and needs no API key. Every day at 2:00 p.m. Manila time, a scheduled function reads the DOE page of the Visayas pump prices~\cite{doeVisayasPumpPrices} (Figure~\ref{fig:fuel-doe-page}) and looks for the newest weekly report, because the DOE does not always post on the same day. The function reads the Cebu City rows for RON 91 gasoline and for diesel in that report~\cite{doeWeeklyReport} (Figure~\ref{fig:fuel-doe-report}). If the report prints a Cebu City Common Price for the week, the common price is used. If it does not, the median of the individual retailer prices that the report lists for Cebu City is used, and a station range such as 76.4 to 78.5 counts as its midpoint. The result is stored in \texttt{config/fuel\_price} with the week it covers, the basis that was used, and the source (Figure~\ref{fig:fuel-config-doc}). The admin Fuel Price screen shows the same values and a button to refresh the price by hand (Figure~\ref{fig:fuel-admin}).
 
-A parsed price must be a positive number under PHP 300 per liter. If the page, the file, or the parse fails, or if the week is not newer than the stored one, the sync counts as failed. The stored price is then left untouched, and the last good week keeps being used. The outcome of every attempt is recorded, and when a sync newly fails every approved administrator receives an alert (Figure~\ref{fig:fuel-sync-alert}), so that a stuck price is noticed. The price used for a claim is saved on that claim, so an award can be reproduced later even after the weekly price changes.
+A parsed price must be a positive number under PHP 300 per liter. If the page, the file, or the parse fails, or if the week is not newer than the stored one, the sync counts as failed. The stored price is then left untouched, and the last good week keeps being used. The outcome of every attempt is recorded, and when a sync newly fails every approved administrator receives an alert, so that a stuck price is noticed. The price used for a claim is saved on that claim, so an award can be reproduced later even after the weekly price changes.
 
-\TODO{Supply the screenshots fig-fuel-doe-page, fig-fuel-doe-report (a week with a Common Price), fig-fuel-doe-report-median (a week without one), and fig-fuel-config-doc (images/ui folder), and optionally fig-fuel-sync-alert. The captions of the two DOE screenshots give 29 November 2026 as the retrieval date, so change it if the screenshots are taken on another day. Show no user IDs, names, or emails.}
+\TODO{Supply the screenshots fig-fuel-doe-page, fig-fuel-doe-report (a week with a Common Price), fig-fuel-doe-report-median (a week without one), and fig-fuel-config-doc (images/ui folder). The captions of the two DOE screenshots give 29 November 2026 as the retrieval date, so change it if the screenshots are taken on another day. Show no user IDs, names, or emails.}
 
 \begin{figure}[htbp]
     \centering
@@ -943,44 +943,9 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{fig-fuel-sync-alert}{}
-    \caption{The alert that every approved administrator receives when a fuel price sync newly fails}
-    \label{fig:fuel-sync-alert}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \flowimg{0.95}{fig-token-legs}
-    \caption{How distances are taken from one route, for an inbound trip and an outbound trip with passengers at 11, 9, and 7~km. The legs of the route add up to the distance of each passenger.}
-    \label{fig:token-legs}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
     \uishot[0.30\textwidth]{after-driver-complete}{}
     \caption{The driver's completion screen, which shows the award as pending administrator review}
     \label{fig:token-complete}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{fig-token-admin-card}{}
-    \caption{The admin Token Claims card for a trip with several passengers, with the fuel price, the efficiency, and the distance that were used and the breakdown line of each passenger}
-    \label{fig:token-admin-card}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{fig-token-admin-early}{}
-    \caption{The admin Token Claims card for a claim with an early drop-off, with the line labelled early drop-off and the flat rate}
-    \label{fig:token-admin-early}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{fig-token-admin-capped}{}
-    \caption{The admin Token Claims card for a capped claim, with the uncapped value and the reason for the cap}
-    \label{fig:token-admin-capped}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -995,20 +960,6 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
     \uishot[0.30\textwidth]{after-token-history}{}
     \caption{The driver's Token History with an approved claim}
     \label{fig:token-history}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.80\textwidth]{fig-token-ledger-doc}{}
-    \caption{One document of the \texttt{reward\_ledger} collection in the Firebase console, with its amount, uncapped amount, distance source, breakdown, and status}
-    \label{fig:token-ledger-doc}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.80\textwidth]{fig-token-function}{}
-    \caption{The Functions list of the Firebase console with \texttt{calculateRideTokens} deployed in \texttt{asia-southeast1}}
-    \label{fig:token-function}
 \end{figure}
 
 \textit{Design decisions.} Three decisions follow from the steps above.
