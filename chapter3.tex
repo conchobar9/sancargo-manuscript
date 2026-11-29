@@ -136,12 +136,6 @@ Table~\ref{tab: tools} lists the tools and technologies used.
         Notifications & Firebase Cloud Messaging & Push alerts for requests, ride status, chat messages, and administrator decisions. \\ 
 
         Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase Security Rules & Crash reporting, offline indicator, and role-based access to data and uploaded documents through Firebase Security Rules and server-side checks in Cloud Functions. Firebase App Check is installed but not enabled (Section~\ref{sec:privacy-controls}). \\ 
-        Mood-Based AI System & YAMNet (TensorFlow Lite) + x-vector (ONNX) + Firebase & Rates the arousal of the sound in the driver's car as Lively, Calm, or Quiet. YAMNet tells speech, music, and neither apart, and a speech head or a music head rates the arousal. Matching is improved by aligning the driver's mood label with the rider's preference. \\ 
-
-        Audio Processing & Google Colab (training of the heads) and on-device inference in Flutter & The heads are trained in Colab on RAVDESS and DEAM and exported as small files. On the device, 5.295-second windows of 16~kHz audio are converted in memory and passed to the models. \\ 
-
-        Model Deployment & TensorFlow Lite and ONNX models, and head files, bundled with the app & Allows on-device inference with no connection. The models ship inside the application, so updating them requires an app update. \\ 
-
                 Pre-release Distribution & Firebase App Distribution & Delivers Android test builds to invited UAT testers by email, without an app store listing (Section~\ref{sec:distribution}). Android Studio and Xcode build and install the Android and iOS apps directly on testing devices (Section~\ref{sec:install}). \\
 
         \hline
@@ -150,6 +144,8 @@ Table~\ref{tab: tools} lists the tools and technologies used.
 \end{table}
 
 Android builds for user acceptance testing are delivered through Firebase App Distribution (Section~\ref{sec:distribution}), and other builds are installed directly from Android Studio and Xcode (Section~\ref{sec:install}).
+
+The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
 
 The exact availability of platform services and notifications should be reported according to the devices and configurations used during testing.
 
