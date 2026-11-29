@@ -187,40 +187,42 @@ Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound rout
 
 Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
 
+Figures~\ref{fig: Proximity zone inbound} to~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
+
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Inbound USC-TC Ride}
+    \caption{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
     \label{fig: Proximity zone inbound}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Outbound USC-TC Ride}
+    \caption{Estimated Proximity Zone for Outbound USC-TC Ride (design setting, illustration)}
     \label{fig: Proximity zone outbound}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
-    \caption{Routing Example}
+    \caption{Routing Example (design setting, illustration)}
     \label{fig:routing}
 \end{figure}
 
-The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation. \TODO{Replace or verify these screenshots against the app version, test method, and campus-only study setting.}
+The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
-    \caption{Sample Outbound Route from Bunzel}
+    \caption{Sample Outbound Route from Bunzel (design setting, illustration)}
     \label{fig: generated route}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/recalculated outbound.png} % Adjust width as needed
-    \caption{Sample Recalculated Route after Driver Deviates (Outbound TC)}
+    \caption{Sample Recalculated Route after Driver Deviates (Outbound TC) (design setting, illustration)}
     \label{fig: recalculated route}
 \end{figure}
 
