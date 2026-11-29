@@ -152,6 +152,8 @@ A role-based design limits access according to the operation and record involved
 \section{Routing System}
 \label{sec:routing}
 
+The routing system classifies trips relative to an operational polygon around the Bunzel Building. A user located inside or on the polygon is classified as outbound; a user outside the polygon is classified as inbound. This polygon is smaller than the USC-TC campus boundary. Consequently, a user may be outside the Bunzel geofence while still inside the campus.
+
 \begin{figure}[htbp]
     \centering
     \uishot[0.50\textwidth]{geofence-current}{(a) Current geofence, used for testing}\hfill
@@ -159,8 +161,6 @@ A role-based design limits access according to the operation and record involved
     \caption{The USC-TC geofence of the application: (a) the current geofence around the Bunzel Building, which is used for testing, and (b) the previous geofence}
     \label{fig:geofence}
 \end{figure}
-
-The routing system classifies trips relative to an operational polygon around the Bunzel Building. A user located inside or on the polygon is classified as outbound; a user outside the polygon is classified as inbound. This polygon is smaller than the USC-TC campus boundary. Consequently, a user may be outside the Bunzel geofence while still inside the campus.
 
 Bunzel Point is the fixed terminal for the study: inbound requests end at Bunzel, while outbound requests begin there. The other points selected for testing and demonstration are USC TC Portal, SMED/Dorm, SAS, RH Building, LRC Building, MR Hall, SAFAD, and TC Church. These points are within USC-TC but outside the Bunzel geofence.
 
