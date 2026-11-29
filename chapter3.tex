@@ -10,36 +10,38 @@
     \label{fig:conceptual}
 \end{figure}
 
-SanCarGo is a mobile ridesharing system designed to connect student-drivers and student-passengers traveling to or from the Bunzel Building at the University of San Carlos Talamban Campus (USC-TC). The system uses the user’s location, trip direction, selected ride points, available vehicle capacity, and the passenger's mood and vehicle preferences to support route planning and ride-request processing. Its outputs include a displayed route, ride-request status, match information, and trip updates.
+SanCarGo is a mobile ridesharing system designed to connect student-drivers and student-passengers traveling to or from the Bunzel Building at the University of San Carlos Talamban Campus (USC-TC). The system uses the user’s location, trip direction, selected ride points, available vehicle capacity, and the passenger's vehicle preference to support route planning and ride-request processing. Its outputs include a displayed route, ride-request status, match information, and trip updates.
 
 The application was developed using Flutter for Android and iOS. Firebase Authentication manages user sign-in, while administrative approval and role-based checks govern access to ride functions. Cloud Firestore stores application data, including user profiles, ride requests, driver availability, and ride records. Firebase Cloud Functions perform server-side operations such as creating requests and accepting rides. Google Maps displays locations and routes, while routing services provide route geometry and travel estimates.
+
+Figure~\ref{fig:pdf-architecture} presents an overview of the mobile application, Firebase services, and mapping and routing services.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/pdf_system_architecture.png}
+    \caption{SanCarGo System Architecture}
+    \label{fig:pdf-architecture}
+\end{figure}
 
 The system was designed to accommodate routes and ride points beyond USC-TC. However, for this study, testing and demonstration are limited to selected points within the campus. The Bunzel Point serves as the fixed campus terminal and lies inside the operational geofence. The remaining study points lie outside that geofence but within USC-TC.
 
 
-An additional layer of personalization is introduced through a Mood-Based AI system. This system rates the energy of the sound in the car, whether music or speech, as Lively, Calm, or Quiet, using two small pretrained models that run on the driver's phone and two lightweight arousal heads. Passengers indicate the moods they accept when they request a ride, and the system incorporates this input during the driver-passenger matching process. This enhances comfort, improves rider satisfaction, and supports better ride experience alignment.
-
-The Ride Token and CES point system (Section~\ref{sec:tokens}) rewards student drivers for completed rides with non-monetary incentives, fostering engagement and volunteerism.
-
-For real-time communication, Firebase Cloud Messaging facilitates immediate and reliable exchange of information between riders and drivers, such as ride requests and acceptance confirmations.
+Firebase Cloud Messaging supports push notifications for selected events, including ride requests and acceptance confirmations. Delivery depends on device configuration and connectivity.
 
 
 \section{System Features}
 
 SanCarGo provides features for requesting, coordinating, and monitoring shared rides within a restricted student community:
 \begin{itemize}
-    \item \textbf{Ride requests and acceptance}: Passengers request a ride using designated ride points. Available drivers can review and accept eligible requests, subject to server-side checks.
+    \item \textbf{Ride requests and acceptance}: Passengers request a ride using designated ride points. Available drivers can review and accept eligible requests, subject to server-side checks, and can pause new requests during a trip.
     \item \textbf{Trip-direction classification}: The application classifies trips as inbound or outbound according to the user’s position relative to the Bunzel Building geofence.
     \item \textbf{Route generation and rerouting}: The application displays a route between the trip’s origin and destination and requests an updated route when the driver deviates sufficiently or moves a specified distance.
     \item \textbf{Ride-point matching}: The driver interface compares relevant ride points with the remaining route. Acceptance is subject to additional checks, including proximity to the pickup point, capacity, direction, and queue order.
     \item \textbf{Location tracking}: During a trip, location updates support route display and allow a matched passenger to follow the driver’s position.
-    \item \textbf{Notifications and chat}: The application provides push notifications for selected ride events and an in-app communication channel for matched users. Availability depends on device configuration and connectivity.
-    \item \textbf{Destination selection and early drop-off}: For an outbound trip, the driver can select a destination through place search or a map pin. A passenger may request an early drop-off for the driver to confirm.
+    \item \textbf{Notifications and chat}: The application provides push notifications for selected ride events and an in-app communication channel for matched users. An eligible-request notification also requires the relevant point to be along the driver's remaining route. Availability depends on device configuration and connectivity.
+    \item \textbf{Destination selection and early drop-off}: For an outbound trip, the driver can select a destination through place search or a map pin. The normal drop-off confirmation requires the driver to be within 30~m of the passenger's destination; early drop-off is handled separately.
     \item \textbf{Ride history, feedback, and reports}: Users can review ride records and submit ratings or reports through the application.
-    \item \textbf{Mood-based matching}: Passengers choose the moods they accept, and the driver's phone rates the sound in the car as Lively, Calm, or Quiet (Section~\ref{sec:ai}). The mood is applied as a filter when a driver accepts a request.
-    \item \textbf{Ride Tokens and CES points}: For student drivers, the system tracks accumulated Ride Tokens and converts them into CES points (Section~\ref{sec:tokens}), which rewards their contribution to shared transportation.
     \item \textbf{Emergency alert}: The application provides an alert that records the event and notifies administrators. It should not be described as a direct connection to emergency responders.
-    \item \textbf{Account verification and administration}: Registration requires verification and administrative review. Administrators can review registrations, manage users and ride points, review Ride Token claims, set the fuel price and semester period that drive the Ride Token system, and examine reports and ride records.
+    \item \textbf{Account verification and administration}: Registration requires verification and administrative review. Administrators can review registrations, manage users and ride points and examine reports and ride records.
     \item \textbf{Connectivity and error handling}: The application indicates loss of connectivity and records supported errors through Firebase Crashlytics. Server-dependent actions, including request creation and acceptance, require a connection.
 \end{itemize}
 These features support ride coordination and administrative oversight. Their presence alone does not establish improved safety, reduced emissions, or reduced travel costs; such outcomes require separate evidence.
@@ -64,39 +66,44 @@ SanCarGo defines three principal user roles: passenger, driver, and administrato
 \endhead
 \hline
 \endfoot
-User Registration and Login  & \cmark & \cmark & \cmark \\ 
-        USC Email Verification  & \cmark & \cmark & \cmark \\ 
+User Registration and Login  & \cmark & \cmark & -- \\
+        USC Email Verification  & \cmark & \cmark & -- \\
         Profile Management  & \cmark & \cmark & \cmark \\ 
         Request a Ride  & \cmark & \xmark & \xmark \\ 
         Accept/Reject Ride Requests  & \xmark & \cmark & \xmark \\ 
         Notification of Match  & \cmark & \cmark & \xmark \\ 
         Live Ride Tracking & \cmark & \cmark & \xmark \\ 
         Navigation Assistance (Google Maps API) & \cmark & \cmark & \xmark \\ 
-        Ride Token Earning System & \xmark & \cmark & \xmark \\ 
         Ride Review and Rating & \cmark & \cmark & \xmark \\  
         In-App Chat with Matched User & \cmark & \cmark & \xmark \\ 
         Emergency Alert Button & \cmark & \cmark & \xmark \\ 
-        Mood Preference Selection & \cmark & \xmark & \xmark \\ 
-        AI Mood Detection (Music-Based) & \xmark & \cmark & \xmark \\ 
-        Mood-Based Matching System & \cmark & \cmark & \xmark \\ 
         
         Approve/Deny Registrations & \xmark & \xmark & \cmark \\ 
         Manage Rides and Users & \xmark & \xmark & \cmark \\ 
-        Review Ride Token Claims & \xmark & \xmark & \cmark \\ 
-        Manage Ride Points, Fuel Price, and Semester Period & \xmark & \xmark & \cmark \\ 
-        View Ride Logs and Transaction History & \cmark & \cmark & \cmark \\ 
+        Manage Ride Points & \xmark & \xmark & \cmark \\
+        View Ride Records (subject to access rules) & \cmark & \cmark & \cmark \\
         Suspend/Remove Users & \xmark & \xmark & \cmark \\ 
         Generate User Reports & \xmark & \xmark & \cmark \\
 \end{longtable}
 }
 
-Passenger. A passenger can submit a ride request, select an available ride point, the moods they accept, and a vehicle preference, monitor the request, view the matched driver’s location during the trip, communicate with the driver, and provide feedback or submit a report.
+The dash indicates that the administrator registration and email-verification workflow has not been verified for this table.
 
-Driver. An approved driver can specify availability and passenger capacity, select an outbound destination when applicable, view eligible requests, accept requests, and manage pickup and trip completion. A driver can earn Ride Tokens for completed rides and can also communicate with matched passengers and submit feedback or reports.
+Passenger. A passenger can submit a ride request, select an available ride point and a vehicle preference, monitor the request, view the matched driver’s location during the trip, communicate with the driver, and provide feedback or submit a report.
+
+Driver. An approved driver can specify availability and passenger capacity, select an outbound destination when applicable, view eligible requests, accept requests, pause new requests during a trip, and manage pickup and trip completion. The driver can communicate with matched passengers and submit feedback or reports.
 
 Administrator. An administrator reviews registration submissions and supporting documents, manages users and approved ride points, and reviews operational records and reports. Administrative permissions allow access to information needed for these tasks and should be restricted to authorized accounts.
 
 A role-based design limits access according to the operation and record involved; it does not eliminate the need to test the rules and review their deployed configuration.
+
+Figure~\ref{fig:pdf-user-roles} summarizes examples of the operations available to each role.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/pdf_user_roles.png}
+    \caption{Overview of User Roles}
+    \label{fig:pdf-user-roles}
+\end{figure}
 
 \begin{figure}[htbp]
     \centering
@@ -123,23 +130,20 @@ Table~\ref{tab: tools} lists the tools and technologies used.
         \hline
         Frontend & Flutter (Dart) & Cross-platform development (iOS \& Android) \\ 
         
-        Backend & Firebase Firestore & Stores ride requests, user information, location data, tokens, weekly fuel price data, and route history in real-time. \\ 
+        Backend & Firebase Firestore & Stores application records, including profiles, ride requests, driver availability, and selected location data. \\
 
         Authentication & Firebase Auth & Secure login with USC email verification \\ 
         
-        Mapping \& GPS & Google Maps SDK; Google Routes API (through a Cloud Function), with OSRM as fallback; Google Places API (New) & Map display and location tracking on the device; route geometry, distance, and duration computed on the server so the API key stays out of the app; typed destination search. \\ 
+        Mapping \& GPS & Google Maps SDK; Google Routes API (through a Cloud Function), with OSRM as fallback; Google Places API (New) & Map display and location tracking on the device; the primary route service obtains geometry, distance, and duration through a Cloud Function; OSRM is a fallback; Places supports destination search. \\
         
-        Proximity Detection \& Matching & Firebase Cloud Functions & Classify trip direction, create ride requests, perform the server-side checks when a driver accepts a request, calculate Ride Tokens, and refresh the fuel price. \\ 
+        Proximity Detection \& Matching & Firebase Cloud Functions & Classify trip direction, create requests, check acceptance eligibility, and check a driver's published remaining route before eligible-request notifications. \\
 
         Notifications & Firebase Cloud Messaging & Push alerts for requests, ride status, chat messages, and administrator decisions. \\ 
 
         Reliability \& Security & Firebase Crashlytics, connectivity\_plus, Firebase App Check, Firebase Security Rules & Crash reporting, offline indicator, app verification, and role-based access to data and uploaded documents. \\ 
         
-        Mood-Based AI System & YAMNet (TensorFlow Lite) + x-vector (ONNX) + Firebase & Rates the arousal of the sound in the driver's car as Lively, Calm, or Quiet. YAMNet tells speech, music, and neither apart, and a speech head or a music head rates the arousal. Matching is improved by aligning the driver's mood label with the rider's preference. \\ 
         
-        Audio Processing & Google Colab (training of the heads) and on-device inference in Flutter & The heads are trained in Colab on RAVDESS and DEAM and exported as small files. On the device, 5.295-second windows of 16~kHz audio are converted in memory and passed to the models. \\      
         
-        Model Deployment & TensorFlow Lite and ONNX models, and head files, bundled with the app & Allows on-device inference with no connection. The models ship inside the application, so updating them requires an app update. \\ 
 
                 Pre-release Distribution & Firebase App Distribution & Delivers Android test builds to invited UAT testers by email, without an app store listing (Section~\ref{sec:distribution}). Android Studio and Xcode build and install the Android and iOS apps directly on testing devices (Section~\ref{sec:install}). \\
 
@@ -530,9 +534,17 @@ Bunzel Point is the fixed terminal for the study: inbound requests end at Bunzel
 
 The application maintains a local copy of the polygon for an immediate direction indication and offline fallback. The server also classifies the passenger’s supplied current location when creating a request. For an inbound request, the server requires the destination to be at the Bunzel anchor and the passenger to be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). For an outbound request, the server requires the pickup to be at the Bunzel anchor.
 
-The route service requests route geometry, distance, and duration through the Google Routes API; OSRM provides a fallback. During driving, the application can request a new route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. These thresholds are implementation settings rather than evidence of routing accuracy.
+The application requests route geometry, distance, and duration through a Firebase Cloud Function using the Google Routes API. If the primary request fails or times out, the application may attempt to obtain a route from OSRM. During a trip, the regular movement-based rerouting check can request an updated route when the driver is at least 75~m from the current route or has moved at least 50~m since the previous calculation, subject to a minimum interval of 15 seconds. Relevant changes to assigned stops or request status can also trigger a forced route refresh. These thresholds describe implementation behavior and do not establish routing accuracy.
 
-Testing and demonstration used both real devices with physical movement and simulated locations, and the results of the two methods are reported separately.
+Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
+    \caption{Example of an Inbound Route toward Bunzel}
+    \label{fig:pdf-inbound-route}
+\end{figure}
+
+Testing and demonstration are planned using both real devices with physical movement and simulated locations. Results for the two methods should be reported separately once available.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
@@ -555,12 +567,12 @@ Testing and demonstration used both real devices with physical movement and simu
     \label{fig:routing}
 \end{figure}
 
-A core feature of the routing system is its ability to detect deviations from the suggested route and automatically generate a new optimized path in real time. A routing example is shown in Figure~\ref{fig:routing}. This applies to both inbound and outbound trips. For inbound travel to USC Talamban Campus, the application initially calculates an optimized route from the student driver’s current location to the campus, incorporating predefined pickup points situated along major roads and bus stops. As the driver begins the journey, the system constantly monitors their GPS position. If the driver takes a turn or route that deviates from the suggested path, the Google Routes API (through the \texttt{computeRouteAsia} Cloud Function) is called to recalculate a new route to the original destination—USC Talamban Campus—while still attempting to pass through as many nearby pickup points as possible. This dynamic rerouting, demonstrated in Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} ensures minimal disruption to the ride-matching process, while allowing the driver to navigate based on real-time road conditions or personal preferences.
+The driver interface compares ride points with the remaining route, rather than the portion already travelled. A point whose nearest projection lies behind the start of the remaining route is excluded unless a later route segment passes it. Figures~\ref{fig: generated route} and~\ref{fig: recalculated route} illustrate an outbound route and a route recalculated after a deviation. \TODO{Replace or verify these screenshots against the app version, test method, and campus-only study setting.}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
-    \caption{Sample Optimized Route (Outbound TC)}
+    \caption{Sample Outbound Route from Bunzel}
     \label{fig: generated route}
 \end{figure}
 
@@ -576,24 +588,25 @@ A core feature of the routing system is its ability to detect deviations from th
 \label{sec:matching}
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
-    \includegraphics[width=0.54\textwidth]{images/Entities.png} % Adjust width as needed
-    \caption{Ride-matching Entities}
+    \includegraphics[width=0.95\textwidth]{images/Ride_Matching_Markers_Inbound_Outbound.png} % Adjust width as needed
+    \caption{Map Markers Used in the Ride-Matching Process}
     \label{fig: entities}
 \end{figure}
-As shown in Figure~\ref{fig: entities} the ride-matching algorithm operates based on the interaction of the following entities:
-\begin{itemize}
-    \item Pickup/Drop-Off Point: All passenger interactions are anchored to fixed pickup/drop-off points.
-    \item Destination Point: The target location of the trip (e.g., USC Talamban Campus or end point of the driver). 
-    \item Driver: Students who offer rides. Each driver follows an optimized route.
-    \item Passenger: Students requesting transport
-\end{itemize}
-
-These entities collectively influence the algorithm’s decision-making—who gets matched, when, and where—based on location data, proximity zones, and real-time route optimization.
+Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
 
 \vspace{1em}
 \subsection{Inbound Ride-Matching System Logic}
-\indent For inbound trips heading toward USC Talamban Campus, the system applies a structured ride-matching flow that prioritizes driver control, optimized routing, and context-aware notifications. 
-Once a student driver marks themselves available, the application immediately generates an optimized route using the Google Routes API through a Cloud Function. Along this route, the system displays predefined pickup points—locations where passengers have submitted requests and are actively waiting. A sample route be seen in Figure~\ref{fig: sample inbound ride matching}.
+For inbound trips toward Bunzel within USC Talamban Campus, the driver can review requests associated with pickup points near the route. The application displays a route toward Bunzel using the primary routing service or its fallback. Approved pickup points near the route may appear on the driver's map; eligible pending requests are shown with separate markers. The driver can review and attempt to accept a request subject to the matching conditions. Figure~\ref{fig: sample inbound ride matching} shows the driver's inbound interface.
+
+\TODO{Verify or replace the inbound screenshot with one from the study version and test setting.}
+
+Figure~\ref{fig:pdf-inbound-matching} provides an additional example from the driver interface.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_matching.jpg}
+    \caption{Example of Inbound Requests on the Driver's Interface}
+    \label{fig:pdf-inbound-matching}
+\end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
@@ -602,55 +615,43 @@ Once a student driver marks themselves available, the application immediately ge
     \label{fig: sample inbound ride matching}
 \end{figure}
 
-The driver interface presents requests associated with pickup points near the remaining route. Route proximity is a client-side display filter; it is not independently verified by the server when a request is accepted.
+The driver interface presents requests associated with points near the remaining route: the pickup point for an inbound request and the destination for an outbound request. The client excludes a point behind the start of the remaining route unless a later segment passes it. The notification function separately checks the relevant point against the driver's published remaining route; the acceptance function does not independently enforce route alignment.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
-    \includegraphics[width=0.6\textwidth]{images/Conditions.png} % Adjust width as needed
-    \caption{Matching Conditions Logic}
+    \includegraphics[width=0.60\textwidth,height=0.82\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png} % Adjust width as needed
+    \caption{Ride-Matching Conditions Checked by the Driver Application and Server}
     \label{fig: matching conditions}
 \end{figure}
 
-On the driver's screen, route alignment uses the route-match distance from the relevant ride point to the remaining route (Table~\ref{tab:rules-by-setting}). Requests at the same queue point and direction are ordered by creation time. On acceptance, the \texttt{matchRide} Cloud Function checks that the request is pending, the driver is available and approved, the trip direction and position relative to the geofence agree, and a seat remains. The driver's straight-line distance from the pickup must be no more than the acceptance distance of the trip's direction (Table~\ref{tab:rules-by-setting}). The function also checks queue order and vehicle preference before updating the request and capacity in a transaction. An unknown vehicle type is treated as compatible. The server does not independently recheck the route-proximity filter because it does not have the route polyline.
+On the driver's screen, the relevant point must be within 30~m of the remaining route. Requests at the same queue point and direction are ordered by creation time, with the request identifier breaking timestamp ties. The \texttt{matchRide} function checks that the request is pending, the driver is approved and available, new requests have not been paused, the direction and position relative to the Bunzel geofence agree, and a seat remains. The driver's straight-line distance from the pickup must not exceed 100~m for inbound or 400~m for outbound requests. The function also checks queue order, vehicle and mood preferences, and an outbound destination. An unknown vehicle type is treated as compatible. The request and capacity are updated in a transaction that re-reads the request status and capacity; route alignment is not rechecked by this acceptance function.
 
-The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT. Table~\ref{tab:rules-by-setting} gives both.
+Table~\ref{tab:rules-by-setting} summarizes the rules in the reviewed implementation. The version and settings used in each test phase must be confirmed from test records.
 
-\begin{table}[htbp]
-    \centering
-    \caption{Distance and Area Rules by Setting}
-    \label{tab:rules-by-setting}
-    \small
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|}
-        \hline
-        \textbf{Rule} & \textbf{Design setting (real-life commuting)} & \textbf{Controlled setting (testing and demonstration)} \\
-        \hline
-        Geofence area & A polygon around the USC-TC campus & A smaller polygon around the Bunzel building \\
-        \hline
-        Trip direction & Inside the geofence: outbound. Outside: inbound. & Inside the Bunzel geofence: outbound. Outside: inbound. \\
-        \hline
-        Inbound request distance (passenger to the selected pickup point) & Within 100 m & Within 20 m \\
-        \hline
-        Outbound request (passenger) & Inside the campus geofence and within 100 m of Bunzel & Inside the Bunzel geofence \\
-        \hline
-        Route-match distance (point to the driver's route) & Within 100 m & Within 30 m \\
-        \hline
-        Acceptance distance, inbound (driver to the pickup point) & Within 400 m & Within 100 m \\
-        \hline
-        Acceptance distance, outbound (driver to the pickup point) & Within 400 m & Within 400 m \\
-        \hline
-        Pickup confirmation & No distance check after acceptance & No distance check after acceptance \\
-        \hline
-        Inbound ride completion & Inside the campus geofence or within 150 m of Bunzel & Inside the Bunzel geofence or within 150 m of Bunzel \\
-        \hline
-        Outbound drop-off confirmation & Within 150 m of the passenger's destination & Within 30 m of the passenger's destination \\
-        \hline
-    \end{tabular}
-\end{table}
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.32\textwidth}|>{\raggedright\arraybackslash}p{0.57\textwidth}|}
+\caption{Distance and Area Rules Used in SanCarGo}\label{tab:rules-by-setting}\\
+\hline \textbf{Rule} & \textbf{Reviewed implementation} \\ \hline
+\endfirsthead
+\hline \textbf{Rule} & \textbf{Reviewed implementation (continued)} \\ \hline
+\endhead
+Geofence & Polygon around the Bunzel building. \\ \hline
+Direction & Inside or on the geofence: outbound; outside: inbound. \\ \hline
+Inbound request & Passenger within 20~m of the selected pickup point. \\ \hline
+Outbound request & Passenger inside the Bunzel geofence; pickup at Bunzel. \\ \hline
+Route matching & Relevant point within 30~m of the remaining route for applicable display and notification checks; not rechecked by acceptance. \\ \hline
+Inbound acceptance & Driver within 100~m of pickup, measured in a straight line. \\ \hline
+Outbound acceptance & Driver within 400~m of pickup, measured in a straight line. \\ \hline
+Pickup confirmation & No separate distance check in the reviewed driver interfaces. \\ \hline
+Inbound completion & Inside the geofence or within 150~m of Bunzel. If location is unavailable, the location check does not block completion; other completion conditions apply. \\ \hline
+Normal outbound drop-off & Valid driver location within 30~m of the passenger's destination; early drop-off is separate. \\ \hline
+\end{longtable}}
 
-Two further limits keep the interaction safe and relevant. An inbound passenger can only request a pickup point that is within the inbound request distance of their position. A driver is shown a request only when its pickup point is within the route-match distance of the remaining route, and can accept it only when the driver is within the acceptance distance of the pickup point and the passengers on board are below the vehicle's capacity. When a driver's position changes so that a waiting request becomes eligible under these checks, a Cloud Function uses the same server-side eligibility check as acceptance and sends a push notification, so the driver does not have to keep the screen open. To limit distraction, an inbound driver is notified only of requests whose pickup point is within the acceptance distance of 100~m and along the remaining route, and there is no minimum distance. The original design used a window of 300 to 400~m. When the match is accepted, the server also copies each side's display name and rating, and the driver's vehicle type and plate number, onto the request so that the two riders can recognize each other.
+For an inbound ride, the passenger must be within 20~m of the selected pickup point when submitting a request. To determine whether a driver should be notified, the server evaluates eligibility and checks whether the relevant point is within 30~m of the driver's remaining route. The driver must also be within the 100~m inbound pickup acceptance distance; there is no minimum distance. The route check considers the point's position relative to the route start and allows for cases in which a later route segment passes near it. If a usable route is unavailable, the route check does not pass. Eligibility does not establish that a notification was received or acted upon. After acceptance, participant display details and the driver's vehicle details are copied into the request to support identification.
 
-This logic is consistent with optimization practices found in ride-hailing literature, where user fairness and system-level route efficiency are jointly considered to balance service quality and operational practicality \cite{cao2021optimization}. Additionally, minimizing cognitive load on drivers through controlled notifications aligns with research showing that poorly timed prompts can contribute to distracted driving and reduce overall safety—particularly among younger, less experienced drivers such as university students \cite{xing2024understanding,oviedo2018young}. By showing a driver only requests that are on the route, close enough to accept, and within capacity, and by notifying only when a request becomes eligible, the system limits unnecessary prompts while maintaining real-time responsiveness in a multi-user environment.
+The notification mechanism is intended to help drivers identify eligible requests near the remaining route and reduce notifications for unsuitable requests. Its effect on unnecessary prompts or driver response must be assessed through testing.
+
+For inbound matching, a passenger may select acceptable ride moods or choose any mood. When enabled for a car and microphone access is available, the driver's app analyzes in-cabin sound to assign a Calm, Lively, or Quiet label. The driver interface and server compare a known label with the passenger's preference as one of the matching checks. If the label is unknown or the passenger accepts any mood, the mood check does not reject the request. Motorcycles do not use the in-cabin sensing pipeline. The label describes a sound-based classification, not a measured emotional state.
 
 \vspace{1em}
 
@@ -661,18 +662,26 @@ This logic is consistent with optimization practices found in ride-hailing liter
     \label{fig: sample outbound ride matching}
 \end{figure}
 
-\subsection{Outbound Ride-Matching System Logic} 
-\indent For outbound rides, the journey begins at the Bunzel Lobby dispatch point inside the USC Talamban Campus. In this scenario, the driver first selects their intended end destination—typically near their home or an area they plan to pass through after school—either by typing it in a search field or by dropping a pin on the map. An example scenario is shown in Figure~\ref{fig: sample outbound ride matching}.
+\subsection{Outbound Ride-Matching System Logic}
+For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
 
-Once the driver has chosen a destination, the algorithm generates an optimized route using the Google Routes API, mapping the path from Talamban Campus to the selected endpoint. Along this route, the system automatically scans for predefined drop-off points that fall within or closely align with the optimized path.
+Figure~\ref{fig:pdf-outbound-matching} provides an additional example of the outbound driver interface.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_outbound_matching.jpg}
+    \caption{Example of Outbound Requests on the Driver's Interface}
+    \label{fig:pdf-outbound-matching}
+\end{figure}
 
-The application then presents the list of eligible drop-off points to the driver, each showing how many passengers have active requests to be dropped off at that specific location. This gives the driver the ability to assess demand along their chosen path.
+The application requests a route from Bunzel to the selected destination using Google Routes through a Cloud Function, with OSRM as a fallback. Before the trip begins, approved drop-off points near the route and eligible pending requests can be displayed using different markers. The driver reviews requests and may accept those that satisfy the matching conditions in Table~\ref{tab:rules-by-setting}. The server checks acceptance eligibility and updates the request and capacity; it does not independently recheck route alignment.
 
-The driver then accepts passenger requests for specific drop-off points that they are willing to accommodate. Once confirmed, the system updates the ride plan, grouping passengers by shared drop-off locations, while continuously monitoring route progress and rerouting if necessary due to detours or road conditions.
+Outbound passengers board at Bunzel before departure. The application monitors progress and can update the route when the configured conditions are met. Normal drop-off confirmation requires a valid driver location within 30~m of the passenger's destination. A passenger may request an early drop-off as a separate action, which the driver can confirm. A driver may pause new requests, and the server rejects acceptance attempts while that pause is active.
 
-A passenger's client cannot tell which drivers are available or where they are heading, so when a request at a drop-off point is not accepted, the alternative drop-off points offered to the passenger are ranked on the server by the \texttt{suggestAlternativeDropOffs} function. It reads the destinations of the currently available outbound drivers and ranks the other approved points by how close they are to those destinations, so that the passenger sees, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}. A passenger who needs to leave before the final drop-off can request an early drop-off, and the driver is notified.
+Outbound requests use the same mood-preference check as inbound requests. A passenger may accept any mood or choose one or more labels, and a known driver's label is compared with that preference alongside the other matching conditions. If the label is unknown, the mood check does not block the match. The driver app stops sensing when an acceptance is attempted and retains the current label while the accepted ride is active; if the acceptance fails, sensing may resume. Motorcycles do not use in-cabin mood sensing.
 
-The outbound ride-matching system at USC Talamban Campus leverages advanced commute management strategies, similar to those employed by platforms like CommuteHub from RideAmigos~\cite{rideamigosHomepage}. This system ensures efficient ride sharing by matching passengers with drivers whose routes include their drop-off points, aligning with best practices in transportation demand management (TDM) that emphasize streamlined trip planning and coordination to reduce congestion and enhance user experience \cite{rideamigosHomepage,wsutdm}. By integrating personalized mobility options and optimizing drop-offs, the system provides drivers with control over their routes while minimizing detours \cite{rideamigosHomepage}.
+If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives using their proximity to selected destinations of currently available outbound drivers; a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over. The effectiveness of outbound matching in reducing detours or improving coordination requires study evidence.
+
+RideAmigos and transportation demand management resources provide related context for coordinated commute planning~\cite{rideamigosHomepage,wsutdm}. The effectiveness of SanCarGo's matching in reducing detours or congestion must be established through study evidence rather than inferred from these sources.
 
 % \uishot[width]{file-name-without-extension}{caption under the screen}
 \providecommand{\uishot}[3][0.23\textwidth]{%
@@ -701,8 +710,7 @@ The outbound ride-matching system at USC Talamban Campus leverages advanced comm
 \label{sec:flow}
 This section follows a user through the application. Each flow is shown twice: as a flowchart that gives the logic, and as screenshots of the actual application that show what the user sees at each step. The flowcharts use one colour per role (blue for steps shared by every user, green for drivers, yellow for passengers, and red for administrators). Circles name the screen a flow starts from or continues to.
 
-\subsection{User Registration and Login}
-A new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents are then uploaded (Figure~\ref{fig:ui-register}c): the USC School ID and Study Load for every user, plus the driver's license, OR/CR, and campus Motor Vehicle Pass for drivers, and proof of a second helmet for motorcycle drivers (Section~\ref{sec:safety}). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
+\subsection{User Registration and Login}\nA new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents are then uploaded (Figure~\ref{fig:ui-register}c): the USC School ID and Study Load for every user, plus the driver's license, OR/CR, and campus Motor Vehicle Pass for drivers, and proof of a second helmet for motorcycle drivers (Section~\ref{sec:safety}). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
 
     \flowsplit{User Registration}{fig: registration}{Registration}
 
@@ -1332,13 +1340,31 @@ These requirements aim to create a trusted, school-exclusive ridesharing environ
 \vspace{1em}
 \subsection{Ethical Considerations and Data Management}
 \paragraph{Application data security and retention.}
+Table~\ref{tab:privacy-controls} summarizes the application controls described in this section. Their deployed operation remains subject to verification.
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.62\textwidth}|}
+\caption{Privacy and Security Controls in SanCarGo}\label{tab:privacy-controls}\\
+\hline \textbf{Data or function} & \textbf{Implemented control} \\ \hline
+\endfirsthead
+\hline \textbf{Data or function} & \textbf{Implemented control (continued)} \\ \hline
+\endhead
+User accounts & Firebase Authentication identifies signed-in users. \\ \hline
+Application records & Firestore Security Rules restrict client access according to authentication, approval, role, and record. \\ \hline
+Ride requests and acceptance & Server-side Cloud Functions handle request creation and acceptance and check applicable conditions. \\ \hline
+Registration documents & Cloud Storage rules restrict access and uploads by declared content type and size. \\ \hline
+Driver location and route & The driver-availability record may store location and a notification route; database rules and server functions govern access and processing. \\ \hline
+Participant and vehicle details & A trigger sets a ten-day expiry for selected fields; a scheduled function removes them after expiry. Other identifiers may remain. \\ \hline
+Selected operational records & A scheduled function processes eligible records after twelve months in batches. \\ \hline
+Account withdrawal & An authenticated function deletes specified records subject to ride-status checks; selected aggregate fields are retained without a direct user identifier. \\ \hline
+\end{longtable}}
+
 Firebase Authentication identifies signed-in users. Firestore Security Rules restrict client access according to the user’s authentication, approval, role, and the record involved. Server-side Cloud Functions handle sensitive operations such as request creation and ride acceptance.
 
-Registration documents are stored in Cloud Storage under the applicant’s identifier. The source rules allow the applicant and approved administrators to read them and restrict uploads to PDF, JPEG, or PNG files of no more than 5~MB. Replacement and deletion are restricted according to the registration state.
+Registration documents are stored in Cloud Storage under the applicant’s identifier. The source rules allow the applicant and approved administrators to read them and restrict uploads to files with a declared PDF, JPEG, or PNG content type and a size of no more than 5~MB. Replacement and deletion are restricted according to the registration state.
 
-A scheduled function processes selected operational records after twelve months, including rides, reports, ratings, emergency events, and completed or cancelled requests. Processing occurs in batches, so deletion is not necessarily immediate at the twelve-month mark. A separate trigger sets an expiry for counterpart profile and vehicle details on a ride record; the scheduled job subsequently removes those fields. Other identifiers may remain until later deletion, so removing these fields does not make the entire ride record anonymous.
+A scheduled function processes selected operational records after twelve months, including rides, reports, ratings, emergency events, and completed or cancelled requests. Processing occurs in batches, so deletion is not necessarily immediate at the twelve-month mark. A trigger sets a ten-day expiry for selected participant profile and driver vehicle details when a ride record is created; the scheduled job removes those fields after expiry. Other identifiers may remain until later deletion, so removing these fields does not make the entire ride record anonymous.
 
-Account withdrawal requires authentication and is refused while the user has a pending, accepted, or active ride. The implemented withdrawal function removes the authentication account, uploaded registration documents, profile, and specified associated records. It retains selected non-identifying reward fields. These descriptions reflect the source code; the deployed configuration, deletion behavior, backups, and access controls should be verified through testing before being reported as confirmed outcomes.
+Account withdrawal requires authentication and is refused while the user has a pending, accepted, or active ride. The implemented withdrawal function removes the authentication account, uploaded registration documents, profile, and specified associated records. It retains selected aggregate fields without a direct user identifier; this alone does not establish that the retained data cannot be re-identified. These descriptions reflect the source code; the deployed configuration, deletion behavior, backups, and access controls should be verified through testing before being reported as confirmed outcomes.
 
 \begin{enumerate}
     \item \textbf{Minimizing the Risk of Harm for the Preliminary Survey}: For the preliminary Google Forms survey aimed at understanding participants' residential locations and commuting preferences, the primary risk involves the sensitivity of location-related data. To minimize this, data collection was strictly limited to what is essential for focusing the app's geographical development. Participation was voluntary, and respondents were assured that their specific location data would be handled with care, potentially aggregated or pseudonymized early in the analysis to prevent individual identification and used solely for the purpose of tailoring the application's scope. No adverse consequences would arise from choosing not to participate or from any specific responses provided.
@@ -1347,7 +1373,7 @@ Account withdrawal requires authentication and is refused while the user has a p
 
     \item \textbf{Obtaining Informed Consent}: A robust informed consent process was implemented for both the preliminary survey and the application testing phases. For the Google Forms survey, participants received a clear explanation of its purpose (to gather data on location and commuting preferences for app development), how their data would be used, and an assurance of voluntary participation. For the application prototype, this process was integrated into the onboarding interface, and the microphone is used only after a plain-language consent dialog appears before the operating system's own permission prompt. Users (both drivers and passengers) received plain-language information about the app’s purpose, functionality, specific data usage (including location tracking and ride history), potential risks associated with ridesharing, and their right to withdraw at any time without penalty, requiring their active acknowledgement and agreement before participation.
 
-    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected (user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions; a driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip; a passenger's position is used to check a request and is not saved; no continuous track of a trip is kept, and the researchers did not collect or analyze location tracks; the position where an early drop-off was requested is kept with the request and the ride record for the twelve-month period below). The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. They are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data (AES-256 at rest and TLS 1.3 in transit) and Firebase Security Rules control access. Detailed ride records, reports, ratings, emergency events, and requests gathered in the application are deleted after twelve (12) months, and accounts and uploaded verification documents are kept until the user deletes the account. Consent forms and survey responses are kept for three (3) years after the completion of the study and are then permanently deleted. A user can also ask for deletion at any time before the data are anonymized or combined into results. The details of retention, storage, access, and destruction are in Sections~\ref{sec:legal} to~\ref{sec:retention}. In the application, the twelve-month retention period is carried out by a scheduled Cloud Function. A user can also delete their own account from Account Settings, which removes the login, uploaded documents, profile, and the records tied to that user; this is refused while the user has an active ride, so that a trip partner is never left stranded. Before anything is deleted, the Ride Token history is copied into an anonymous record that holds only the amount, status, and dates, so that aggregate research data survives without identifying anyone. The names, ratings, and vehicle details that the two riders see are removed from a completed ride 10 days after it ends, leaving only an anonymous ride record.
+    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected (user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions; a driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip; a passenger's position is used to check a request and is not saved; no continuous track of a trip is kept, and the researchers did not collect or analyze location tracks; the position where an early drop-off was requested is kept with the request and the ride record for the twelve-month period below). The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. They are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data (AES-256 at rest and TLS 1.3 in transit) and Firebase Security Rules control access. Detailed ride records, reports, ratings, emergency events, and requests gathered in the application are deleted after twelve (12) months, and accounts and uploaded verification documents are kept until the user deletes the account. Consent forms and survey responses are kept for three (3) years after the completion of the study and are then permanently deleted. A user can also ask for deletion at any time before the data are anonymized or combined into results. The details of retention, storage, access, and destruction are in Sections~\ref{sec:legal} to~\ref{sec:retention}. In the application, the twelve-month retention period is carried out by a scheduled Cloud Function. A user can also delete their own account from Account Settings, which removes the login, uploaded documents, profile, and the records tied to that user; this is refused while the user has an active ride, so that a trip partner is never left stranded. Before anything is deleted, the Ride Token history is copied into an anonymous record that holds only the amount, status, and dates, so that aggregate research data survives without identifying anyone. The names, ratings, and vehicle details that the two riders see are removed from a completed ride 10 days after it ends, while other identifiers may remain in the ride record. \TODO{Verify the approved retention periods, deployed rules and functions, study data access, encryption settings, and the handling of location data and backups before submission. Field redaction alone does not make a ride record anonymous.}
 
 \end{enumerate}
 
