@@ -439,6 +439,47 @@ Table~\ref{tab:measure} gives the measurements recorded during system testing. R
 
 The app sizes in Table~\ref{tab:measure} are those of the release builds, as read from the storage settings of each phone: 199~MB on the Android phone and 197~MB on the iPhones.
 
+\subsection{Controlled-Setting Test Run}\label{sec:alpha-controlled}
+The alpha tests above mostly used the distances of the design setting. After them, the proponents also ran one combined test with the distances of the controlled setting (Table~\ref{tab:rules-by-setting}), the setting that was later used in the UAT. The run was made inside the USC-TC campus with a proponent as the driver, and it covered one outbound trip followed by one inbound trip. Three iPhones were used: an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17. Because it involved driving, it was run once (Table~\ref{tab:resultlabels}). Table~\ref{tab:controlled-run} lists the steps in the order in which they were done.
+
+On the outbound trip, the driver picked up two passengers at Bunzel who were going to MR Hall and SAFAD, and dropped off both. The driver then started an inbound trip from LRC and accepted pickup requests at MR Hall and SAFAD. The SAFAD request was seen only after the driver left the route to Bunzel that had been planned from MR Hall, because the pickup point was not within the route-match distance of the first route. The passenger from MR Hall then asked for an early drop-off at TC Church, and the driver accepted it. The driver and the SAFAD passenger then went on to Bunzel and the ride was completed.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Controlled-Setting Test Run, Step by Step}
+    \label{tab:controlled-run}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{0.33\textwidth}|>{\raggedright\arraybackslash}p{0.33\textwidth}|c|}
+        \hline
+        \textbf{Step} & \textbf{What was done} & \textbf{Expected result} & \textbf{Result} \\
+        \hline
+        \multicolumn{4}{|l|}{\textit{Outbound trip (from Bunzel)}} \\
+        \hline
+        1 & Two passengers requested outbound rides from Bunzel, one to MR Hall and one to SAFAD. & Both requests were created as outbound, because the passengers were inside the Bunzel geofence. & Pass \\
+        \hline
+        2 & The driver accepted both requests and picked up both passengers. & Both requests were accepted within the outbound acceptance distance of 400~m, and the pickups were confirmed. & Pass \\
+        \hline
+        3 & The driver dropped off the passenger at MR Hall and the passenger at SAFAD. & Each drop-off was confirmed within 30~m of the passenger's destination. & Pass \\
+        \hline
+        \multicolumn{4}{|l|}{\textit{Inbound trip (to Bunzel)}} \\
+        \hline
+        4 & The driver started an inbound trip from LRC and marked available. & The trip was classified as inbound, because the driver was outside the Bunzel geofence. & Pass \\
+        \hline
+        5 & The driver accepted the pickup request at MR Hall. & The request was shown and accepted within the inbound acceptance distance of 100~m. & Pass \\
+        \hline
+        6 & The driver left the route to Bunzel that had been planned from MR Hall. The SAFAD request then appeared and the driver accepted it. & The SAFAD request was not shown before the deviation, and was shown after it, once the SAFAD point was within the route-match distance of 30~m of the new route. & Pass \\
+        \hline
+        7 & The passenger from MR Hall requested an early drop-off at TC Church, and the driver accepted. & The early drop-off request reached the driver and was accepted. & Pass \\
+        \hline
+        8 & The driver and the SAFAD passenger went to Bunzel, and the ride was completed. & The ride was completed inside the Bunzel geofence or within 150~m of Bunzel. & Pass \\
+        \hline
+    \end{tabular}
+    \par\smallskip{\footnotesize The run was made once, in the controlled setting (Table~\ref{tab:rules-by-setting}), with a proponent as the driver, on an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17.}
+\end{table}
+
+All eight steps gave the expected result, so the run was a Pass. It showed in a single drive that the outbound and inbound logic, the route-match rule, and the early drop-off work together with the distances of the controlled setting.
+
 \subsection{Limits Found}\label{sec:alpha-limits}
 The main limit found in alpha testing was the difficulty of performing matched rides with physical devices. Matching needs a driver and a passenger device in the right places at the same time. The cases that involved driving, such as completing a ride, and that included S-B5, S-B7, and S-D2, were run once by the proponents, against five rounds for the cases that could be replicated on an emulator without driving. Each run of these cases needed a driver to drive a vehicle with a passenger device in the matching area, and the proponents limited it to one run to save fuel and time.
 
