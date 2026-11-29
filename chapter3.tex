@@ -928,7 +928,7 @@ Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in wi
 \begin{itemize}
     \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying (Figure~\ref{fig:ui-admin}b). Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
     \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised (Figure~\ref{fig:ui-admin}c).
-    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown, and can recalculate it if needed (Figure~\ref{fig:ui-admin}d).
+    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim (Figure~\ref{fig:ui-admin}d).
     \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines (Figure~\ref{fig:ui-admin}g).
     \item Ride Points: Admins maintain the approved pickup and drop-off points (Figure~\ref{fig:ui-admin}e).
     \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap (Figure~\ref{fig:ui-admin}f).
@@ -1003,6 +1003,7 @@ Each driver earns Ride Tokens based on the distance traveled and the number of p
 
 The base formula is:
 \begin{equation}
+    \label{eq:token-base}
     \text{Ride Tokens} = \frac{\text{Fuel Cost per Trip}}{\text{Ride Token Regulator}}
 \end{equation}
 Where: 
@@ -1021,6 +1022,7 @@ Where:
         \end{equation}
         
         \begin{equation}
+            \label{eq:fuel-cost}
             \text{Fuel Cost per Trip} = x * (\frac{d}{\text{y}})
         \end{equation}
 
@@ -1048,7 +1050,124 @@ An early drop-off, in which a passenger leaves the vehicle before the final drop
 
 The ceilings above are enforced on the server. The driver's running total cannot exceed 300 Ride Tokens in the current semester or 1,800 across the programme. A ride that would pass a ceiling still completes, but the award is cut to the amount that fits and the excess is forfeited, not carried over; the ledger keeps both the uncapped value and the reason for the cut so that the administrator can see what the trip was really worth. The semester is defined by the dates that the administrator sets on the Semester Period screen. Until those dates are set, only the 1,800 ceiling applies.
 
-\vspace{1em}
+\subsection{Server-side Calculation of Ride Tokens}\label{sec:token-server}
+\TODO{Supply the figure files fig-token-flow.png and fig-token-legs.png (images folder) and the screenshots fig-token-complete, fig-token-admin-card, fig-token-admin-early, fig-token-admin-capped, fig-token-period, fig-token-ledger-doc, fig-token-function, fig-token-calculator, and fig-token-history (images/ui folder). Blur or crop user IDs, real names, emails, and plate numbers in every screenshot, and use test accounts only.}
+This subsection explains how the \texttt{calculateRideTokens} Cloud Function applies the formulas of this section. It does not change any formula, number, or decision stated above.
+
+\textit{Why the calculation runs on the server.} Early versions let the driver's phone measure its own trip and write the claim. The security rules could check the arithmetic of the claim, but they could not know whether the trip was 8~km or 80~km, so a modified application could inflate a claim. In the current system the phone sends only a trip identifier. It never sends a distance, a fuel price, or an amount. The function reads or measures every input itself, and it is the only writer of the reward ledger (\texttt{reward\_ledger}). The security rules refuse every client write to that collection. The function is a callable Firebase Cloud Function in the \texttt{asia-southeast1} region (Singapore). It uses the Firebase Admin SDK, which bypasses the client security rules, and a Google Routes API key that is stored as a server secret and never ships in the application. Figure~\ref{fig:token-flow} shows the flow.
+
+\begin{figure}[htbp]
+    \centering
+    \flowimg{0.95}{fig-token-flow}
+    \caption{Flow of the server-side Ride Token calculation. The driver's phone sends only the trip identifier. It sends no distance, fuel price, or amount, and it cannot write to the reward ledger.}
+    \label{fig:token-flow}
+\end{figure}
+
+\textit{The steps of a claim.} The function works through the following steps in order.
+\begin{enumerate}
+    \item \textbf{Trigger.} When a driver finishes a trip, the application completes the rides and then calls the function with the trip identifier only. The caller must be signed in and must be an approved driver. Figure~\ref{fig:token-complete} shows the completion screen, which shows the award as pending administrator review.
+    \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
+    \item \textbf{Read the trip.} The function loads every ride of the trip from Firestore. Every ride must belong to the calling driver, must be completed, and must have pickup and drop-off coordinates. The function also reads whether the trip is inbound or outbound.
+    \item \textbf{Separate the early drop-offs.} A passenger who left before the final drop-off is an early drop-off. Such a passenger is not measured, earns the flat 1 Ride Token, and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees them. The first passenger of an outbound trip is priced like a regular rider if that passenger leaves early, and the distance is measured to where the passenger actually got off. The first passenger is the one with the earliest pickup time on the request. On an inbound trip every early drop-off earns the flat token.
+    \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price.
+    \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip (Figure~\ref{fig:token-legs}). The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
+    \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
+    \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared (eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, Table~\ref{tab:efficiency}). The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator of 5 gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
+    \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:token-period}), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason (Figure~\ref{fig:token-admin-capped}).
+    \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review} (Figure~\ref{fig:token-ledger-doc}). It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens. The function runs from the \texttt{asia-southeast1} region (Figure~\ref{fig:token-function}).
+    \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown (Figures~\ref{fig:token-admin-card} and~\ref{fig:token-admin-early}). The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:token-history}).
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \flowimg{0.95}{fig-token-legs}
+    \caption{How distances are taken from one route, for an inbound trip and an outbound trip with passengers at 11, 9, and 7~km. The legs of the route add up to the distance of each passenger.}
+    \label{fig:token-legs}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-complete}{}
+    \caption{The driver's completion screen, which shows the award as pending administrator review}
+    \label{fig:token-complete}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-admin-card}{}
+    \caption{The admin Token Claims card for a trip with several passengers, with the fuel price, the efficiency, and the distance that were used and the breakdown line of each passenger}
+    \label{fig:token-admin-card}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-admin-early}{}
+    \caption{The admin Token Claims card for a claim with an early drop-off, with the line labelled early drop-off and the flat rate}
+    \label{fig:token-admin-early}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-admin-capped}{}
+    \caption{The admin Token Claims card for a capped claim, with the uncapped value and the reason for the cap}
+    \label{fig:token-admin-capped}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-period}{}
+    \caption{The admin Semester Period screen with the dates set}
+    \label{fig:token-period}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{fig-token-history}{}
+    \caption{The driver's Token History with an approved claim}
+    \label{fig:token-history}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.80\textwidth]{fig-token-ledger-doc}{}
+    \caption{One document of the \texttt{reward\_ledger} collection in the Firebase console, with its amount, uncapped amount, distance source, breakdown, and status}
+    \label{fig:token-ledger-doc}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.80\textwidth]{fig-token-function}{}
+    \caption{The Functions list of the Firebase console with \texttt{calculateRideTokens} deployed in \texttt{asia-southeast1}}
+    \label{fig:token-function}
+\end{figure}
+
+\textit{Design decisions.} Three decisions follow from the steps above.
+\begin{itemize}
+    \item The distance is the optimal route for the stops. The path that the driver actually drove is not used, because it is not stored on the server and cannot be derived again, and paying for the optimal route means that a longer way round earns nothing extra. It also lets anyone reproduce an award later from the same stops.
+    \item A claim is calculated once and never updated. If a formula is changed later, the old claims keep their old amounts.
+    \item The drop-off confirmation distance (Table~\ref{tab:rules-by-setting}) matters for the first passenger of an outbound trip. A driver who stops just outside it cannot confirm the normal drop-off and must end the ride as an early drop-off. For this reason the first passenger of an outbound trip is priced by the measured distance and does not receive the flat token.
+\end{itemize}
+
+\textit{Limits.} The flat early drop-off token is not tied to distance, so very short early rides are paid more than the fuel formula would give, and long ones less. The team accepted this trade-off. Inbound early drop-offs are all flat, including the first passenger. Equation~(\ref{eq:extra}) still grows without bound if two ride points that the administrator set sit almost on top of each other. This has not occurred in testing.
+
+\textit{Worked examples.} The examples use the gasoline price of PHP 68.16 per liter and a mid-size SUV at 12~km/L, unless stated otherwise.
+\begin{itemize}
+    \item Three regular riders at 11, 9, and 7~km: the full-trip value is $\frac{68.16 \times (11/12)}{5} = 12.4960$. The 9~km rider adds $\frac{9}{11-9} = 4.5$ and the 7~km rider adds $\frac{7}{11-7} = 1.75$. The total is $18.7460$, rounded up to 18.75 Ride Tokens.
+    \item Two riders, where the second leaves early: the 11~km regular rider gives 12.4960 and the early rider adds the flat 1. The total is 13.4960, rounded up to 13.50 Ride Tokens.
+    \item A standard motorcycle (50~km/L) with a single passenger who is the first passenger of an outbound trip and leaves early, 3.90~km from the Bunzel Lobby: $\frac{68.16 \times (3.90/50)}{5} = 1.0633$, rounded up to 1.07 Ride Tokens. A later early drop-off on the same trip would earn the flat 1.00.
+    \item The effect of the ceilings is shown in Scenario~I below: a driver with 295 Ride Tokens in the semester receives 5.00 for a ride worth 12.50, and 7.50 are forfeited.
+\end{itemize}
+
+\textit{Verification.} An automated script of 105 checks covers the arithmetic. It reproduces the worked examples of this section, the equal split, the flat early drop-off, the rule for the first passenger, and the ceilings. As an independent check of an award, the proponents also built a Ride Token Calculator web page that reproduces the same arithmetic (Figure~\ref{fig:token-calculator}).
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.80\textwidth]{fig-token-calculator}{}
+    \caption{The Ride Token Calculator web page with a worked example entered. It is a verification aid built by the proponents that reproduces the same arithmetic.}
+    \label{fig:token-calculator}
+\end{figure}
+
+\subsection{Example Scenarios}\label{sec:token-scenarios}
 
 To better understand the scheme, the following example scenarios are provided. They use the fuel prices of PHP 68.16 per liter for gasoline and PHP 83.28 per liter for diesel, and, unless stated otherwise, a driver who declared the mid-size SUV category (12~km/L, Table~\ref{tab:efficiency}) and uses gasoline. The vehicle category matters: the same 11~km trip earns about 2.73 Ride Tokens for a scooter and 12.50 for this SUV, so reaching the semester cap takes between about 24 and 110 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to N are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips, like the rides of the controlled testing, with the distances between campus buildings: about 0.65~km from the RH Building to the Bunzel building, about 0.4~km from the Bunzel building to SAFAD, and about 0.1~km from the MR Hall to the chapel. Scenario M uses the pickup points RH Building, SMED/Dorm (0.45~km), and USC TC Portal (0.14~km), and Scenario N uses the same trip in the outbound direction. These five scenarios show how the scheme behaves in the controlled testing; they are not examples of the Ride Tokens earned in real-life commuting, which is the setting the scheme was designed for and is illustrated by Scenarios A to I.
 
