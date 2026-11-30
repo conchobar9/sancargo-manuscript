@@ -85,7 +85,7 @@ Table~\ref{tab:ai-summary} compares the results with the requirements of Table~\
         \hline
         R1 & Sound-type recall 0.972 at 5 s, the longest window tested (the application uses 5.295 s). Music head Spearman 0.790 on DEAM and 0.664 on PMEmo. Speech head CCC 0.604. On 30 car recordings, the AI matched the agreed label on 9 of 25 clips (kappa $-0.07$). & Not supported on car recordings \\
         \hline
-        R2 & Speech and music are rated on the same axis. The two heads sit on different baselines (85\% of speech and 48\% of music read Lively on MUSAN). & Partly met \\
+        R2 & Speech and music are rated on the same axis. The two heads sit on different baselines (85\% of speech and 49\% of music read Lively on MUSAN). & Partly met \\
         \hline
         R3 & Converted models match the originals, and 10 of 10 golden clips are reproduced within 0.001. Median time for a window is 289 ms on Android and 52 ms on iPhone. & Met \\
         \hline
@@ -106,7 +106,7 @@ Each limitation below is a fact about what was and was not tested.
 \begin{itemize}
     \item \textbf{Not validated against ratings in a car.} The tests do not show that the labels match how students rate the sound in a car, or that the cutoffs suit podcasts in particular. The rating check did not support the Lively and Calm labels (Section~\ref{sec:ai-rating}). It used two blind research-team members and the recorder, who was not blind, which is few. All clips were played through one car stereo and recorded in one car, with one iPhone 16 in one position, so the results say nothing about other cars, phones, or positions. The cutoffs are working values.
     \item \textbf{Disagreement among raters caps the accuracy.} Human raters agree only moderately on arousal (alpha of 0.28 to 0.66 in DEAM~\cite{aljanaki2017deam}), so no accuracy above that ceiling is claimed.
-    \item \textbf{The two heads sit on different baselines.} The speech head calls 85\% of the MUSAN speech Lively and the music head calls 48\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. The Calm and Lively labels of the music head transfer less well than its ranking (Section~\ref{sec:ai-heads}).
+    \item \textbf{The two heads sit on different baselines.} The speech head calls 85\% of the MUSAN speech Lively and the music head calls 49\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. The Calm and Lively labels of the music head transfer less well than its ranking (Section~\ref{sec:ai-heads}).
     \item \textbf{The passenger needs behind the three moods are assumptions.} No survey of music preferences was conducted, and whether mood matching improves rides was not measured.
 \end{itemize}
 
