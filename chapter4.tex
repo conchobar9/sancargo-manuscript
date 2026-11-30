@@ -68,7 +68,7 @@ The result does not support the Lively and Calm labels of the AI on these record
 
 \subsection{Matching and Privacy Tests}
 \label{sec:ai-matchtests}
-The conditions of Table~\ref{tab:ai-accept} run in the matchRide Cloud Function, which is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 48 checks and all passed: 34 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, every specific preference being refused a driver whose label is missing, empty, or unrecognized, and a passenger with no preference who is matched with any driver, with or without a label. The script was run again after the rule for a driver without a label was changed. The Flutter test suite has 76 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
+The conditions of Table~\ref{tab:ai-accept} run in the matchRide Cloud Function, which is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 48 checks and all passed: 34 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, every specific preference being refused a driver whose label is missing, empty, or unrecognized, and a passenger with no preference who is matched with any driver, with or without a label. The script was run again after the rule for a driver without a label was changed. The Flutter test suite has 84 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
 
 \subsection{Summary of Results Against the Requirements}
 \label{sec:ai-summary}
@@ -89,7 +89,7 @@ Table~\ref{tab:ai-summary} compares the results with the requirements of Table~\
         \hline
         R3 & Converted models match the originals, and 10 of 10 golden clips are reproduced within 0.001. Median time for a window is 289 ms on Android and 52 ms on iPhone. & Met \\
         \hline
-        R4 & Audio is analyzed on the phone and only the label is stored. 76 Flutter tests of the mood code passed. Motorcycles never run the microphone. & Met \\
+        R4 & Audio is analyzed on the phone and only the label is stored. 84 Flutter tests of the mood code passed. Motorcycles never run the microphone. & Met \\
         \hline
         R5 & $N=2$ gives 0.071 false flips for each minute at a lag of 9.185 s for independent errors. For persistent errors the false flips stay at 0.127 to 0.142 for each minute. & Partly met \\
         \hline
@@ -184,10 +184,10 @@ Unit testing was run with \texttt{flutter test} and the Cloud Functions test sui
         \textbf{Area} & \textbf{Total cases} & \textbf{Result} \\
         \hline
         Accounts and registration & 46 & Pass \\
-        Ride flow and matching & 93 & Pass \\
+        Ride flow and matching & 110 & Pass \\
         Tokens, fuel, and CES period & 54 & Pass \\
         Admin, reports, and ratings & 70 & Pass \\
-        Mood detection (mood code only, without ride matching) & 76 & Pass \\
+        Mood detection (mood code only, without ride matching) & 84 & Pass \\
         Shared UI and safety & 51 & Pass \\
         \hline
         \textbf{All areas} & \textbf{415} & \textbf{Pass} \\
