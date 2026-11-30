@@ -400,7 +400,7 @@ The matching logic is the same in both settings. What changes is the size of the
 
 \section{Mood-based AI Matching System}
 \label{sec:ai}
-A mood-based artificial intelligence (AI) is integrated into ride matching. It listens to the sound inside the driver's vehicle on the driver's phone, reports one label at a time, and the label is matched with the moods that the passenger accepts. This section presents the AI from the requirements and the theoretical design down to its implementation, and then the plan for evaluating it. The results are in Section~\ref{sec:ai-results}. The backend and device architecture are in Section~\ref{sec:tools}.
+A mood-based artificial intelligence (AI) is integrated into ride matching. It listens to the sound inside the driver's vehicle on the driver's phone, reports one label at a time, and the label is matched with the moods that the passenger accepts. This section presents the AI as it was built: the requirements and the theoretical design, the data, and the comparisons that settled the window, the two heads, the order for mixed audio, the confirm rule, and the update interval. It then describes how the application runs the AI and the plan for evaluating the final build, whose results are in Section~\ref{sec:ai-results}. The backend and device architecture are in Section~\ref{sec:tools}.
 
 \subsection{Purpose and Requirements}
 \label{sec:ai-purpose}
@@ -512,7 +512,7 @@ The AI uses two pretrained models and two small heads that the proponents traine
     \caption{Data sources and their use}\label{tab:ai-sources}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.15\textwidth}|>{\raggedright\arraybackslash}p{.46\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.14\textwidth}|>{\raggedright\arraybackslash}p{.44\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|}
         \hline
         \textbf{Use} & \textbf{Source} & \textbf{Content} & \textbf{Licence} \\
         \hline
@@ -531,9 +531,9 @@ DEAM supplies music that people rated for arousal, and RAVDESS supplies speech b
 
 \subsection{Window and Sound-Type Step}
 \label{sec:ai-window}
-\textbf{Window.} The AI rates one window of audio at a time. A window is 84,720 samples at 16~kHz, which is 5.295 seconds and exactly 10 YAMNet frames (each 0.975 seconds long, with a new one every 0.48 seconds), the window on which the cutoffs of the sound-type step were tuned. It is slightly above the range of 1 to 5 seconds that studies report for arousal~\cite{sun2023segmented}, so its basis is a range from a study, set together with the update interval (Section~\ref{sec:ai-results}), and not a value that a study proves best. Windows follow each other back to back.
+\textbf{Window.} The AI rates one window of audio at a time. A window is 84,720 samples at 16~kHz, which is 5.295 seconds and exactly 10 YAMNet frames (each 0.975 seconds long, with a new one every 0.48 seconds), the window on which the cutoffs of the sound-type step were tuned. It is slightly above the range of 1 to 5 seconds that studies report for arousal~\cite{sun2023segmented}, so its basis is a range from a study, set together with the update interval (Sections~\ref{sec:ai-confirm} and~\ref{sec:lit-values}), and not a value that a study proves best. Windows follow each other back to back.
 
-\textbf{Sound type.} YAMNet scores the window and gives, for each of its 10 frames, a score for each of its 521 sound classes and an embedding of 1,024 numbers. The speech score is the mean over the frames of class 0 (Speech), and the music score is the mean of class 132 (Music). A window holds speech when the speech score is at least 0.15, and music when the music score is at least 0.20. The cutoffs were found by a search on MUSAN tuning data, in line with the practice of setting thresholds on validation data~\cite{cances2019postprocessing}, and they lie on a plateau: any value from 0.10 to 0.30 scored within 0.01 of the best (Section~\ref{sec:ai-results}). The YAMNet file that runs in the application is a TensorFlow Lite model of 15.0~MB that uses only the built-in operations of the runtime.
+\textbf{Sound type.} YAMNet scores the window and gives, for each of its 10 frames, a score for each of its 521 sound classes and an embedding of 1,024 numbers. The speech score is the mean over the frames of class 0 (Speech), and the music score is the mean of class 132 (Music). A window holds speech when the speech score is at least 0.15, and music when the music score is at least 0.20. The cutoffs were found by a search on MUSAN tuning data, in line with the practice of setting thresholds on validation data~\cite{cances2019postprocessing}, and they lie on a plateau: any value from 0.10 to 0.30 scored within 0.01 of the best. The YAMNet file that runs in the application is a TensorFlow Lite model of 15.0~MB that uses only the built-in operations of the runtime.
 
 \textbf{Decision rule.} Speech is checked first:
 \begin{enumerate}
@@ -544,6 +544,30 @@ DEAM supplies music that people rated for arousal, and RAVDESS supplies speech b
 
 \textbf{Mixed audio.} The pipeline does not separate one source from the other. When a window holds both, the speech is rated and the music is not. The order is a choice of the proponents. No study measures which source should be rated when both are clearly audible, and the literature gives only indirect support: listeners rank speech among the most important sounds, and models built for a single source fail on mixtures~\cite{liu2025salience,laugs2020mixed}. Music that is more than 36.4~dB below the speech is treated as inaudible, following the lowest level at which background music was still barely audible in television~\cite{batlleroca2023background}.
 
+\textbf{Comparing window lengths.} The sound-type step was tested on MUSAN with windows of 1, 3, and 5 seconds. The cutoffs were tuned on fma, librivox, and free-sound, and the test was made on jamendo, rfm, hd-classical, fma-western-art, us-gov, and sound-bible, which were never used for tuning. The measure is the average of three recalls, those of speech, of music, and of neither, and the test was repeated with noise added at 20, 10, 5, and 0~dB. The three lengths lie in the range of 1 to 5 seconds that Sun et al. report~\cite{sun2023segmented}, and Section~\ref{sec:lit-values} states where each value that was compared comes from.
+
+Table~\ref{tab:ai-sound} gives the average recall of speech, of music, and of neither on the six MUSAN sources that were not used for tuning. The application uses a window of 5.295 seconds, slightly longer than the longest window tested. The published comparison is 93.3\% to 96.6\% on average over four road conditions~\cite{won2017adaptive}, which was measured on other data.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sound-type step on sources not used for tuning}\label{tab:ai-sound}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Window} & \textbf{Average recall} \\
+        \hline
+        1 s & 0.959 \\
+        \hline
+        3 s & 0.977 \\
+        \hline
+        5 s & 0.972 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Speech and music were recognized at 0.98 to 0.99. Quiet, the class of neither, was the weakest, at 0.905 at 1 second, 0.95 at 3 seconds, and 0.93 at 5 seconds, and its test is a single source of 87 files. With noise added at 20, 10, 5, and 0~dB, the recall of speech and of music at 5 seconds fell from 0.99 and 0.98 to 0.89 and 0.83 at 0~dB, and the errors mostly became Quiet. MUSAN noise is not the noise of a car, so these figures do not show how the step behaves in a real cabin. The sound-type step therefore worked at all three lengths and did not limit the length of the window, which was set together with the update interval (Section~\ref{sec:ai-confirm}).
+
 \subsection{Arousal Heads}
 \label{sec:ai-heads}
 \textbf{Form.} Each head is a linear layer on a frozen embedding, which is the standard way to use a pretrained embedding~\cite{niizumi2023byola,koh2021embeddings}. A head reads the embedding $x$ of a window and gives one arousal reading $r$ as in Equation~(\ref{eq:head}), where $x_j$ is feature $j$ of the embedding, $\mu_j$ and $s_j$ are the mean and the scale of that feature in the training data, $w_j$ is its coefficient, and $b$ is the intercept. Both heads compute the same sum, and only their numbers differ.
@@ -553,15 +577,202 @@ DEAM supplies music that people rated for arousal, and RAVDESS supplies speech b
 
 \textbf{Training.} Training was done in Google Colab, and the numbers were exported to files that the application bundles. Each head is a regularized linear regression, trained on labels that people or published anchors give, so nothing in the AI is clustered or learned without labels.
 
-\textbf{Speech head.} The embedding is the 512 numbers that the x-vector model gives for the raw audio of one window. The x-vector was chosen because speaker-recognition embeddings beat YAMNet for emotion categories~\cite{phukan2023embeddings}, and the choice was checked against two other embeddings (Section~\ref{sec:ai-results}). The head was trained on the 1,248 RAVDESS clips that remain after the calm clips are left out, with a regularization strength of 100. Each emotion was turned into an arousal value with the anchors of Zhou et al.~\cite{zhou2023arousal}: angry 0.59, fearful 0.60, happy 0.51, disgust 0.35, sad $-0.27$, surprised 0.67, and neutral 0. RAVDESS calm has no published anchor, so those clips were left out and no value was invented for them. The cutoff is 0, the neutral origin of the axis: a reading above 0 is Lively and any other reading is Calm. Validation leaves one actor out at a time~\cite{antoniou2023speech}, so no actor in a test was seen in training.
+\textbf{Speech head.} The embedding is the 512 numbers that the x-vector model gives for the raw audio of one window. The x-vector was chosen because speaker-recognition embeddings beat YAMNet for emotion categories~\cite{phukan2023embeddings}, and the choice was checked against two other embeddings (below). The head was trained on the 1,248 RAVDESS clips that remain after the calm clips are left out, with a regularization strength of 100. Each emotion was turned into an arousal value with the anchors of Zhou et al.~\cite{zhou2023arousal}: angry 0.59, fearful 0.60, happy 0.51, disgust 0.35, sad $-0.27$, surprised 0.67, and neutral 0. RAVDESS calm has no published anchor, so those clips were left out and no value was invented for them. The cutoff is 0, the neutral origin of the axis: a reading above 0 is Lively and any other reading is Calm. Validation leaves one actor out at a time~\cite{antoniou2023speech}, so no actor in a test was seen in training.
 
-\textbf{Music head.} The embedding is the 1,024 numbers of each of the 10 YAMNet frames of a window, pooled over the frames by the mean and by the maximum, which gives 2,048 numbers with the mean first~\cite{koh2021embeddings}. The head was trained on the 15,696 DEAM windows, each labeled with the mean arousal of its song, with a regularization strength of 1,000. The windows have the same length as the windows that the application rates. The cutoff is 5.0, the midpoint of the scale of 1 to 9: a reading above 5.0 is Lively and any other reading is Calm. It is a working value of the proponents (Sections~\ref{sec:ai-results} and~\ref{sec:ai-limits}). Validation uses 10 folds in which whole songs are held out, so the windows of one song never sit on both sides of a split.
+\textbf{Music head.} The embedding is the 1,024 numbers of each of the 10 YAMNet frames of a window, pooled over the frames by the mean and by the maximum, which gives 2,048 numbers with the mean first~\cite{koh2021embeddings}. The head was trained on the 15,696 DEAM windows, each labeled with the mean arousal of its song, with a regularization strength of 1,000. The windows have the same length as the windows that the application rates. The cutoff is 5.0, the midpoint of the scale of 1 to 9: a reading above 5.0 is Lively and any other reading is Calm. It is a working value of the proponents (Sections~\ref{sec:ai-rating} and~\ref{sec:ai-limits}). Validation uses 10 folds in which whole songs are held out, so the windows of one song never sit on both sides of a split.
+
+\textbf{Comparing the music heads.} The music head was compared on DEAM, with 10 folds in which whole songs are held out and the reading of a song is the mean over its windows, and on the 767 PMEmo clips, which were never used for training. Three heads were compared at the cutoff of 5.0: the head that was trained on windows and read on windows (the shipped head), a head trained on whole excerpts and read on the excerpt, and the same head read on windows. The cutoff of 5.0 assumes that the midpoints of the DEAM scale and of the PMEmo scale (0.5) correspond. The measures are the Spearman correlation, the share of Calm found, the share of Lively found, their average (the balanced accuracy), the AUC on PMEmo, and bootstrap intervals.
+
+Table~\ref{tab:ai-deam} compares the three heads on DEAM at the cutoff of 5.0. The shipped head is the first row.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Music head on DEAM (10 folds, songs held out)}\label{tab:ai-deam}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.34\textwidth}|c|c|c|c|}
+        \hline
+        \textbf{Head} & \textbf{Spearman} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} \\
+        \hline
+        Trained on windows, read on windows (shipped) & 0.790 & 0.832 & 0.804 & 0.818 \\
+        \hline
+        Trained on whole excerpts, read on the whole excerpt & 0.786 & 0.832 & 0.806 & 0.819 \\
+        \hline
+        Trained on whole excerpts, read on windows & 0.783 & 0.909 & 0.650 & 0.779 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The difference in the Spearman correlation at song level (mean and 95\% interval from a bootstrap) is 0.007 [0.000, 0.015] for the shipped head minus the whole-excerpt head read on windows, and 0.004 [$-0.003$, 0.011] for the shipped head minus the whole-excerpt head, so the shipped head is statistically indistinguishable from the whole-excerpt head at song level. At the level of the window, the Spearman correlation is 0.732 for the shipped head and 0.725 for the whole-excerpt head. For the whole-excerpt head, the notebooks also give a CCC of 0.757, an RMSE of 0.81 against 1.29 for always guessing the mean, and an accuracy of 0.820 in separating high from low. CCC and RMSE were not computed for the shipped head. On 58 full-length songs kept out of training, the whole-excerpt head fell to a CCC of 0.613 and an accuracy of 0.67, a small sample of about $\pm$0.12, and the shipped head was not scored on them. Songs by the same artist may sit on both sides of the folds, so these figures may be optimistic. The published references are an accuracy of 81\% to 87\% in separating high from low arousal~\cite{sun2023segmented} and a Spearman correlation of about 0.59 for music to music~\cite{zhang2026generalisation}. The balanced accuracy of 0.818 and the Spearman correlation of 0.790 of the shipped head are not on the same data, so they are reference points and not targets that were met.
+
+On the 767 PMEmo clips, 0.739 of the clips are rated above 0.5. Table~\ref{tab:ai-pmemo} gives the song-level readings.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Music head on PMEmo (767 chorus clips, never used for training)}\label{tab:ai-pmemo}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.26\textwidth}|c|c|c|c|c|c|}
+        \hline
+        \textbf{Head} & \textbf{Spearman} & \textbf{AUC} & \textbf{Calls Lively} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} \\
+        \hline
+        Trained on windows (shipped) & 0.664 & 0.840 & 0.837 & 0.455 & 0.940 & 0.698 \\
+        \hline
+        Trained on whole excerpts, whole clip & 0.665 & 0.847 & 0.819 & 0.505 & 0.933 & 0.719 \\
+        \hline
+        Trained on whole excerpts, read on windows & 0.669 & 0.847 & 0.752 & 0.590 & 0.873 & 0.732 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The Spearman differences all have intervals that include zero: $-0.006$ [$-0.020$, 0.009] for the shipped head minus the whole-excerpt head read on windows, and $-0.002$ [$-0.018$, 0.016] for the shipped head minus the whole-excerpt head. The ranking transfers well, with a Spearman correlation of about 0.66, above the published reference of 0.59 for music to music~\cite{zhang2026generalisation} on different data. The Calm and Lively labels transfer less well. At the cutoff of 5.0 of DEAM, the shipped head calls 83.7\% of the clips Lively, against 73.9\% that were rated above 0.5, and it finds only 45.5\% of the Calm clips.
+
+\textbf{Cutoff of the music head.} The per-second ratings of DEAM put neutral at 3.9 to 4.4 on the scale of the song, against the midpoint of 5.0, and the two labels agree on 69\% of the songs. For the whole-excerpt head, the balanced accuracy stays between 0.77 and 0.82 whatever the cutoff, and only the split between Calm and Lively moves. The value of 5.0 is therefore a working value, and it was checked against car recordings (Section~\ref{sec:ai-rating}).
+
+The head trained and read on windows is the form that the application runs, and at song level it cannot be told apart from the whole-excerpt head, so it was kept as the music head.
+
+\textbf{Comparing the speech heads.} The speech head was compared on RAVDESS with 24 actors, leaving one actor out at a time~\cite{antoniou2023speech}. Three embeddings were compared, the x-vector, ECAPA, and YAMNet with the mean and the maximum, each with a linear head and with a small network of one hidden layer of 128 units. The measures are the CCC with the anchors, averaged over the actors, the share of Calm found, the share of Lively found, and their average. The stability of a window was checked separately on 150 MUSAN speech clips of 10 seconds, and it measures stability and not accuracy.
+
+Table~\ref{tab:ai-speechres} gives the leave-one-actor-out validation over all 24 RAVDESS actors, with 1,248 clips. The CCC is the mean over the 24 actors, with the standard deviation in parentheses. ``Calm found'' is the share of sad clips read below the cutoff of 0, ``Lively found'' is the share of high-energy clips read above it, and ``Balanced'' is their average. Neutral clips sit exactly on the cutoff, so they are reported separately and are not scored as right or wrong. The x-vector with a linear head scored best on CCC and on balanced accuracy, so it was used. The training run printed a convergence warning for the small networks, because the limit of 500 iterations was reached before they settled, so their rows are a fair but not fully tuned comparison. The published comparison is a CCC of about 0.63 to 0.67 on IEMOCAP~\cite{zhou2023arousal}. The result here is 0.604 on a different data set, which is slightly below that range. The head finds about 43\% of Calm speech, so soft talking can still read Lively.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Speech head, three embeddings with a linear head and with a small network (leave one actor out)}\label{tab:ai-speechres}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.24\textwidth}|c|c|c|c|c|}
+        \hline
+        \textbf{Embedding and head} & \textbf{CCC (SD)} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} & \textbf{Neutral read below 0} \\
+        \hline
+        x-vector, linear head (used) & 0.604 (0.139) & 0.432 & 0.970 & 0.701 & 0.365 \\
+        \hline
+        x-vector, small network & 0.293 (0.193) & 0.484 & 0.802 & 0.643 & 0.438 \\
+        \hline
+        ECAPA, linear head & 0.545 (0.136) & 0.365 & 0.972 & 0.668 & 0.260 \\
+        \hline
+        ECAPA, small network & 0.241 (0.176) & 0.458 & 0.759 & 0.609 & 0.385 \\
+        \hline
+        YAMNet mean and maximum, linear head & 0.454 (0.137) & 0.109 & 0.983 & 0.546 & 0.146 \\
+        \hline
+        YAMNet mean and maximum, small network & 0.356 (0.102) & 0.411 & 0.878 & 0.645 & 0.375 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Stability on windows.} The speech head was trained on whole clips, so it was checked on 150 MUSAN speech clips of 10 seconds by comparing the reading of a window of 5.295 seconds with the reading of the whole clip. The spread (standard deviation) of the readings of the whole clips is 0.265. For the first window, the correlation is 0.924, the mean absolute difference is 0.095, and the label of Calm or Lively agrees in 92.7\% of the clips. For the last window, the correlation is 0.883, the difference is 0.100, and the label agrees in 93.3\%. For the mean of the two windows, the correlation is 0.988, the difference is 0.032, and the label agrees in 96.7\%. The first and the last window agree with each other on the label in 87.3\% of the clips. A single window is therefore a little less stable than the whole clip, which is one reason for the confirm rule. This measures stability only and not accuracy.
+
+\subsection{Mixed Audio}
+\label{sec:ai-mixed}
+The decision rule of Section~\ref{sec:ai-window} rates the speech first when a window holds both sources. The rule was checked on 150 pairs of speech and music. The music was mixed from 12~LU above the speech down to 36.4~dB below it, and the test was repeated with RMS in place of LU to check that the finding does not depend on the measure of loudness. Three things were measured: how often the sound-type step hears each source, how often adding one source changes the label of the head of the other, and how often the two orders give different labels.
+
+\begin{itemize}
+    \item \textbf{What the sound-type step hears.} It hears no music at 36.4~dB below the speech, hears it in 24\% of the windows at 22.7~dB below, and reports both sources in 50\% to 77\% of the windows between 18 and 7~LU below.
+    \item \textbf{How one source changes the label of the other.} Adding music changes the label of the speech head in 9\% to 25\% of the cases between 22.7~LU below and an equal level. Adding speech changes the label of the music head in 28\% to 41\% of the cases between 22.7 and 7~LU below, and it lowers the reading by about half a rating point, so the speech reading is the steadier one.
+    \item \textbf{The two orders.} The speech-first order and the music-first order give different labels in 71\% to 75\% of the mixtures in that band. Speech first keeps the clean label of the speech in 81\% to 91\% of them, and music first keeps the clean label of the music in 59\% to 72\%.
+\end{itemize}
+The music-head figures were measured with the shipped head, whose reading is taken on the first and last window of 5.295 seconds of each clip of 10 seconds and averaged. With RMS in place of LU, the label changes are 30\% to 43\% and the Lively share is 48\%, so the finding does not depend on the measure of loudness. The speech head calls 85\% of the MUSAN speech Lively, and the music head calls 48\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. MUSAN speech is read speech with no pauses.
+
+Speech first kept the clean label of the speech in more of the mixtures than music first kept the clean label of the music, so the speech-first order was kept.
+
+\subsection{Confirm Rule and Update Interval}
+\label{sec:ai-confirm}
+The confirm rule and the update interval were chosen with a simulation, in the manner of the trade-off method of Janko and Lu{\v{s}}trek~\cite{janko2021energy}, with accuracy and lag in place of energy because no energy was measured. The simulation works as follows.
+\begin{itemize}
+    \item \textbf{Timelines.} Each timeline lasts 1,200 seconds and is built from scenes of five kinds of sound: Lively speech, Calm speech, Lively music, Calm music, and Quiet. A scene lasts at least 10 seconds, with a length that follows a gamma distribution and averages 25, 60, or 120 seconds. 300 timelines were averaged for each setting.
+    \item \textbf{Labels.} The raw labels are drawn from a saved pool of real window labels of the pipeline and passed through the confirm rule for $N$ from 1 to 6, with an update every 5.295 or 10 seconds. The truth of a scene is the reading of the pipeline on the clean clip and not a human rating.
+    \item \textbf{Errors.} Errors are drawn in two ways that bracket the real car. Independent: each window is drawn on its own, the best case for the filter. By clip: one clip is used for a scene, so a clip that the pipeline gets wrong stays wrong for the whole scene, the worst case, which no value of $N$ can fix.
+    \item \textbf{Metrics.} False flips for each minute (the stored label changes to a label that is not the true one), reversals for each hour (the label changes and returns to what it was within 60 seconds), lag in seconds from a real change until the stored label is right, and accuracy as the share of seconds in which the stored label is right.
+    \item \textbf{Rule.} The smallest $N$ with at most 0.10 false flips for each minute, for independent errors, 60-second scenes, and updates every 5.295 seconds, fixed before the run.
+    \item \textbf{Interval grid.} A separate grid compared update intervals of 5.295, 10, 15, 20, 30, 45, and 60 seconds with smoothing spans of 0, 15, 30, and 60 seconds and three two-threshold bands, over the same scene lengths. A bootstrap test with a 95\% interval was used to find the largest interval that is not clearly worse than the best.
+\end{itemize}
+The target of 0.10 (one false flip in ten minutes), the reversal window of 60 seconds, the scene lengths, and the 300 timelines are the proponents' own settings and not values from a study.
+
+\textbf{Results.} The simulation gave $N=2$ as the smallest number of identical labels in a row that meets the target of 0.10 false flips for each minute. It draws from a saved pool of the pipeline's own labels, built from 200 speech clips and 250 music clips of 10 seconds (160,000 samples at 16~kHz) from MUSAN. From each clip, two windows of 5.295 seconds were taken, the first and the last, which overlap by about 0.6 seconds and so are nearly independent but not fully. Each window ran through the full pipeline with the music cutoff of 5.0, and the category of a clip came from its clean reading, the average of the readings of its two windows. The Quiet pool is 200 windows of synthetic pink noise at about $-50$~dBFS, a level the proponents chose. The speech comes from librivox (100) and us-gov (100), and the music from fma, fma-western-art, hd-classical, jamendo, and rfm (50 each), each a random segment with a fixed random seed and an RMS above 0.01. These are the same MUSAN sources that were used to tune and test the sound-type cutoffs, so the clip sources overlap with that work. Table~\ref{tab:ai-pool} gives the share of windows that received each label.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Share of windows given each label (the input of the simulation)}\label{tab:ai-pool}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Category of the clip (windows)} & \textbf{Lively} & \textbf{Calm} & \textbf{Quiet} \\
+        \hline
+        Speech Lively (352) & 0.95 & 0.04 & 0.01 \\
+        \hline
+        Speech Calm (48) & 0.21 & 0.79 & 0.00 \\
+        \hline
+        Music Lively (232) & 0.95 & 0.05 & 0.00 \\
+        \hline
+        Music Calm (268) & 0.05 & 0.94 & 0.01 \\
+        \hline
+        Quiet (200) & 0.00 & 0.00 & 1.00 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The category comes from the reading of the same pipeline, so the table shows how consistent single windows are with their own clip and not how well they agree with human raters. The Quiet result is a test on synthetic pink noise and not on car noise, and the group of Calm speech has only 48 windows.
+
+Table~\ref{tab:ai-sim} gives the result for updates every 5.295 seconds. At $N=1$ the false flips for each minute were above the target, and $N=2$ was the first value to meet it with independent errors and 60-second scenes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Simulated stored label, updates every 5.295 seconds (300 timelines for each row)}\label{tab:ai-sim}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|l|c|c|c|c|c|}
+        \hline
+        \textbf{Scene length} & \textbf{Errors} & \textbf{$N$} & \textbf{Accuracy} & \textbf{Lag (s)} & \textbf{False flips per minute} & \textbf{Reversals per hour} \\
+        \hline
+        60 s & independent & 1 & 0.897 & 3.396 & 0.671 & 82.09 \\
+        \hline
+        60 s & independent & 2 & 0.869 & 9.185 & 0.071 & 18.00 \\
+        \hline
+        60 s & by clip & 1 & 0.896 & 3.576 & 0.422 & 55.93 \\
+        \hline
+        60 s & by clip & 2 & 0.834 & 9.784 & 0.130 & 21.03 \\
+        \hline
+        25 s & independent & 2 & 0.730 & 8.704 & 0.067 & 50.28 \\
+        \hline
+        25 s & by clip & 2 & 0.709 & 8.950 & 0.127 & 50.82 \\
+        \hline
+        120 s & independent & 2 & 0.923 & 9.370 & 0.087 & 9.88 \\
+        \hline
+        120 s & by clip & 2 & 0.877 & 10.356 & 0.142 & 14.75 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{What $N=2$ costs and what it does not fix.} The rule cuts the false flips about tenfold for independent errors (from 0.671 to 0.071 for each minute at 60 seconds), but it adds about 5.8 seconds of lag (from 3.396 to 9.185 seconds) and lowers the accuracy by about three points (from 0.897 to 0.869). In the worst case (by clip), the false flips stay at 0.127 to 0.142 for each minute, above the target of 0.10, because a persistent error is not a flicker and no value of $N$ fixes it. A larger $N$ lowers the false flips further but raises the lag: at $N=6$ with 60-second scenes the lag is 26.7 seconds by clip and 27.7 seconds independent.
+
+\textbf{Update interval.} An update every 10 seconds is worse at the same $N$: at $N=2$ with independent 60-second scenes, the accuracy is 0.785 and the lag 15.593 seconds, against 0.869 and 9.185 seconds at 5.295 seconds. In the separate grid, the accuracy was highest at 5.295 seconds for every scene length and fell with each longer interval, as Table~\ref{tab:ai-grid} shows. The bootstrap test found every longer interval clearly worse than the best, so the rule of the largest interval that is not clearly worse gave 5.295 seconds in all three cases. The tolerances of 0.02 and 0.05 in accuracy that were examined are the proponents' own. The energy column of the grid was left empty, because no measurement of energy on a phone was made. This result supports the window of 5.295 seconds.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Accuracy of the stored label by update interval (grid of the simulation)}\label{tab:ai-grid}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Scene length} & \textbf{5.295 s} & \textbf{10 s} & \textbf{20 s} & \textbf{60 s} \\
+        \hline
+        25 s & 0.856 & 0.792 & 0.673 & 0.496 \\
+        \hline
+        60 s & 0.898 & 0.871 & 0.814 & 0.640 \\
+        \hline
+        120 s (smoothing span of 15 s at 5.295 s) & 0.923 & 0.899 & 0.870 & 0.770 \\
+        \hline
+    \end{tabular}
+\end{table}
 
 \subsection{Runtime Classification and Driver Tagging}
 \label{sec:ai-runtime}
 \textbf{Pipeline.} The whole classifier runs on the driver's phone, in Flutter, and only a mood word is sent to the server. The application cuts the audio stream into windows, converts each to numbers in memory, runs YAMNet and, when speech is present, the x-vector model, and applies the heads and the decision rule. If the previous window is still being analyzed, the next one is skipped. After an error in the stream, the application tries again after 5 seconds. If the driver does not allow the microphone, no label is produced, but the driver can still go available (see below).
 
-\textbf{Confirm rule.} The label of each window is the raw label. The stored label changes only after two identical new raw labels in a row. The first raw label is taken as it is, so the screen shows ``Sensing mood'' until the first window is finished. The value of two comes from a simulation (Section~\ref{sec:ai-results}) with a target that the proponents set, and not from a study.
+\textbf{Confirm rule.} The label of each window is the raw label. The stored label changes only after two identical new raw labels in a row. The first raw label is taken as it is, so the screen shows ``Sensing mood'' until the first window is finished. The value of two comes from a simulation (Section~\ref{sec:ai-confirm}) with a target that the proponents set, and not from a study.
 
 \textbf{When the microphone is on.} The microphone is used only while the driver is marked available, started and stopped by the Available switch. Mood sensing is optional for drivers of cars. When microphone access has not been granted, the driver can still become Available and offer rides, no label is produced, and the driver's screen shows ``Mood sensing off --- microphone permission not allowed.'' The explanation that comes before the system prompt is shown only once, and the application does not repeat it. When the driver returns to the application, for example from the phone's Settings, the permission is checked again without a prompt, and sensing starts if the microphone has been allowed. A driver without a label is matched only with passengers who accept any mood (Section~\ref{sec:moodmatch}). The microphone is never used for motorcycle drivers, because a motorcycle has no cabin to sample: no permission prompt appears and no label is written. A passenger who prefers motorcycles sees a short note in place of the mood selector, and the preference is stored as Any.
 
@@ -651,7 +862,7 @@ Requests are served first-in, first-out. A passenger's place in the queue is fix
 
 \subsection{Evaluation Plan}
 \label{sec:ai-eval}
-Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\ref{tab:ai-tests} gives the data and the method of each test. The results are in Section~\ref{sec:ai-results}. Where a published figure exists, it is reported beside the result as a reference point and not as a target, because the data differ. The tests of the application and of the matching function are part of the testing plan in Section~\ref{sec:phases}.
+Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\ref{tab:ai-tests} gives the data and the method of each test of the final build. The comparisons that settled the build, with their data, methods, and results, are in Sections~\ref{sec:ai-window} to~\ref{sec:ai-confirm}, and the results of the tests of the final build are in Section~\ref{sec:ai-results}. Where a published figure exists, it is reported beside the result as a reference point and not as a target, because the data differ. The tests of the application and of the matching function are part of the testing plan in Section~\ref{sec:phases}.
 
 \begin{table}[htbp]
     \centering
@@ -662,9 +873,9 @@ Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\re
         \hline
         \textbf{No.} & \textbf{Verified by} & \textbf{Results in} \\
         \hline
-        R1 & Sound-type test, music head, speech head, rating check on car recordings & Sections~\ref{sec:ai-soundtype}, \ref{sec:ai-music}, \ref{sec:ai-speech}, and~\ref{sec:ai-rating} \\
+        R1 & Sound-type comparison, music head, speech head, rating check on car recordings & Sections~\ref{sec:ai-window}, \ref{sec:ai-heads}, and~\ref{sec:ai-rating} \\
         \hline
-        R2 & Speech head, mixed audio & Sections~\ref{sec:ai-speech} and~\ref{sec:ai-mixed} \\
+        R2 & Speech head, mixed audio & Sections~\ref{sec:ai-heads} and~\ref{sec:ai-mixed} \\
         \hline
         R3 & Models on the phones & Section~\ref{sec:ai-phones} \\
         \hline
@@ -682,7 +893,7 @@ Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\re
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{.12\textwidth}|>{\raggedright\arraybackslash}p{.22\textwidth}|>{\raggedright\arraybackslash}p{.36\textwidth}|>{\raggedright\arraybackslash}p{.20\textwidth}|}
-\caption{Tests of the mood AI: data, method, and measures}\label{tab:ai-tests}\\
+\caption{Tests of the final build of the mood AI: data, method, and measures}\label{tab:ai-tests}\\
 \hline
 \textbf{Test} & \textbf{Data} & \textbf{Method} & \textbf{Measures} \\
 \hline
@@ -692,16 +903,6 @@ Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\re
 \hline
 \endhead
 \endfoot
-Sound-type step & MUSAN. Cutoffs tuned on fma, librivox, and free-sound; tested on jamendo, rfm, hd-classical, fma-western-art, us-gov, and sound-bible, which were never used for tuning. & Windows of 1, 3, and 5 seconds, repeated with noise added at 20, 10, 5, and 0~dB. MUSAN noise is not the noise of a car. & Average of three recalls: speech, music, and neither. \\
-\hline
-Music head & DEAM, and the 767 PMEmo clips, which were never used for training. & 10 folds with songs held out; the reading of a song is the mean over its windows. Three heads at the cutoff of 5.0: the shipped head (trained and read on windows), a head trained on whole excerpts and read on the excerpt, and the same head read on windows. The cutoff of 5.0 assumes that the midpoints of the DEAM scale and the PMEmo scale (0.5) correspond. & Spearman correlation, Calm found, Lively found, balanced accuracy (their average), AUC on PMEmo, bootstrap intervals. \\
-\hline
-Speech head & RAVDESS, 24 actors; 150 MUSAN speech clips of 10 seconds for stability. & Leave one actor out~\cite{antoniou2023speech}. Three embeddings (x-vector, ECAPA, and YAMNet with the mean and the maximum), each with a linear head and with a small network of one hidden layer of 128 units. Stability: the first window, the last window, and their mean against the whole clip. & CCC with the anchors, averaged over the actors; Calm found; Lively found; balanced accuracy. Stability measures stability and not accuracy. \\
-\hline
-Mixed audio & 150 pairs of speech and music. & The music was mixed from 12~LU above the speech down to 36.4~dB below it, and the test was repeated with RMS in place of LU to check that the finding does not depend on the measure of loudness. & How often the sound-type step hears each source; how often adding one source changes the label of the head of the other; how often the two orders give different labels. \\
-\hline
-Confirm rule and update interval & Simulation from a saved pool of real window labels (below). & $N$ from 1 to 6, and update intervals of 5.295 and 10 seconds. & False flips, reversals, lag, accuracy. \\
-\hline
 Models on the phones & 10 golden clips, one Android phone, and one iPhone. & Converted models against the original models; the clips run through the application and compared with the notebook, with a tolerance of 0.001; live use in a quiet room, with music, and with speech. & Largest differences in scores, embeddings, and readings; time for each window. Timings are of debug builds and are not benchmarks. \\
 \hline
 Rating check & 30 recordings made inside a car (below). & Labels of the AI against the labels of two blind raters. & Cohen's kappa; Fleiss' kappa; share of agreed clips matched. \\
@@ -710,17 +911,6 @@ Matching and privacy & The matchRide function, the Flutter code, and the applica
 \hline
 \end{longtable}
 }
-
-\textbf{Simulation of the confirm rule.} The confirm rule and the update interval were chosen with a simulation, in the manner of the trade-off method of Janko and Lu{\v{s}}trek~\cite{janko2021energy}, with accuracy and lag in place of energy because no energy was measured. The simulation works as follows.
-\begin{itemize}
-    \item \textbf{Timelines.} Each timeline lasts 1,200 seconds and is built from scenes of five kinds of sound: Lively speech, Calm speech, Lively music, Calm music, and Quiet. A scene lasts at least 10 seconds, with a length that follows a gamma distribution and averages 25, 60, or 120 seconds. 300 timelines were averaged for each setting.
-    \item \textbf{Labels.} The raw labels are drawn from a saved pool of real window labels of the pipeline and passed through the confirm rule for $N$ from 1 to 6, with an update every 5.295 or 10 seconds. The truth of a scene is the reading of the pipeline on the clean clip and not a human rating.
-    \item \textbf{Errors.} Errors are drawn in two ways that bracket the real car. Independent: each window is drawn on its own, the best case for the filter. By clip: one clip is used for a scene, so a clip that the pipeline gets wrong stays wrong for the whole scene, the worst case, which no value of $N$ can fix.
-    \item \textbf{Metrics.} False flips for each minute (the stored label changes to a label that is not the true one), reversals for each hour (the label changes and returns to what it was within 60 seconds), lag in seconds from a real change until the stored label is right, and accuracy as the share of seconds in which the stored label is right.
-    \item \textbf{Rule.} The smallest $N$ with at most 0.10 false flips for each minute, for independent errors, 60-second scenes, and updates every 5.295 seconds, fixed before the run.
-    \item \textbf{Interval grid.} A separate grid compared update intervals of 5.295, 10, 15, 20, 30, 45, and 60 seconds with smoothing spans of 0, 15, 30, and 60 seconds and three two-threshold bands, over the same scene lengths. A bootstrap test with a 95\% interval was used to find the largest interval that is not clearly worse than the best.
-\end{itemize}
-The target of 0.10 (one false flip in ten minutes), the reversal window of 60 seconds, the scene lengths, and the 300 timelines are the proponents' own settings and not values from a study.
 
 \textbf{Researcher rating check.} The final check compares the labels of the AI with the labels of people on recordings made inside a car. It is a sanity check and not ground truth: the researchers built the system, three raters are few, and no student ratings are part of the plan.
 \begin{itemize}
