@@ -89,7 +89,7 @@ These features support ride coordination and administrative oversight. Their pre
 
 \section{User Roles}
 
-SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access. In a survey of 485 users of Brazilian ridesharing apps, trust in the platform was higher than trust in the drivers, and platform-related factors were the strongest predictors of trust~\cite{silva2020trust}, which supports verifying and approving users at the platform level, although it does not show that this improves safety.
+SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access.
 
 {
 \renewcommand{\arraystretch}{1.25}
@@ -148,6 +148,8 @@ Driver. An approved driver can specify availability and passenger capacity, sele
 Administrator. An administrator reviews registration submissions and supporting documents, manages users and approved ride points, and reviews operational records and reports. Administrative permissions allow access to information needed for these tasks and should be restricted to authorized accounts.
 
 A role-based design limits access according to the operation and record involved; it does not eliminate the need to test the rules and review their deployed configuration.
+
+User verification and administrative approval were included to help establish a trusted platform environment. Previous research has identified platform-provided information, safety, and security as factors associated with trust in ridesharing applications~\cite{silva2020trust}. However, the effect of SanCarGo's verification process on user trust or safety requires evaluation within the study.
 
 \section{Routing System}
 \label{sec:routing}
@@ -237,7 +239,7 @@ Testing and demonstration used both real devices with physical movement and simu
 \label{sec:matching}
 \subsection{Ride-Matching Map Markers}
 \label{sec:markers}
-Dynamic ridesharing, which brings together drivers and riders with similar itineraries on short notice, is an established area of study~\cite{agatz2012optimization}. Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. In a simulation of shared on-demand rides, walks of about one minute to designated pick-up and drop-off points reduced rejected requests substantially~\cite{fielbaum2021ondemand}, which supports the use of fixed ride points, although that study concerns a different system. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
+Dynamic ridesharing has been studied as an approach to coordinating drivers and passengers whose travel requests and availability change over time~\cite{agatz2012optimization}. SanCarGo applies a request-based matching process in which available drivers can review eligible passenger requests. Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. In a simulation of shared on-demand rides, walks of about one minute to designated pick-up and drop-off points reduced rejected requests substantially~\cite{fielbaum2021ondemand}, which supports the use of fixed ride points, although that study concerns a different system. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
