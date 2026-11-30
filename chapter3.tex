@@ -405,12 +405,24 @@ A mood-based artificial intelligence (AI) is integrated into ride matching. It l
 \subsection{Purpose and Requirements}
 \label{sec:ai-purpose}
 The AI rates the arousal, which is the energy, of the sound inside the vehicle and reports it as one of three moods. In this study, mood refers to the energy of the sound and not to the emotional state of a driver or passenger, and the AI does not judge anyone's mood.
-\begin{itemize}
-    \item \textbf{Lively:} high-energy music or speech.
-    \item \textbf{Calm:} low-energy music or speech.
-    \item \textbf{Quiet:} no music or speech event, such as silence, engine noise, air-conditioner noise, or passing traffic.
-\end{itemize}
-Passengers choose the moods they accept according to the ride they want: Quiet for a silent ride, for example to study; Calm for calm music or soft talk; and Lively for high-energy music or talk. These ride atmospheres are assumptions of the proponents, because no survey of music preferences was conducted. They are consistent with the studies in Section~\ref{sec:lit-music}~\cite{north2004uses,constine2019uber}. Speech receives a mood in the same way as music, because a driver may play a podcast or talk radio, and a car with a podcast would otherwise read as Quiet and be matched with a passenger who wants a quiet ride. The definitions rest on the studies of Chapter~2 and on the measurements of Chapter~4, because no external experts were available. From these purposes, the AI must meet the requirements in Table~\ref{tab:ai-req}.
+The three moods are defined in Table~\ref{tab:ai-moods}. The names are those of the proponents, and Section~\ref{sec:lit-music} gives the studies behind the high and low ends of the energy scale. The first three columns describe the moods in everyday terms, and the last column states how the built AI decides each one.
+
+\begin{table}[htbp]
+    \centering
+    \caption{The three moods: what a passenger hears, and how the AI decides}\label{tab:ai-moods}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{.2\textwidth}|>{\raggedright\arraybackslash}p{.2\textwidth}|>{\raggedright\arraybackslash}p{.3\textwidth}|}
+    \hline
+    \textbf{Mood} & \textbf{What a passenger hears} & \textbf{Ride example} & \textbf{How the AI decides} \\ \hline
+    Lively & Energetic music or talk & Upbeat songs, animated conversation & Speech or music scored above the cutoff of its head \\ \hline
+    Calm & Soft or slow music or talk & Calm music, soft conversation & Speech or music scored below the cutoff of its head \\ \hline
+    Quiet & Little or no music or talk & A silent ride, for example to study & No speech or music detected, for example silence, engine, air-conditioner, or traffic noise \\ \hline
+    \end{tabular}
+\end{table}
+
+The descriptions in the first three columns are assumptions of the proponents, because no survey of music preferences was conducted. Calm is a term of the literature~\cite{russell1980circumplex,mitchell2022soundscape,papadakis2023city}, Lively is a plain word for the high-arousal end of the same scale, where the literature uses terms such as aroused and excited~\cite{russell1980circumplex}, and the studies of arousal support both ends~\cite{wen2019music,karageorghis2021participant,zhou2023arousal}. Quiet is supported only by an industry precedent~\cite{constine2019uber}, and the ride examples are not supported by a study, although the choice of a passenger is consistent with the findings on chosen music~\cite{north2004uses}. Speech receives a mood in the same way as music, because a driver may play a podcast or talk radio, and a car with a podcast would otherwise read as Quiet and be matched with a passenger who wants a quiet ride. The definitions rest on the studies of Chapter~2 and on the measurements of Chapter~4, because no external experts were available. From these purposes, the AI must meet the requirements in Table~\ref{tab:ai-req}.
 
 \begin{table}[htbp]
     \centering
