@@ -59,6 +59,8 @@ Table~\ref{tab: tools} lists the tools and technologies used.
     \label{tab: tools}
 \end{table}
 
+Firebase Security Rules govern requests from client applications, whereas the Admin SDK used by Cloud Functions bypasses them~\cite{firebaseInsecureRules,firebaseRulesAdminTips}, so the Cloud Functions of SanCarGo that make sensitive writes check authorization themselves.
+
 Android builds for user acceptance testing are delivered through Firebase App Distribution (Section~\ref{sec:distribution}), and other builds are installed directly from Android Studio and Xcode (Section~\ref{sec:install}).
 
 The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
