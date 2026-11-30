@@ -1,6 +1,6 @@
 \chapter{Results and Discussion}
 
-This chapter reports the results gathered so far. Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and user acceptance testing (UAT) on 16--20 November and 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (415 tests, five rounds) were run on the final build, commit 64c497b of 30 November 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The results of the preliminary survey and the feedback survey of the UAT are reported below.
+This chapter reports the results gathered so far. Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and user acceptance testing (UAT) on 16--20 November and 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (415 tests, five rounds) were run on the final build, commit 64c497b of 30 November 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The evaluation of the mood AI, which is also a unit of the application but is evaluated on data and not by pass or fail checks, is reported first (Section~\ref{sec:ai-results}), and the unit tests of the rest of the application follow (Section~\ref{sec:unit-results}). The results of the preliminary survey and the feedback survey of the UAT are reported below.
 
 \section{AI Mood Performance}
 \label{sec:ai-results}
@@ -191,6 +191,8 @@ Unit testing was run with \texttt{flutter test} and the Cloud Functions test sui
         Shared UI and safety & 51 & Pass \\
         \hline
         \textbf{All areas} & \textbf{415} & \textbf{Pass} \\
+        \hline
+        Mood AI evaluation (classifier performance, not pass or fail checks) & \multicolumn{2}{c|}{See Section~\ref{sec:ai-results}} \\
         \hline
     \end{tabular}
 \end{table}
