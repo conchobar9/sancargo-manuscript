@@ -33,7 +33,7 @@ S-A6 & Log in with an account whose email is not yet verified. & Login is blocke
 \textbf{ID} & \textbf{Steps} & \textbf{Expected result} \\
 \hline
 \endhead
-S-B1 & Passenger off campus requests a ride at an approved pickup point. Then try writing a request document directly with a client (rules emulator or a debug call). & The request exists with direction set by the server (inbound). The direct write is refused. \\
+S-B1 & Passenger outside the geofence (off campus in the design setting) requests a ride at an approved pickup point, within the request distance of it (100 m in the design setting, 20 m in the controlled setting). Then try writing a request document directly with a client (rules emulator or a debug call). & The request exists with direction set by the server (inbound). The direct write is refused. \\
 \hline
 S-B2 & Driver goes Available, selects the pickup point, accepts the request. & Request becomes accepted, remaining capacity drops by one, and the passenger sees the driver’s name, vehicle and plate. \\
 \hline
@@ -41,7 +41,7 @@ S-B3 & Driver starts the trip, confirms pickup, then completes it near the Bunze
 \hline
 S-B4 & Send chat messages both ways during the ride, then again after completion. & Messages appear on the other device. Chat stays available for about a day after completion, then closes. \\
 \hline
-S-B5 & Outbound: both on campus. Driver picks an end destination by typing (Places search) and by dropping a pin. Passenger picks a drop-off point. & Driver sees drop-off points along the route with request counts. Passengers are grouped by shared drop-off point. \\
+S-B5 & Outbound: passenger and driver both inside the geofence (the campus in the design setting, the Bunzel building in the controlled setting). Driver picks an end destination by typing (Places search) and by dropping a pin. Passenger picks a drop-off point. & Driver sees drop-off points along the route with request counts. Passengers are grouped by shared drop-off point. \\
 \hline
 S-B6 & Passenger cancels before acceptance. Driver cancels an accepted passenger. Driver ends a started trip early with a reason. & Each path completes and the other side is told why. \\
 \hline
@@ -65,7 +65,7 @@ S-C2 & Fill the vehicle to capacity, then make a new request. & No prompt to tha
 \hline
 S-C3 & Try to accept a request with the driver’s stored location farther from the pickup than the acceptance distance (more than 100 m inbound in the controlled setting, more than 400 m inbound in the design setting, and more than 400 m outbound in both). & matchRide refuses it. \\
 \hline
-S-C4 & Put an inbound request’s driver on the wrong side of the campus fence. & matchRide refuses it on direction. \\
+S-C4 & Put an inbound request’s driver on the wrong side of the geofence, that is, inside it (the campus in the design setting, the Bunzel building in the controlled setting). & matchRide refuses it on direction. \\
 \hline
 S-C5 & Passenger accepts only Quiet. Test a Lively driver, a Quiet driver, and a driver with no mood tag. & Lively driver is hidden and blocked. The Quiet driver matches. The driver with no mood tag is hidden and blocked, because only passengers who accept any mood match a driver without a label. \\
 \hline
