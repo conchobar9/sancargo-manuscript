@@ -24,3 +24,15 @@ Not captured: do-confirm-toofar, po-outside-bunzel, admin-ridelogs-grouped, moto
 |---|---|---|
 | fig-token-period.png | NEW | Fig. 3.28: admin Semester Period screen (2026 First Semester, Aug 10 to Dec 12, 2026, Save visible) |
 | after-token-history.png | NEW | Fig. 3.29: driver Token History, Approved filter, three approved claims with amount, status and date. Replaces images/ui/after-token-history.png, which is also used in the "after the ride" figure |
+| after-token-history.png | NEW | Fig. 3.29: driver Token History, Approved filter, three approved claims with amount, status and date. Replaces images/ui/after-token-history.png, which is also used in the "after the ride" figure |
+
+## Retakes and additions for the 2026-11-30 build (main at 64c497b)
+
+All four are full-frame 1280x2856, the same crop as the 640x1428 files in images/ui/ (exactly 2x).
+
+| File | Type | Where to place it |
+|---|---|---|
+| di-accepted.png | RETAKE | Replaces images/ui/di-accepted.png: Driver Inbound, car driver, "Within 30 m of your route", Quiet pill, AI note, "Passenger pickups: 0 of 1 confirmed", Confirm and Cancel trip |
+| do-requests.png | RETAKE | Replaces images/ui/do-requests.png: Driver Outbound, Available on, Live location + Quiet pills, AI disclaimer, two pending requests from USC-TC Bunzel Lobby (to USC TC PORTAL, "on your route") |
+| driver-mood-off.png | NEW | images/ui/driver-mood-off.png: microphone denied, Available on, pill "Mood sensing off — microphone permission not allowed." |
+| driver-mic-consent.png | NEW | images/ui/driver-mic-consent.png: "Sense the ride mood?" dialog with "Without a detected mood, only passengers choosing Any mood can match." Supersedes the stale driver-mood-consent.png |
