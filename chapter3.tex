@@ -1455,6 +1455,31 @@ Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in wi
 
 This flow ensures that a central authority maintains order, enforces safety protocols, and provides accountability within the USC student ridesharing ecosystem.
 
+\clearpage
+\subsection{Exceptional Situations and Fallbacks}\label{sec:flow-exceptions}
+The flows above describe the normal course of a ride. This subsection collects what the application does when something is missing or fails, so that each case can be found in one place. Two principles run through the cases. The extras, which are the mood AI, the route fallback, and the notifications, must not stop a ride or stop a driver from offering rides. What decides who is matched, or how many Ride Tokens are paid, is decided by the server, and the server refuses instead of guessing when its input is missing: a request is not created without the server, there is no fallback fuel price, and a passenger who chose specific moods is not matched with a driver whose mood is unknown. Table~\ref{tab:exceptions} lists the situations. The last column gives the evidence in this paper: the unit tests (Table~\ref{tab:unit}), the system cases of Appendix~\ref{app:systemcases}, or the controlled-setting test run (Section~\ref{sec:alpha-controlled}). ``Not reported'' means that the paper gives no test of that case, and that it is described from the design and the code of the application.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.14\textwidth}|}
+\caption{Exceptional situations and how the application handles them}\label{tab:exceptions}\\
+\hline \textbf{Situation} & \textbf{What the application does} & \textbf{Effect on the ride} & \textbf{Evidence} \\ \hline
+\endfirsthead
+\hline \textbf{Situation} & \textbf{What the application does (continued)} & \textbf{Effect on the ride} & \textbf{Evidence} \\ \hline
+\endhead
+The route service fails or times out & The route is requested through the Cloud Function with a 10-second limit. If that fails, the application asks OSRM for the route. & The driver still gets a route and a distance. Ride Tokens are not affected, because the server measures the trip itself. & Unit tests \\ \hline
+No route can be found & No route is drawn. With no route published for the server, the route check does not pass. & The driver is not notified of new requests. Acceptance on the server does not depend on the route. & Unit tests \\ \hline
+The phone has no network & A banner reads ``Offline: live ride updates will resume when you reconnect.'' Actions that run on the server, such as creating or accepting a request, need a connection. & No request is created or accepted while offline. Updates resume when the connection returns. & Not reported \\ \hline
+The server is slow when the direction is classified & The phone shows the direction from its local copy of the geofence and uses it if the server does not answer promptly. The server classifies again when the request is created. & The server decides the direction of the request, so a wrong local hint cannot create a request with the wrong direction. & Unit tests \\ \hline
+The phone has no location fix, or location services are off & The user is asked to enable location services, or to check the GPS and try again when the fix takes too long. Without a fix at drop-off, the Confirm drop-off button stays hidden. & The passenger can ask for an early drop-off instead. A missing location does not block the completion of an inbound ride. & Unit tests \\ \hline
+The driver has not allowed the microphone, or sensing fails & The driver can still become Available. No label is produced, and the screen reads ``Mood sensing off --- microphone permission not allowed.'' The explanation is not repeated, and the permission is checked again, without a prompt, when the driver returns to the application. & The driver is matched only with passengers who accept any mood (Section~\ref{sec:moodmatch}). & Unit tests, S-C5 \\ \hline
+The fuel price cannot be synced & The stored price is left unchanged and the last week that parsed cleanly is kept. No fallback price is used. The outcome is recorded, and the admins receive one alert when a sync first breaks. & Ride Tokens are calculated with the last good price. & S-D4 \\ \hline
+No fuel price exists when Ride Tokens are claimed & The ride is already completed. The claim returns the message that no fuel price has synced and can be retried later. A trip of only early drop-offs needs no fuel price. & The ride is not lost, and the award waits for the price. & Not reported \\ \hline
+Another driver accepts first & \texttt{matchRide} re-reads the request and the capacity in one transaction, and the second driver is told that the request was just taken. & One driver accepts the request, and the capacity never goes below zero. & S-C2 \\ \hline
+The driver cannot get near a passenger's drop-off point & The passenger asks for an early drop-off, and the driver confirms it. & A flat 1 Ride Token is paid, except for the first outbound passenger, who is priced by distance (Section~\ref{sec:token-server}). & Section~\ref{sec:alpha-controlled}, S-B6 \\ \hline
+A passenger waits without a match & After two minutes, the passenger can widen the preference from the waiting screen. & The request keeps its place in the queue. & S-B7 \\ \hline
+A pending passenger moves away from the pickup point & The pending request is cancelled and the passenger is told why. & The request leaves the queue, and the passenger must request again from the pickup point. & Not reported \\ \hline
+\end{longtable}}
+
 \section{Safety Measures}\label{sec:safety}
 \subsection{Registration}\label{sec:registration}
 To ensure the security and accountability of all users within the platform, especially since this service involves ridesharing among students, the following safety measures and verification steps were strictly implemented during registration and ongoing use:
