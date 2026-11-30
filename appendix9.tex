@@ -67,7 +67,7 @@ S-C3 & Try to accept a request with the driver’s stored location more than 400
 \hline
 S-C4 & Put an inbound request’s driver on the wrong side of the campus fence. & matchRide refuses it on direction. \\
 \hline
-S-C5 & Passenger accepts only Quiet. Test a Lively driver, a Quiet driver, and a driver with no mood tag. & Lively driver is hidden and blocked. Quiet and unknown drivers match (the filter fails open). \\
+S-C5 & Passenger accepts only Quiet. Test a Lively driver, a Quiet driver, and a driver with no mood tag. & Lively driver is hidden and blocked. The Quiet driver matches. The driver with no mood tag is hidden and blocked, because only passengers who accept any mood match a driver without a label. \\
 \hline
 S-C6 & Passenger prefers motorcycle. Test a car driver, a motorcycle driver, and “No preference”. & Car driver is blocked for a motorcycle-only passenger. “No preference” matches everyone. \\
 \hline

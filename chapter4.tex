@@ -263,7 +263,7 @@ The result does not support the Lively and Calm labels of the AI on these record
 
 \subsection{Matching and Privacy Tests}
 \label{sec:ai-matchtests}
-The conditions of Table~\ref{tab:ai-accept} run in the matchRide Cloud Function, which is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 19 checks and all passed: 5 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, a driver whose label is unknown who is accepted (fail open), and a passenger with no preference who accepts any driver. The Flutter test suite has 76 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
+The conditions of Table~\ref{tab:ai-accept} run in the matchRide Cloud Function, which is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 48 checks and all passed: 34 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, every specific preference being refused a driver whose label is missing, empty, or unrecognized, and a passenger with no preference who is matched with any driver, with or without a label. The script was run again after the rule for a driver without a label was changed. The Flutter test suite has 76 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
 
 \subsection{Summary of Results Against the Requirements}
 \label{sec:ai-summary}
@@ -288,7 +288,7 @@ Table~\ref{tab:ai-summary} compares the results with the requirements of Table~\
         \hline
         R5 & $N=2$ gives 0.071 false flips for each minute at a lag of 9.185 s for independent errors. For persistent errors the false flips stay at 0.127 to 0.142 for each minute. & Partly met \\
         \hline
-        R6 & The matchRide script passes all 19 checks, including the fail-open cases. & Met \\
+        R6 & The matchRide script passes all 48 checks, including the cases of a driver without a label. & Met \\
         \hline
     \end{tabular}
 \end{table}
@@ -318,7 +318,7 @@ Each limitation below is a fact about what was and was not tested.
     \item \textbf{The first label can be wrong.} It is taken from one window, so one odd window at the start can set it. It corrects after two agreeing windows, but in the worst case of the simulation a persistent error is not corrected by the confirm rule.
     \item \textbf{The microphone hears conversation in the car.} Only the mood word leaves the phone, but the talk of the passengers and the driver is analyzed as speech. No rule separates media from conversation, and both are rated as speech. Separating them is left for future work, and no method has been named.
     \item \textbf{There is no logic for the boundaries of songs.} A song changes section about every 25 seconds on average~\cite{lyu2026sections}, but the application does not look for boundaries.
-    \item \textbf{Mood is a fail-open filter.} A wrong but known label can keep a passenger who chose a specific mood from seeing that driver.
+    \item \textbf{The mood filter can hide a driver.} A wrong label can keep a passenger who chose a specific mood from seeing that driver, and a driver without a label, for example when microphone access is not allowed, is shown only to passengers who accept any mood.
     \item \textbf{The matcher does not check how old the label is,} although the label has an update time.
     \item \textbf{The label belongs to the account and not to the phone.} Availability belongs to the account of the driver, so two phones that are signed in to one account both start the microphone.
 \end{itemize}

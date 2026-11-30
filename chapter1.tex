@@ -82,7 +82,7 @@ The following terms are used in this paper with the meanings given here.
     \item \textbf{Mood AI}: The part of SanCarGo that listens to the sound inside the vehicle on the driver's phone and rates its energy as Lively, Calm, or Quiet. It does not judge the mood or emotional state of any person.
     \item \textbf{Arousal}: The energy of a sound, from low to high. The labels of the mood AI follow this single axis and ignore how pleasant the sound is.
     \item \textbf{Lively, Calm, and Quiet}: The three labels of the mood AI. Lively is sound of high energy, Calm is sound of low energy, and Quiet is little sound or no clear music or speech.
-    \item \textbf{Mood preference}: The labels that a Student Passenger accepts. A passenger who accepts any label is matched with every driver, and a driver whose label is unknown is matched with every passenger.
+    \item \textbf{Mood preference}: The labels that a Student Passenger accepts. A passenger who accepts any label is matched with every driver. A passenger who accepts specific labels is matched only with a driver whose known label is among them, so a driver who has no label is matched only with passengers who accept any label.
     \item \textbf{On-device inference}: Running the mood AI on the phone of the driver. The audio is analyzed on the phone and is not recorded or uploaded, and only the resulting label is stored.
     \item \textbf{Design setting}: The use of SanCarGo as it was designed, for real commuting, with the full campus geofence and the longer distances.
     \item \textbf{Controlled setting}: The use of SanCarGo for testing and demonstration only, with a smaller geofence and shorter distances (Table~\ref{tab:rules-by-setting}).

@@ -9,7 +9,7 @@ The conclusions follow the four objectives of Section~\ref{sec:objectives}.
 
 \textbf{Objective 1: a mobile application for rideshare service.} The proponents developed the application for Android and iOS, with registration, ride requests, matching, live tracking, chat, ratings, and an administrator side. It passed all the automated checks of the alpha testing and all 32 system cases, except for the four notification cases that could not be tested on iPhones, and it was completed by the 12 beta testers and by the 46 UAT participants without a reported crash.
 
-\textbf{Objective 2: ride matching with a mood-based AI.} The ride-matching rules of the server, including the fail-open mood filter, passed all their checks, and the ten rides of the UAT were completed. The mood AI itself was not validated: on 30 car recordings its Lively and Calm labels matched the labels of two blind raters on 9 of 25 clips. The matching therefore works as designed, and the AI is a working component whose labels still need to be validated before they are relied on.
+\textbf{Objective 2: ride matching with a mood-based AI.} The ride-matching rules of the server, including the mood filter, passed all their checks, and the ten rides of the UAT were completed. The mood AI itself was not validated: on 30 car recordings its Lively and Calm labels matched the labels of two blind raters on 9 of 25 clips. The matching therefore works as designed, and the AI is a working component whose labels still need to be validated before they are relied on.
 
 \textbf{Objective 3: a non-monetary point system.} The Ride Token scheme, which pays drivers in tokens that convert to CES points and not in money, is calculated on the server and passed the unit tests, the verification scripts, and the system cases on tokens and fuel. The USC Community Extension Services Office approved the CES project proposal under which the UAT drivers earned CES points.
 
@@ -31,7 +31,7 @@ Based on the findings in Section~\ref{sec:ai-results}, the following improvement
 
 \textbf{Measure battery use and check the lock on Android.} Battery use, processor load, and heat should be measured, and the update interval could then be chosen from the measured trade-off. The mood lock and the pause of music were checked on one iPhone only.
 
-\textbf{Improve how the label is used in matching.} The matcher could ignore labels older than a set limit, using the update time of the label. Ranking compatible drivers higher, instead of excluding the others, could be compared with the filter, because a wrong but known label can keep a passenger from seeing a driver.
+\textbf{Improve how the label is used in matching.} The matcher could ignore labels older than a set limit, using the update time of the label. Ranking compatible drivers higher, instead of excluding the others, could be compared with the filter, because a wrong or missing label can keep a passenger from seeing a driver.
 
 \textbf{Test the assumptions behind the moods.} A short survey of student passengers, with a count of the moods they choose, would show whether the ride atmospheres hold. A comparison of matched and unmatched rides would show whether mood matching improves them, and a driver-chosen tag or driving style could be compared with audio on the same rides.
 
