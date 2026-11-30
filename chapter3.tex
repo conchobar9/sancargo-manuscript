@@ -339,20 +339,14 @@ The application requests a route from Bunzel to the selected destination using G
 
 Outbound passengers board at Bunzel before departure. The application monitors progress and can update the route when the configured conditions are met. Normal drop-off confirmation requires a valid driver location within the drop-off distance of the passenger's destination. A passenger may request an early drop-off as a separate action, which the driver can confirm. A driver may pause new requests, and the server rejects acceptance attempts while that pause is active.
 
-Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the driver that confirming starts the trip and closes it to more passengers, and shows how many seats are still open (Figure~\ref{fig:ui-start-trip}). After that, the Confirm drop-off button of a passenger appears only when the driver is within 30~m of that passenger's destination, and it stays hidden when the phone has no location fix (Figure~\ref{fig:ui-confirm}; Table~\ref{tab:rules-by-setting}). When the driver cannot get that close, the passenger can ask for an early drop-off instead.
+Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the driver that confirming starts the trip and closes it to more passengers, and shows how many seats are still open (Figure~\ref{fig:ui-confirm}a). After that, the Confirm drop-off button of a passenger appears only when the driver is within 30~m of that passenger's destination, and it stays hidden when the phone has no location fix (Figure~\ref{fig:ui-confirm}b and c; Table~\ref{tab:rules-by-setting}). When the driver cannot get that close, the passenger can ask for an early drop-off instead.
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{do-start-trip-dialog}{}
-    \caption{The ``Start the trip?'' dialog on the Driver Outbound screen}
-    \label{fig:ui-start-trip}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{do-confirm-toofar}{(a) Too far: no Confirm drop-off}\hspace{1.5em}
-    \uishot[0.30\textwidth]{do-confirm-in-range}{(b) Within 30~m: Confirm drop-off}
-    \caption{The outbound drop-off confirmation (controlled setting), before and after the driver comes within 30~m of the passenger's destination}
+    \uishot[0.27\textwidth]{do-start-trip-dialog}{(a) The ``Start the trip?'' dialog}\hfill
+    \uishot[0.27\textwidth]{do-confirm-toofar}{(b) Too far: no Confirm drop-off}\hfill
+    \uishot[0.27\textwidth]{do-confirm-in-range}{(c) Within 30~m: Confirm drop-off}
+    \caption{The Driver Outbound screen at the start of the trip and at the drop-off confirmation (controlled setting). The drop-off button appears only after the driver comes within 30~m of the passenger's destination}
     \label{fig:ui-confirm}
 \end{figure}
 
@@ -776,31 +770,25 @@ Table~\ref{tab:ai-sim} gives the result for updates every 5.295 seconds. At $N=1
 
 \textbf{Confirm rule.} The label of each window is the raw label. The stored label changes only after two identical new raw labels in a row. The first raw label is taken as it is, so the screen shows ``Sensing mood'' until the first window is finished. The value of two comes from a simulation (Section~\ref{sec:ai-confirm}) with a target that the proponents set, and not from a study.
 
-\textbf{When the microphone is on.} The microphone is used only while the driver is marked available, started and stopped by the Available switch. Mood sensing is optional for drivers of cars. When microphone access has not been granted, the driver can still become Available and offer rides, no label is produced, and the driver's screen shows ``Mood sensing off --- microphone permission not allowed'' (Figure~\ref{fig:ui-mic}b). The explanation that comes before the system prompt is shown only once, and the application does not repeat it. When the driver returns to the application, for example from the phone's Settings, the permission is checked again without a prompt, and sensing starts if the microphone has been allowed. A driver without a label is matched only with passengers who accept any mood (Section~\ref{sec:moodmatch}). The microphone is never used for motorcycle drivers, because a motorcycle has no cabin to sample: no permission prompt appears and no label is written. A passenger who prefers motorcycles sees a short note in place of the mood selector, and the preference is stored as Any.
+\textbf{When the microphone is on.} The microphone is used only while the driver is marked available, started and stopped by the Available switch. Mood sensing is optional for drivers of cars. When microphone access has not been granted, the driver can still become Available and offer rides, no label is produced, and the driver's screen shows ``Mood sensing off --- microphone permission not allowed'' (Figure~\ref{fig:ui-mood}b). The explanation that comes before the system prompt is shown only once, and the application does not repeat it. When the driver returns to the application, for example from the phone's Settings, the permission is checked again without a prompt, and sensing starts if the microphone has been allowed. A driver without a label is matched only with passengers who accept any mood (Section~\ref{sec:moodmatch}). The microphone is never used for motorcycle drivers, because a motorcycle has no cabin to sample: no permission prompt appears and no label is written. A passenger who prefers motorcycles sees a short note in place of the mood selector, and the preference is stored as Any.
 
 \textbf{Accept lock.} The group decided that the driver is locked to one mood, so that every passenger in the car shares the same mood preference. The lock starts when the driver accepts a request and not at pickup, so the mood that matched the first passenger cannot drift before pickup and hide the next passenger who wanted the same mood. When the lock starts, the microphone stops and the stored label stays as it was for the rest of the trip. If the driver cancels every accepted request before confirming a pickup, the lock is lifted and the microphone senses a mood afresh. Cancelling one of two accepted passengers keeps the lock, and if an accept fails, the microphone resumes. When the driver goes offline, the availability record is deleted, and a new session starts at ``Sensing mood''.
 
 \textbf{What is stored and sent.} One field is written to the driver's availability record in Firestore (Section~\ref{sec:tools}): the label, stored as \texttt{loud}, \texttt{chill}, or \texttt{quiet} for Lively, Calm, or Quiet, with the time it was updated, and only when the confirmed label changes. The raw audio, the features, and the embeddings are never written to disk or uploaded. A driver who is not available has no record (UNAVAILABLE). A driver who is available but has not yet received a label has a record with no label (UNCLASSIFIED). The record is recreated each time a driver goes available, so a label from an earlier trip is never carried over.
 
-\textbf{Consent.} Before the operating system asks for microphone access for the first time, the application shows a plain-language dialog, ``Sense the ride mood?'' (Figure~\ref{fig:ui-mic}a). It says that the application listens through the microphone while the driver is marked available to tell whether the ride is lively, calm, or quiet, that the AI is not always accurate, that without a detected mood only passengers who choose Any mood can match, that the mood is locked once the driver accepts the first passenger request, that the audio is analyzed on the phone and is never recorded, saved, or uploaded, and that only the mood word leaves the phone. Each time a driver starts a ride, a separate notice, ``Mood sensing uses your microphone'' (Figure~\ref{fig:ui-mood}a), tells the driver that sensing can pause or lower the music, especially over Bluetooth, that the mood is locked once the first passenger request is accepted, and that the audio is processed on the phone and never uploaded. Motorcycle drivers see neither, because motorcycles never run mood sensing.
+\textbf{Consent.} Before the operating system asks for microphone access for the first time, the application shows a plain-language dialog, ``Sense the ride mood?'' (Figure~\ref{fig:ui-mood}a). It says that the application listens through the microphone while the driver is marked available to tell whether the ride is lively, calm, or quiet, that the AI is not always accurate, that without a detected mood only passengers who choose Any mood can match, that the mood is locked once the driver accepts the first passenger request, that the audio is analyzed on the phone and is never recorded, saved, or uploaded, and that only the mood word leaves the phone. Each time a driver starts a ride, a separate notice, ``Mood sensing uses your microphone'' (Figure~\ref{fig:ui-mood}c), tells the driver that sensing can pause or lower the music, especially over Bluetooth, that the mood is locked once the first passenger request is accepted, and that the audio is processed on the phone and never uploaded. Motorcycle drivers see neither, because motorcycles never run mood sensing.
+
+Figure~\ref{fig:ui-mood} shows the screens of the feature. While the first label is pending, the pill on the driver's screen reads ``Sensing mood...'' (Figure~\ref{fig:ui-mood}d), and once the same label has been read in two windows in a row the pill shows it, here Quiet (Figure~\ref{fig:ui-mood}e); the windows are the continuous 5.3-second windows described above. While no first label exists yet, the driver's request list stays empty, so that requests do not appear and then disappear; if sensing never starts (no microphone permission, an error, or a motorcycle), the list is not held back, but it then shows only the requests of passengers who accept any mood. For a passenger who chooses a motorcycle, the mood selector is replaced by a note that mood matching is not available for motorcycle rides, and the preference is sent as Any (Figure~\ref{fig:ui-mood}f).
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{driver-mic-consent}{(a) The consent dialog, shown before the system prompt}\hspace{1.5em}
-    \uishot[0.30\textwidth]{driver-mood-off}{(b) The driver's screen when the microphone is not allowed}
-    \caption{Microphone permission for mood sensing: the consent dialog and the status shown when the microphone is not allowed}
-    \label{fig:ui-mic}
-\end{figure}
-
-Figure~\ref{fig:ui-mood} shows the screens of the feature. While the first label is pending, the pill on the driver's screen reads ``Sensing mood...'' (Figure~\ref{fig:ui-mood}b), and once the same label has been read in two windows in a row the pill shows it, here Quiet (Figure~\ref{fig:ui-mood}c); the windows are the continuous 5.3-second windows described above. While no first label exists yet, the driver's request list stays empty, so that requests do not appear and then disappear; if sensing never starts (no microphone permission, an error, or a motorcycle), the list is not held back, but it then shows only the requests of passengers who accept any mood. For a passenger who chooses a motorcycle, the mood selector is replaced by a note that mood matching is not available for motorcycle rides, and the preference is sent as Any (Figure~\ref{fig:ui-mood}d).
-
-\begin{figure}[htbp]
-    \centering
-    \uishot{driver-mic-notice-full}{(a) Microphone notice}\hfill
-    \uishot{driver-mood-sensing}{(b) Sensing mood}\hfill
-    \uishot{driver-mood-resolved}{(c) Label confirmed}\hfill
-    \uishot{passenger-motorcycle-mood-note}{(d) Motorcycle: no mood choice}
-    \caption{Screens of the mood feature: the notice shown when a driver starts a ride, the two states of the driver's mood pill, and the passenger's screen when Motorcycle is chosen}
+    \uishot[0.25\textwidth]{driver-mic-consent}{(a) Consent dialog, before the system prompt}\hfill
+    \uishot[0.25\textwidth]{driver-mood-off}{(b) Microphone not allowed}\hfill
+    \uishot[0.25\textwidth]{driver-mic-notice-full}{(c) Microphone notice}\\[6pt]
+    \uishot[0.25\textwidth]{driver-mood-sensing}{(d) Sensing mood}\hfill
+    \uishot[0.25\textwidth]{driver-mood-resolved}{(e) Label confirmed}\hfill
+    \uishot[0.25\textwidth]{passenger-motorcycle-mood-note}{(f) Motorcycle: no mood choice}
+    \caption{Screens of the mood feature: the consent dialog and the status shown when the microphone is not allowed, the notice shown when a driver starts a ride, the two states of the driver's mood pill, and the passenger's screen when Motorcycle is chosen}
     \label{fig:ui-mood}
 \end{figure}
 
@@ -1100,7 +1088,7 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
 
 \textit{The steps of a claim.} The function works through the following steps in order.
 \begin{enumerate}
-    \item \textbf{Trigger.} When a driver finishes a trip, the application completes the rides and then calls the function with the trip identifier only. The caller must be signed in and must be an approved driver. Figure~\ref{fig:token-complete} shows the completion screen, which shows the award as pending administrator review.
+    \item \textbf{Trigger.} When a driver finishes a trip, the application completes the rides and then calls the function with the trip identifier only. The caller must be signed in and must be an approved driver. Figure~\ref{fig:ui-token}a shows the completion screen, which shows the award as pending administrator review.
     \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
     \item \textbf{Read the trip.} The function loads every ride of the trip from Firestore. Every ride must belong to the calling driver, must be completed, and must have pickup and drop-off coordinates. The function also reads whether the trip is inbound or outbound.
     \item \textbf{Separate the early drop-offs.} A passenger who left before the final drop-off is an early drop-off. Such a passenger is not measured, earns the flat 1 Ride Token, and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees them. The first passenger of an outbound trip is priced like a regular rider if that passenger leaves early, and the distance is measured to where the passenger actually got off. The first passenger is the one with the earliest pickup time on the request. On an inbound trip every early drop-off earns the flat token.
@@ -1108,12 +1096,12 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip. The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
     \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
     \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared (eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, Table~\ref{tab:efficiency}). The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator of 5 gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
-    \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:token-period}), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason.
+    \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:ui-token}d), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason.
     \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review}. It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens.
-    \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown. The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:token-history}).
+    \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown. The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:ui-token}b).
 \end{enumerate}
 
-\textit{Where the fuel price comes from.} The price is the weekly price of the Philippine DOE for Cebu City, and it is read entirely on the server. The phone never reads or sends a price. The proposal named the Global Petrol Prices API as the source of the fuel price. The system uses the DOE instead because the DOE is a government source and needs no API key. Every day at 2:00 p.m. Manila time, a scheduled function reads the DOE page of the Visayas pump prices~\cite{doeVisayasPumpPrices} (Figure~\ref{fig:fuel-doe-page}) and looks for the newest weekly report, because the DOE does not always post on the same day. The function reads the Cebu City rows for RON 91 gasoline and for diesel in that report~\cite{doeWeeklyReport} (Figure~\ref{fig:fuel-doe-report}). If the report prints a Cebu City Common Price for the week, the common price is used. If it does not, the median of the individual retailer prices that the report lists for Cebu City is used, and a station range such as 76.4 to 78.5 counts as its midpoint. The result is stored in \texttt{config/fuel\_price} with the week it covers, the basis that was used, and the source (Figure~\ref{fig:fuel-config-doc}). The admin Fuel Price screen shows the same values and a button to refresh the price by hand (Figure~\ref{fig:fuel-admin}).
+\textit{Where the fuel price comes from.} The price is the weekly price of the Philippine DOE for Cebu City, and it is read entirely on the server. The phone never reads or sends a price. The proposal named the Global Petrol Prices API as the source of the fuel price. The system uses the DOE instead because the DOE is a government source and needs no API key. Every day at 2:00 p.m. Manila time, a scheduled function reads the DOE page of the Visayas pump prices~\cite{doeVisayasPumpPrices} (Figure~\ref{fig:fuel-doe-page}) and looks for the newest weekly report, because the DOE does not always post on the same day. The function reads the Cebu City rows for RON 91 gasoline and for diesel in that report~\cite{doeWeeklyReport} (Figure~\ref{fig:fuel-doe-report}). If the report prints a Cebu City Common Price for the week, the common price is used. If it does not, the median of the individual retailer prices that the report lists for Cebu City is used, and a station range such as 76.4 to 78.5 counts as its midpoint. The result is stored in \texttt{config/fuel\_price} with the week it covers, the basis that was used, and the source (Figure~\ref{fig:fuel-config-doc}). The admin Fuel Price screen shows the same values and a button to refresh the price by hand (Figure~\ref{fig:ui-token}c).
 
 A parsed price must be a positive number under PHP 300 per liter. If the page, the file, or the parse fails, or if the week is not newer than the stored one, the sync counts as failed. The stored price is then left untouched, and the last good week keeps being used. The outcome of every attempt is recorded, and when a sync newly fails every approved administrator receives an alert, so that a stuck price is noticed. The price used for a claim is saved on that claim, so an award can be reproduced later even after the weekly price changes.
 
@@ -1133,13 +1121,6 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{admin-fuel-price}{}
-    \caption{The admin Fuel Price screen, with the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button}
-    \label{fig:fuel-admin}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
     \uishot[0.80\textwidth]{fig-fuel-config-doc}{}
     \caption{The \texttt{config/fuel\_price} document in the Firebase console after the sync of 28 November 2026, with the prices, the two bases, the week, the city, and the source}
     \label{fig:fuel-config-doc}
@@ -1147,23 +1128,12 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{after-driver-complete}{}
-    \caption{The driver's completion screen, which shows the award as pending administrator review}
-    \label{fig:token-complete}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{fig-token-period}{}
-    \caption{The admin Semester Period screen with the dates set for the 2026 First Semester, from 10 August to 12 December 2026}
-    \label{fig:token-period}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{after-token-history}{}
-    \caption{The driver's Token History with the Approved filter on, showing three approved claims with their amounts, status, and dates}
-    \label{fig:token-history}
+    \uishot[0.22\textwidth]{after-driver-complete}{(a) Driver completion screen}\hfill
+    \uishot[0.22\textwidth]{after-token-history}{(b) Token History, Approved filter}\hfill
+    \uishot[0.22\textwidth]{admin-fuel-price}{(c) Admin Fuel Price}\hfill
+    \uishot[0.22\textwidth]{fig-token-period}{(d) Admin Semester Period}
+    \caption{Screens of the Ride Token system. (a) The driver's completion screen shows the award as pending administrator review. (b) The driver's Token History with the Approved filter on shows three approved claims with their amounts, status, and dates. (c) The admin Fuel Price screen shows the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button. (d) The admin Semester Period screen with the dates set for the 2026 First Semester, from 10 August to 12 December 2026}
+    \label{fig:ui-token}
 \end{figure}
 
 \textit{Design decisions.} Three decisions follow from the steps above.
@@ -1610,7 +1580,7 @@ Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The
 
 \subsection{After the Ride}
 \label{sec:flow-after}
-Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-after}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-after}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}c). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}d). Either user can report a problem, and an emergency button is available during a ride; pressing it notifies the administrators and records the user's name, role, and the time (Figure~\ref{fig:ui-after}e and f).
+Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-token}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-token}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}a). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}b). Either user can report a problem, and an emergency button is available during a ride; pressing it notifies the administrators and records the user's name, role, and the time (Figure~\ref{fig:ui-after}c and d).
 
     \flowsplit{Driver After the Ride}{fig:after-driver}{Driver After}
 
@@ -1618,13 +1588,11 @@ Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens w
 
     \begin{figure}[htbp]
         \centering
-        \uishot[0.27\textwidth]{after-driver-complete}{(a) Driver completion screen}\hfill
-        \uishot[0.27\textwidth]{after-token-history}{(b) Token History}\hfill
-        \uishot[0.27\textwidth]{after-passenger-rating}{(c) Passenger rating}\\[6pt]
-        \uishot[0.27\textwidth]{after-chat}{(d) Ride chat}\hfill
-        \uishot[0.27\textwidth]{after-report}{(e) Report a problem}\hfill
-        \uishot[0.27\textwidth]{after-emergency}{(f) Emergency button}
-        \caption{Screens after and during a ride}
+        \uishot[0.22\textwidth]{after-passenger-rating}{(a) Passenger rating}\hfill
+        \uishot[0.22\textwidth]{after-chat}{(b) Ride chat}\hfill
+        \uishot[0.22\textwidth]{after-report}{(c) Report a problem}\hfill
+        \uishot[0.22\textwidth]{after-emergency}{(d) Emergency button}
+        \caption{Screens after and during a ride. The driver's completion screen and the Token History are in Figure~\ref{fig:ui-token}}
         \label{fig:ui-after}
     \end{figure}
 
