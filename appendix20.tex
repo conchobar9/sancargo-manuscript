@@ -15,7 +15,7 @@ This appendix gathers the results of the surveys. Part I is a summary, and Part 
 \endfirsthead
 \hline \textbf{Survey} & \textbf{Respondents} & \textbf{Main result (continued)} \\ \hline
 \endhead
-Preliminary survey & 98 of 378 students (25.9\%) & 46 respondents (46.9\%) chose to be testers: 35 as passengers only and 11 as drivers and passengers. The margin of error at 95\% confidence is about 8.5\%. \\ \hline
+Preliminary survey & 114 of 378 students (30.2\%) & 46 respondents (40.4\%) chose to be testers: 35 as passengers only and 11 as drivers and passengers. The margin of error at 95\% confidence is about 7.7\%. \\ \hline
 Beta feedback survey & 12 testers & All 201 task results recorded as Pass or Fail were Pass. Experience ratings were between 4.1 and 4.6. \\ \hline
 Pre-UAT dry run & 11 respondents & Mean SUS score 79.5. Experience ratings between 4.09 and 4.91. \\ \hline
 UAT feedback survey & 46 participants & Mean SUS score 80.4, against the target of 68. Experience ratings between 3.85 and 4.57. 35 would use SanCarGo (76.1\%), 11 answered maybe, and none answered no. \\ \hline
@@ -56,13 +56,13 @@ UAT & 46 & 80.4 & 4.8 & 80.0 & 70.0 to 90.0 & 46 of 46 \\ \hline
 
 \clearpage
 \section*{Part II. Full results}
-Part II gives every closed answer of the feedback surveys as a count, and every written answer word for word. It does not show the answers of individual respondents: the counts are combined, and the comments are listed in alphabetical order, with no row numbers and no link to the respondent or to the other answers of that respondent, so that no comment can be traced to a student. The statements S1 to S10 are those of Table~\ref{tab:uat-sus} and E1 to E7 are those of Table~\ref{tab:uat-exp}, in the order of the form. The answers of the preliminary survey are reported as counts in Table~\ref{tab:prelim-results}. The phone models of the dry-run testers and the landmark that each respondent named near the start of their daily commute are not reproduced; the landmarks are summarized in Section~\ref{sec:prelim-results}. No respondent wrote when the application crashed, because none reported a crash.
+Part II gives every closed answer of the feedback surveys as a count, and gives the written answers as an overview with the number of respondents in each group. It does not show the answers of individual respondents: the counts are combined, and no written answer is quoted or linked to a respondent or to the other answers of that respondent, so that no answer can be traced to a student. The statements S1 to S10 are those of Table~\ref{tab:uat-sus} and E1 to E7 are those of Table~\ref{tab:uat-exp}, in the order of the form. The answers of the preliminary survey are reported as counts in Table~\ref{tab:prelim-results}. The phone models of the dry-run testers and the landmark that each respondent named near the start of their daily commute are not reproduced; the landmarks are summarized in Section~\ref{sec:prelim-results}. No respondent wrote when the application crashed, because none reported a crash.
 
 \subsection*{D. Ratings of the feedback surveys}
 {\footnotesize
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{3pt}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.40\textwidth}|*{5}{c|}*{5}{c|}}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.36\textwidth}|*{10}{>{\centering\arraybackslash}p{0.04\textwidth}|}}
 \caption{How many respondents gave each rating (1 = strongly disagree, 5 = strongly agree)}\label{tab:sum-counts}\\
 \hline & \multicolumn{5}{c|}{\textbf{UAT ($n=46$)}} & \multicolumn{5}{c|}{\textbf{Dry run ($n=11$)}} \\
 \hline \textbf{Statement} & 1 & 2 & 3 & 4 & 5 & 1 & 2 & 3 & 4 & 5 \\ \hline
@@ -106,263 +106,87 @@ Would you use SanCarGo to get to or from campus? & Yes 35; Maybe 11 & Yes 8; May
 \end{longtable}}
 
 \clearpage
-\subsection*{F. Written answers, word for word}
-A comment that was given more than once, apart from capital letters and a final full stop, is shown once with its count. Spelling is as it was typed.
+\subsection*{F. Written answers, overview and tallies}
+Each written answer was placed in one group by the proponents, and the tables give the number of respondents in each group. The groups are the proponents' reading of the answers, and an answer that mentioned two things was placed under the first. The wording of the answers is not reproduced.
 
-\subsection*{UAT feedback survey ($n=46$)}
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|c|>{\raggedright\arraybackslash}p{0.47\textwidth}|}
+\caption{Written answers of the UAT feedback survey ($n=46$)}\label{tab:sum-written-uat}\\
+\hline \textbf{Group} & \textbf{Respondents} & \textbf{What the answers were about} \\ \hline
+\endfirsthead
+\hline \textbf{Group (continued)} & \textbf{Respondents} & \textbf{What the answers were about} \\ \hline
+\endhead
+\multicolumn{3}{|l|}{\textit{What was the most confusing part?}} \\ \hline
+Nothing confusing & 37 & None, nothing, or comments that the application was easy, clear, or self-explanatory. \\ \hline
+Something confusing & 9 & What Ride Tokens are; finding the token history; how the mood chip works; what the status messages meant; where to start a new request; knowing when the driver accepted; waiting after sending a request; typing a destination against dropping a pin; unclear error messages. One respondent each. \\ \hline
+\multicolumn{3}{|l|}{\textit{What did you like most?}} \\ \hline
+Ease and clarity of the flow & 13 & Clear buttons, instructions, and trip steps; easy login and learning; a short flow to request and finish a ride; the welcome tutorial; separate passenger and driver roles; clear pickup points. \\ \hline
+Speed, notifications, and real-time updates & 7 & Fast responses and driver matching; quick notifications, including tapping a notification to open the ride; real-time updates. \\ \hline
+Look and readability of the screens & 6 & A clean design, readable text, the colors, and the animations. \\ \hline
+Map and driver information & 5 & Seeing the driver on the map, with name and plate; the chat; rating the driver. \\ \hline
+Safety features & 3 & Feeling safe; the emergency button. \\ \hline
+Ride Token and CES rewards & 3 & The reward system for drivers; the Ride Token idea; the token history. \\ \hline
+Reliability & 3 & The application worked as expected, did not crash, and ran well on the respondent's phone. \\ \hline
+That no payment is involved & 2 & No payments. \\ \hline
+That it is made for USC students & 2 & Made for USC students and Carolinians. \\ \hline
+Mood detection & 1 & The mood detection. \\ \hline
+Destination search & 1 & Support for typing destinations. \\ \hline
+\multicolumn{3}{|l|}{\textit{What one change would most improve it?}} \\ \hline
+No change & 24 & None, N/A, nothing, or that it was fine. \\ \hline
+More pickup and drop-off areas, or a search for places & 5 & More areas to book from, drop-off anywhere on campus, and a search for places. \\ \hline
+Visual changes & 4 & Brighter or livelier colors, a dark mode, and larger text. \\ \hline
+An arrival time or a countdown for the driver & 3 & A countdown, a timer, or the estimated arrival time of the driver. \\ \hline
+A tutorial or walkthrough for new users & 2 & A short tutorial or a walkthrough. \\ \hline
+More mood options & 2 & More moods, or a choice of a different mood. \\ \hline
+Other (one answer each) & 6 & Clearer error messages; an easier way to find the chat; a quick help button; a display of how many passengers are waiting; a sound for new requests; staying logged in longer. \\ \hline
+\multicolumn{3}{|l|}{\textit{Why would you use SanCarGo to get to or from campus? (35 who answered Yes)}} \\ \hline
+Convenience and saving time & 8 & Getting to campus more easily, early classes, fitting the schedule, less hassle than waiting for a jeepney, convenient pickup points. \\ \hline
+Ease and speed of the application & 7 & Simple and quick to use and to request, fast matching, useful notifications, and looking reliable. \\ \hline
+Safety and trust & 6 & Feeling safer than a random ride, verified students, the emergency button, seeing the driver's details, and that it is for USC students. \\ \hline
+Sharing rides and meeting classmates & 6 & Sharing rides with classmates, meeting other students, not commuting alone, and recommending it to friends. \\ \hline
+Free or cheaper & 3 & No payments, no money involved, or cheaper than other options. \\ \hline
+CES points and rewards for drivers & 3 & CES points and the token reward for drivers. \\ \hline
+Fewer cars and less traffic & 2 & Fewer cars on the road and less traffic. \\ \hline
+\multicolumn{3}{|l|}{\textit{Why would you use SanCarGo to get to or from campus? (11 who answered Maybe)}} \\ \hline
+How many drivers and users there are & 3 & It depends on how many drivers are available, how many people use it, and whether friends use it. \\ \hline
+Reliability and speed of matching & 3 & If the application works on the phone every time, stays reliable, and matches rides quickly. \\ \hline
+Class schedule or need & 2 & It depends on the class schedule, or on needing a ride when no jeepney is around. \\ \hline
+Coverage and pickup points & 2 & If it covers the area where the respondent lives, and if there are more pickup points. \\ \hline
+Wants to see it in real use first & 1 & The respondent would first like to see it in real use. \\ \hline
+\end{longtable}}
 
-\textbf{The most confusing part.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item All good
-    \item Easy to figure out
-    \item Easy to use
-    \item Error messages could be clearer
-    \item Everything made sense
-    \item Everything was clear
-    \item Everything was fine
-    \item Everything was self-explanatory
-    \item Finding token history
-    \item How the mood chip works
-    \item I had no trouble
-    \item It was all easy to understand
-    \item It was simple
-    \item It was smooth from start to finish
-    \item It was user friendly and not confusing
-    \item Knowing when the driver accepted
-    \item No confusing parts
-    \item No confusion at all
-    \item No issues
-    \item No problems using it
-    \item None
-    \item None that I noticed
-    \item None, it was all easy
-    \item None, the steps were clear
-    \item Nope, it was smooth
-    \item Not confusing at all
-    \item Not really, it was clear
-    \item Nothing at all
-    \item Nothing confusing
-    \item Nothing in particular
-    \item Nothing really
-    \item Nothing, everything was where I expected
-    \item Nothing, I understood it right away
-    \item Nothing, it was easy
-    \item Nothing, the buttons were clear
-    \item Nothing, the tutorial helped
-    \item Nothing, very beginner friendly
-    \item Nothing, very user-friendly
-    \item Pretty straightforward
-    \item The app is easy to follow
-    \item The app was fine
-    \item Typing a destination vs dropping a pin
-    \item Waiting after sending the request
-    \item What Ride Tokens are
-    \item What the status messages meant
-    \item Where to start a new request
-\end{itemize}\end{multicols}
-}
-
-\textbf{What the respondent liked most.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Clean and simple look
-    \item Clean design
-    \item Clear buttons
-    \item Clear instructions in the app
-    \item Clear text and colors
-    \item Easy login
-    \item Easy to learn
-    \item Easy to read screens
-    \item Easy to switch screens
-    \item Everything worked as expected
-    \item Fast response from the app
-    \item Feels safe
-    \item Having no payments
-    \item It didn't crash
-    \item It worked well on my phone
-    \item It's easy to use
-    \item It's made for USC students
-    \item Little steps to finish a ride
-    \item No payment needed
-    \item Notifications arrived fast
-    \item Passenger and driver roles are separate
-    \item Pickup points are clear
-    \item Quick driver matching
-    \item Quick notifications
-    \item Rating the driver
-    \item Real-time updates
-    \item Safe feeling with the emergency button
-    \item Seeing the driver on the map
-    \item Seeing the driver's name and plate
-    \item Simple ride request
-    \item Smooth and fast
-    \item Support for typing destinations
-    \item Tap-to-open from notifications
-    \item The ``Made for Carolinians'' feel
-    \item The animations
-    \item The chat feature
-    \item The color scheme
-    \item The emergency button
-    \item The map
-    \item The mood detection
-    \item The reward system for drivers
-    \item The Ride Token idea
-    \item The step-by-step ride flow
-    \item The trip steps were clear
-    \item Token history is easy to see
-    \item Welcome tutorial helped
-\end{itemize}\end{multicols}
-}
-
-\textbf{The one change that would most improve the application.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item A countdown for how long the driver will take
-    \item A short tutorial when you first open it
-    \item A timer showing when the driver arrives
-    \item A walkthrough for new users
-    \item Add more mood options
-    \item Allow drop-off anywhere on campus
-    \item An option to pick a different mood
-    \item Brighter colors
-    \item Clearer error messages
-    \item Dark mode
-    \item Easier way to find chat
-    \item Larger text
-    \item Make the colors more lively
-    \item Maybe a quick help button
-    \item More areas to book from, but other than that its great
-    \item More booking areas
-    \item More pickup and drop-off areas
-    \item N/A (4 times)
-    \item No changes needed
-    \item no suggestions
-    \item none (7 times)
-    \item None at all
-    \item None for me (2 times)
-    \item none for now
-    \item Nope
-    \item Nothing really
-    \item Nothing so far
-    \item Nothing, its fine
-    \item Nothing, its good
-    \item Nothing.. (2 times)
-    \item Search for places
-    \item Show how many passengers are waiting
-    \item Show the estimated arrival time
-    \item Sound for new requests
-    \item Stay logged in longer
-\end{itemize}\end{multicols}
-}
-
-\textbf{Why the respondent would or would not use SanCarGo.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Cheaper than other options
-    \item Convenient pickup points
-    \item Depends on how many drivers are available
-    \item Depends on how many people are using it
-    \item Depends on my class schedule
-    \item Depends on whether my friends use it
-    \item Drivers get CES points, so it's a win for everyone
-    \item Easy way to find a ride
-    \item Fast matching
-    \item Feels safer than a random ride
-    \item Good for classmates who live nearby
-    \item Good way to meet other students
-    \item Good way to share rides with classmates
-    \item Great for early morning classes
-    \item Helps me earn CES points as a driver
-    \item Helps reduce the number of cars on the road
-    \item I like seeing the driver's details
-    \item I like that it's only for USC students
-    \item I'd need to see it in real use first
-    \item I'd rather share a ride than drive alone
-    \item I'd recommend it to friends
-    \item I'd use it every day
-    \item If it covers the area where I live
-    \item If it works on my phone every time
-    \item If rides are quick to match
-    \item If the app stays reliable
-    \item It fits my schedule
-    \item It helps cut down traffic
-    \item It's free to use, no payments
-    \item It's made for USC students
-    \item It's simple to use
-    \item Less hassle than waiting for a jeepney
-    \item Looks reliable
-    \item Makes getting to campus easier
-    \item Maybe, if I need a ride and no jeepney is around
-    \item No money involved, so it's convenient
-    \item Notifications keep me updated
-    \item Only if there are more pickup points
-    \item Quick to request
-    \item Safer because everyone is a verified student
-    \item Saves me from commuting alone
-    \item Saves time compared to waiting for a ride
-    \item The app is easy to understand
-    \item The app is simple and quick
-    \item The CES tokens are a nice reward for drivers
-    \item The emergency button makes me feel safe
-\end{itemize}\end{multicols}
-}
-
-\subsection*{Pre-UAT dry run feedback survey ($n=11$)}
-
-\textbf{The most confusing part.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Everything was intuitive and easy to use
-    \item It was pretty good
-    \item N/A
-    \item none (3 times)
-    \item None in particular
-    \item Nothing really. Everything seems pretty easy to use.
-    \item The Booking Phase since it only has set locations
-    \item The points.
-    \item the setup
-\end{itemize}\end{multicols}
-}
-
-\textbf{What the respondent liked most.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Being a passenger princess
-    \item Easy to use
-    \item How straightforward it is.
-    \item Its benefits the students of carolinians in going to school
-    \item N/A
-    \item quick response of the app
-    \item Straightforward app
-    \item The ability to hitch a free ride.. if there is any.
-    \item The minimalist vibe of the app.
-    \item The UI
-    \item the ui / ux
-\end{itemize}\end{multicols}
-}
-
-\textbf{The one change that would most improve the application.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Another mood
-    \item Can be dropped off anywhere if ever and in main canpus of USC
-    \item Maybe a countdown with passengers.
-    \item More options to book areas
-    \item N/A
-    \item none (2 times)
-    \item None for me
-    \item Nothing..
-    \item onboarding
-    \item The colors are a bit too dull, but other than that its great. Practicality wise, yes.
-\end{itemize}\end{multicols}
-}
-
-\textbf{Why the respondent would or would not use SanCarGo.} {\small
-\begin{multicols}{2}\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\leftmargin}{1.2em}
-    \item Any money saved is good money.
-    \item Because I like being a passenger princess
-    \item depends on driver availability
-    \item Due to traffic reasons or late appointments in a allotted venue or event
-    \item It is very convenient and will help a lot of people
-    \item It's efficient !
-    \item Its free!
-    \item Maybe since there isn't an easy area to drop off at my location and pickup
-    \item N/A
-    \item Once the supposed implementations are added
-    \item Since it is an efficient mode of transportation
-\end{itemize}\end{multicols}
-}
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|c|>{\raggedright\arraybackslash}p{0.47\textwidth}|}
+\caption{Written answers of the pre-UAT dry run feedback survey ($n=11$)}\label{tab:sum-written-dry}\\
+\hline \textbf{Group} & \textbf{Respondents} & \textbf{What the answers were about} \\ \hline
+\endfirsthead
+\hline \textbf{Group (continued)} & \textbf{Respondents} & \textbf{What the answers were about} \\ \hline
+\endhead
+\multicolumn{3}{|l|}{\textit{What was the most confusing part?}} \\ \hline
+Nothing confusing & 8 & None, N/A, or that it was easy to use. \\ \hline
+Something confusing & 3 & The booking step, because it offers only set locations; the setup; the points. One respondent each. \\ \hline
+\multicolumn{3}{|l|}{\textit{What did you like most?}} \\ \hline
+Easy and straightforward & 3 & Easy to use, and a straightforward application. \\ \hline
+The interface & 3 & The UI and UX, and the minimalist look. \\ \hline
+Quick response & 1 & A quick response of the application. \\ \hline
+A free ride & 1 & The chance of a free ride. \\ \hline
+A benefit for students & 1 & A benefit for Carolinian students going to school. \\ \hline
+Riding as a passenger & 1 & Being a passenger. \\ \hline
+No answer & 1 & N/A. \\ \hline
+\multicolumn{3}{|l|}{\textit{What one change would most improve it?}} \\ \hline
+No change & 5 & None, N/A, or nothing. \\ \hline
+More places to book or to be dropped off & 2 & More options to book areas, and drop-off anywhere in the main campus. \\ \hline
+Onboarding & 1 & Onboarding. \\ \hline
+Another mood & 1 & Another mood. \\ \hline
+A countdown with the passengers & 1 & A countdown with the passengers. \\ \hline
+Brighter colors & 1 & The colors are a little dull. \\ \hline
+\multicolumn{3}{|l|}{\textit{Why would you use SanCarGo to get to or from campus? (8 Yes, 3 Maybe)}} \\ \hline
+Free or saves money & 2 & Free, and any money saved. \\ \hline
+Convenient and efficient & 3 & Convenient, efficient, and helps many people. \\ \hline
+Traffic or late appointments & 1 & Traffic, or late appointments. \\ \hline
+Riding as a passenger & 1 & Being a passenger. \\ \hline
+Depends (Maybe) & 3 & Driver availability, an easy drop-off and pickup area at the respondent's location, and the supposed implementations being added. \\ \hline
+No answer & 1 & N/A. \\ \hline
+\end{longtable}}
