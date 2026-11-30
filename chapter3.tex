@@ -356,7 +356,6 @@ Outbound requests use the same mood-preference check as inbound requests. A pass
 
 If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives using their proximity to the selected destinations of currently available outbound drivers, so that the passenger can see, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}, and a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over.
 
-RideAmigos and transportation demand management resources provide related context for coordinated commute planning~\cite{rideamigosHomepage,wsutdm}. The effectiveness of SanCarGo's matching in reducing detours or congestion must be established through study evidence rather than inferred from these sources.
 \subsection{The Design and Controlled Settings Compared}\label{sec:settings-compared}
 The matching logic is the same in both settings. What changes is the size of the geofence and the distances, whose values are given in Table~\ref{tab:rules-by-setting}. This subsection explains why the two settings exist and how they differ, because the results of the study were gathered under both.
 
