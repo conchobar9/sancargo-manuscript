@@ -273,59 +273,46 @@ Normal outbound drop-off confirmation & Valid driver location within 150~m of th
 \end{longtable}}
 
 \subsection{Inbound Ride-Matching System Logic}
-For inbound trips toward Bunzel within USC Talamban Campus, the driver can review requests associated with pickup points near the route. The application displays a route toward Bunzel using the primary routing service or its fallback. Approved pickup points near the route may appear on the driver's map; eligible pending requests are shown with separate markers. The driver can review and attempt to accept a request subject to the matching conditions. Figure~\ref{fig: sample inbound ride matching} shows the driver's inbound interface.
+For an inbound trip, the driver sees a route toward Bunzel and the approved pickup points near it, with separate markers for eligible pending requests, and chooses which requests to accept (Figure~\ref{fig:inbound-driver}).
 
-\TODO{Verify or replace the inbound screenshot with one from the study version and test setting.}
-
-Figure~\ref{fig:pdf-inbound-matching} provides an additional example from the driver interface.
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_matching.jpg}
-    \caption{Example of Inbound Requests on the Driver's Interface}
-    \label{fig:pdf-inbound-matching}
+    \begin{minipage}[t]{0.50\textwidth}\centering
+        \includegraphics[width=\linewidth]{images/RIDE MATCHING FIGURES.png}\\[3pt]
+        {\footnotesize (a) Map illustration (design setting)}
+    \end{minipage}\hspace{1.5em}
+    \begin{minipage}[t]{0.29\textwidth}\centering
+        \includegraphics[width=\linewidth]{images/pdf_inbound_matching.jpg}\\[3pt]
+        {\footnotesize (b) Driver Inbound screen (controlled setting)}
+    \end{minipage}
+    \caption{The inbound driver side: pickup points along the route and the requests listed on the Driver Inbound screen}
+    \label{fig:inbound-driver}
 \end{figure}
+
+A pickup point is shown only if it lies within the route-match distance of the driver's remaining route (Table~\ref{tab:rules-by-setting}); a point behind the start of the route is left out unless a later segment passes it. Requests at the same pickup point are ordered by creation time, with the request identifier breaking ties. The driver is notified of a request only when the server finds it eligible, the point is along the remaining route, and the driver is within the inbound acceptance distance, with no minimum distance, so that the driver receives only prompts that can be acted on (the original design used a window of 300 to 400~m). If no usable route is available, the route check does not pass.
+
+When the driver accepts a request, \texttt{matchRide} checks the conditions in Figure~\ref{fig: matching conditions}. The driver's straight-line distance from the pickup must not exceed the acceptance distance of the setting, and an unknown vehicle type or mood label is treated as compatible. The request and capacity are then updated in a transaction that re-reads the request status and capacity. Route alignment is not rechecked at this step. After acceptance, the participants' display details and the driver's vehicle details are copied into the request for identification.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
-    \includegraphics[width=0.6\textwidth]{images/RIDE MATCHING FIGURES.png} % Adjust width as needed
-    \caption{Sample Inbound Ride-Matching System Logic}
-    \label{fig: sample inbound ride matching}
-\end{figure}
-
-The driver interface presents requests associated with points near the remaining route: the pickup point for an inbound request and the destination for an outbound request. The client excludes a point behind the start of the remaining route unless a later segment passes it. The notification function separately checks the relevant point against the driver's published remaining route; the acceptance function does not independently enforce route alignment.
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.60\textwidth,height=0.82\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png} % Adjust width as needed
+    \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png}
     \caption{Ride-Matching Conditions Checked by the Driver Application and Server (Distances of the Controlled Setting)}
     \label{fig: matching conditions}
 \end{figure}
 
-On the driver's screen, the relevant point must be within the route-match distance of the remaining route (Table~\ref{tab:rules-by-setting}). Requests at the same queue point and direction are ordered by creation time, with the request identifier breaking timestamp ties. The \texttt{matchRide} function checks that the request is pending, the driver is approved and available, new requests have not been paused, the direction and position relative to the Bunzel geofence agree, and a seat remains. The driver's straight-line distance from the pickup must not exceed the acceptance distance of the setting. The function also checks queue order, vehicle and mood preferences, and an outbound destination. An unknown vehicle type is treated as compatible. The request and capacity are updated in a transaction that re-reads the request status and capacity; route alignment is not rechecked by this acceptance function.
-
-Once at least one passenger has been accepted, the driver's Available switch no longer takes the driver offline: switching it off only pauses new requests. The application turns auto-accept off and hides the pending list and the request markers, and the server refuses acceptance attempts and stops sending request notifications while the pause lasts (Figure~\ref{fig:ui-paused}).
+Once a passenger has been accepted, switching the driver's Available switch off only pauses new requests: the application hides the pending list and the request markers, and the server refuses acceptances and stops notifications until the pause ends (Figure~\ref{fig:ui-inbound-states}a). On the passenger side, a request is allowed only when the passenger is within the inbound request distance of the selected pickup point. In the controlled setting this is 20~m: the passenger's screen lists only the points within it and shows the alert of Figure~\ref{fig:ui-inbound-states}b otherwise, the server enforces the same limit when the request is created, and a pending request is cancelled if the passenger moves farther away.
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{di-paused}{}
-    \caption{Driver Inbound with new requests paused after a passenger was accepted}
-    \label{fig:ui-paused}
+    \uishot[0.30\textwidth]{di-paused}{(a) Driver Inbound with new requests paused after a passenger was accepted}\hspace{1.5em}
+    \uishot[0.30\textwidth]{pi-too-far-20m}{(b) Alert for a passenger more than 20~m from the selected pickup point (controlled setting)}
+    \caption{Inbound screens: new requests paused (driver) and the pickup distance alert (passenger)}
+    \label{fig:ui-inbound-states}
 \end{figure}
 
-For an inbound ride, the passenger must be within the inbound request distance of the selected pickup point when submitting a request. To determine whether a driver should be notified, the server evaluates eligibility and checks whether the relevant point is within the route-match distance of the driver's remaining route. The driver must also be within the inbound pickup acceptance distance, and there is no minimum distance. To limit distraction, the driver is therefore notified only of requests that are close enough to accept and along the remaining route; the original design used a window of 300 to 400~m. The route check considers the point's position relative to the route start and allows for cases in which a later route segment passes near it. If a usable route is unavailable, the route check does not pass. Eligibility does not establish that a notification was received or acted upon. After acceptance, participant display details and the driver's vehicle details are copied into the request to support identification.
+A passenger may choose acceptable ride moods or any mood. For a car with microphone access, the driver's app labels the in-cabin sound as Calm, Lively, or Quiet, and a known label is compared with the passenger's preference as one of the matching checks. An unknown label or an any-mood preference never rejects a request. Motorcycles do not use the sensing, and the label is a sound-based classification, not a measured emotional state.
 
-In the controlled setting, the passenger's screen lists only the pickup points within 20~m, and a passenger who tries to select or request a point that is farther away gets the alert of Figure~\ref{fig:ui-too-far}. The same limit is enforced by the server when the request is created, and a pending request is cancelled if the passenger later moves more than 20~m from the pickup point (Table~\ref{tab:rules-by-setting}).
-
-\begin{figure}[htbp]
-    \centering
-    \uishot[0.30\textwidth]{pi-too-far-20m}{}
-    \caption{Alert shown to an inbound passenger who is more than 20~m from the selected pickup point (controlled setting)}
-    \label{fig:ui-too-far}
-\end{figure}
-
-This logic is consistent with optimization practices found in ride-hailing literature, where user fairness and system-level route efficiency are jointly considered to balance service quality and operational practicality \cite{cao2021optimization}. Additionally, minimizing cognitive load on drivers through controlled notifications aligns with research showing that poorly timed prompts can contribute to distracted driving and reduce overall safety, particularly among younger, less experienced drivers such as university students \cite{xing2024understanding,oviedo2018young}. By showing a driver only requests that are on the route, close enough to accept, and within capacity, and by notifying only when a request becomes eligible, the system limits unnecessary prompts while maintaining real-time responsiveness in a multi-user environment.
-
-For inbound matching, a passenger may select acceptable ride moods or choose any mood. When enabled for a car and microphone access is available, the driver's app analyzes in-cabin sound to assign a Calm, Lively, or Quiet label. The driver interface and server compare a known label with the passenger's preference as one of the matching checks. If the label is unknown or the passenger accepts any mood, the mood check does not reject the request. Motorcycles do not use the in-cabin sensing pipeline. The label describes a sound-based classification, not a measured emotional state.
+Showing a driver only requests that are on the route, close enough to accept, and within capacity, and notifying only when a request becomes eligible, follows ride-hailing practice that balances user fairness and route efficiency \cite{cao2021optimization} and limits the distracting prompts that affect young drivers \cite{xing2024understanding,oviedo2018young}.
 
 \subsection{Outbound Ride-Matching System Logic}
 For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
