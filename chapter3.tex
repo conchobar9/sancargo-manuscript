@@ -315,21 +315,20 @@ A passenger may choose acceptable ride moods or any mood. For a car with microph
 Showing a driver only requests that are on the route, close enough to accept, and within capacity, and notifying only when a request becomes eligible, follows ride-hailing practice that balances user fairness and route efficiency \cite{cao2021optimization} and limits the distracting prompts that affect young drivers \cite{xing2024understanding,oviedo2018young}.
 
 \subsection{Outbound Ride-Matching System Logic}
-For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
+For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC (Figure~\ref{fig:outbound-driver}).
 
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.6\textwidth]{images/OUTBOUND.png} % Adjust width as needed
-    \caption{Sample Outbound Ride-Matching System Logic}
-    \label{fig: sample outbound ride matching}
-\end{figure}
-
-Figure~\ref{fig:pdf-outbound-matching} provides an additional example of the outbound driver interface.
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_outbound_matching.jpg}
-    \caption{Example of Outbound Requests on the Driver's Interface}
-    \label{fig:pdf-outbound-matching}
+    \begin{minipage}[t]{0.50\textwidth}\centering
+        \includegraphics[width=\linewidth]{images/OUTBOUND.png}\\[3pt]
+        {\footnotesize (a) Map illustration (design setting)}
+    \end{minipage}\hspace{1.5em}
+    \begin{minipage}[t]{0.29\textwidth}\centering
+        \includegraphics[width=\linewidth]{images/pdf_outbound_matching.jpg}\\[3pt]
+        {\footnotesize (b) Driver Outbound screen (controlled setting)}
+    \end{minipage}
+    \caption{The outbound driver side: drop-off points along the route and the requests listed on the Driver Outbound screen}
+    \label{fig:outbound-driver}
 \end{figure}
 
 The application requests a route from Bunzel to the selected destination using Google Routes through a Cloud Function, with OSRM as a fallback. Before the trip begins, the approved drop-off points near the route are listed with the number of passengers who have an active request at each, so that the driver can judge the demand along the chosen path, and eligible pending requests can be displayed using different markers. The driver accepts the requests for the drop-off points they are willing to serve, and passengers are then grouped by shared drop-off point. A request is accepted only if it satisfies the matching conditions in Table~\ref{tab:rules-by-setting}. The server checks acceptance eligibility and updates the request and capacity; it does not independently recheck route alignment.
