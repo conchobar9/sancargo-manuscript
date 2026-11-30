@@ -2,7 +2,7 @@
 \chapter{System Test Cases}
 \label{app:systemcases}
 
-The 32 system test cases are listed below by area. The actual result, who ran the case, the date, and any defect found are recorded per device in the alpha testing checklist and reported in Chapter~4.
+The 32 system test cases are listed below by area. The actual result, who ran the case, the date, and any defect found are recorded per device in the alpha testing checklist and reported in Chapter~4. The alpha system tests mostly used the distances of the design setting (Section~\ref{sec:system-results}), so where a case gives a distance, it gives the value of both settings of Table~\ref{tab:rules-by-setting}.
 
 \section*{B1. Accounts and admin}
 \small
@@ -59,11 +59,11 @@ S-B8 & Passenger rates the driver. Open both users’ ride history. & The rating
 \textbf{ID} & \textbf{Steps} & \textbf{Expected result} \\
 \hline
 \endhead
-S-C1 & Inbound: place the driver 80 m from the pickup, then 150 m away, with a free seat. & Within 100 m the driver is notified and can accept. At 150 m there is no prompt and the server refuses an accept. \\
+S-C1 & Inbound: place the driver inside the acceptance distance of the pickup, then outside it, with a free seat (80 m and 150 m in the controlled setting, 350 m and 600 m in the design setting). & Within the acceptance distance (100 m in the controlled setting, 400 m in the design setting) the driver is notified and can accept. Outside it there is no prompt and the server refuses an accept. \\
 \hline
 S-C2 & Fill the vehicle to capacity, then make a new request. & No prompt to that driver and the server refuses an accept. \\
 \hline
-S-C3 & Try to accept a request with the driver’s stored location more than 400 m from the pickup. & matchRide refuses it. \\
+S-C3 & Try to accept a request with the driver’s stored location farther from the pickup than the acceptance distance (more than 100 m inbound in the controlled setting, more than 400 m inbound in the design setting, and more than 400 m outbound in both). & matchRide refuses it. \\
 \hline
 S-C4 & Put an inbound request’s driver on the wrong side of the campus fence. & matchRide refuses it on direction. \\
 \hline
