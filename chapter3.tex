@@ -237,13 +237,14 @@ Testing and demonstration used both real devices with physical movement and simu
 \label{sec:matching}
 \subsection{Ride-Matching Map Markers}
 \label{sec:markers}
+Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
+
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.95\textwidth]{images/Ride_Matching_Markers_Inbound_Outbound.png} % Adjust width as needed
     \caption{Map Markers Used in the Ride-Matching Process}
     \label{fig: entities}
 \end{figure}
-Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
 
 \subsection{Distance and Area Rules by Setting}
 \label{sec:rules}
