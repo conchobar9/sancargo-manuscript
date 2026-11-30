@@ -235,6 +235,8 @@ Testing and demonstration used both real devices with physical movement and simu
 
 \section{Ride-matching Algorithm}
 \label{sec:matching}
+\subsection{Ride-Matching Map Markers}
+\label{sec:markers}
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.95\textwidth]{images/Ride_Matching_Markers_Inbound_Outbound.png} % Adjust width as needed
@@ -243,7 +245,32 @@ Testing and demonstration used both real devices with physical movement and simu
 \end{figure}
 Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
 
-\vspace{1em}
+\subsection{Distance and Area Rules by Setting}
+\label{sec:rules}
+The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). Table~\ref{tab:rules-by-setting} gives both, and Section~\ref{sec:settings-compared} explains why the two settings exist. The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
+\caption{Distance and Area Rules by Setting}\label{tab:rules-by-setting}\\
+\hline \textbf{Rule} & \textbf{Design setting (real-life commuting)} & \textbf{Controlled setting (testing and demonstration)} \\ \hline
+\endfirsthead
+\hline \textbf{Rule} & \textbf{Design setting (continued)} & \textbf{Controlled setting (continued)} \\ \hline
+\endhead
+Geofence area & A polygon around the USC-TC campus & A smaller polygon around the Bunzel building \\ \hline
+Trip direction & Inside or on the geofence: outbound. Outside: inbound. & Inside or on the Bunzel geofence: outbound. Outside: inbound. \\ \hline
+Inbound request distance (passenger to the selected pickup point) & Within 100~m & Within 20~m \\ \hline
+Outbound request (passenger) & Inside the campus geofence and within 100~m of Bunzel; pickup at Bunzel & Inside the Bunzel geofence; pickup at Bunzel \\ \hline
+Route-match distance (point to the driver's remaining route) & Within 100~m & Within 30~m \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{Route matching applies to the requests shown on the driver's screen and to the eligible-request notification. It is not rechecked when the request is accepted.}} \\ \hline
+Acceptance distance, inbound (driver to the pickup point) & Within 400~m & Within 100~m \\ \hline
+Acceptance distance, outbound (driver to the pickup point) & Within 400~m & Within 400~m \\ \hline
+Pickup confirmation & No separate distance check after acceptance & No separate distance check after acceptance \\ \hline
+Inbound ride completion & Inside the campus geofence or within 150~m of Bunzel & Inside the Bunzel geofence or within 150~m of Bunzel \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{If the location is unavailable at completion, the location check does not block the completion; the other completion conditions still apply.}} \\ \hline
+Normal outbound drop-off confirmation & Valid driver location within 150~m of the passenger's destination & Valid driver location within 30~m of the passenger's destination \\ \hline
+\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{An early drop-off is a separate action that the driver confirms, and it does not use the drop-off distance.}} \\ \hline
+\end{longtable}}
+
 \subsection{Inbound Ride-Matching System Logic}
 For inbound trips toward Bunzel within USC Talamban Campus, the driver can review requests associated with pickup points near the route. The application displays a route toward Bunzel using the primary routing service or its fallback. Approved pickup points near the route may appear on the driver's map; eligible pending requests are shown with separate markers. The driver can review and attempt to accept a request subject to the matching conditions. Figure~\ref{fig: sample inbound ride matching} shows the driver's inbound interface.
 
@@ -284,30 +311,6 @@ Once at least one passenger has been accepted, the driver's Available switch no 
     \label{fig:ui-paused}
 \end{figure}
 
-The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). Table~\ref{tab:rules-by-setting} gives both. The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line.
-
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
-\caption{Distance and Area Rules by Setting}\label{tab:rules-by-setting}\\
-\hline \textbf{Rule} & \textbf{Design setting (real-life commuting)} & \textbf{Controlled setting (testing and demonstration)} \\ \hline
-\endfirsthead
-\hline \textbf{Rule} & \textbf{Design setting (continued)} & \textbf{Controlled setting (continued)} \\ \hline
-\endhead
-Geofence area & A polygon around the USC-TC campus & A smaller polygon around the Bunzel building \\ \hline
-Trip direction & Inside or on the geofence: outbound. Outside: inbound. & Inside or on the Bunzel geofence: outbound. Outside: inbound. \\ \hline
-Inbound request distance (passenger to the selected pickup point) & Within 100~m & Within 20~m \\ \hline
-Outbound request (passenger) & Inside the campus geofence and within 100~m of Bunzel; pickup at Bunzel & Inside the Bunzel geofence; pickup at Bunzel \\ \hline
-Route-match distance (point to the driver's remaining route) & Within 100~m & Within 30~m \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{Route matching applies to the requests shown on the driver's screen and to the eligible-request notification. It is not rechecked when the request is accepted.}} \\ \hline
-Acceptance distance, inbound (driver to the pickup point) & Within 400~m & Within 100~m \\ \hline
-Acceptance distance, outbound (driver to the pickup point) & Within 400~m & Within 400~m \\ \hline
-Pickup confirmation & No separate distance check after acceptance & No separate distance check after acceptance \\ \hline
-Inbound ride completion & Inside the campus geofence or within 150~m of Bunzel & Inside the Bunzel geofence or within 150~m of Bunzel \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{If the location is unavailable at completion, the location check does not block the completion; the other completion conditions still apply.}} \\ \hline
-Normal outbound drop-off confirmation & Valid driver location within 150~m of the passenger's destination & Valid driver location within 30~m of the passenger's destination \\ \hline
-\multicolumn{3}{|>{\raggedright\arraybackslash}p{0.87\textwidth}|}{\textit{An early drop-off is a separate action that the driver confirms, and it does not use the drop-off distance.}} \\ \hline
-\end{longtable}}
-
 For an inbound ride, the passenger must be within the inbound request distance of the selected pickup point when submitting a request. To determine whether a driver should be notified, the server evaluates eligibility and checks whether the relevant point is within the route-match distance of the driver's remaining route. The driver must also be within the inbound pickup acceptance distance, and there is no minimum distance. To limit distraction, the driver is therefore notified only of requests that are close enough to accept and along the remaining route; the original design used a window of 300 to 400~m. The route check considers the point's position relative to the route start and allows for cases in which a later route segment passes near it. If a usable route is unavailable, the route check does not pass. Eligibility does not establish that a notification was received or acted upon. After acceptance, participant display details and the driver's vehicle details are copied into the request to support identification.
 
 In the controlled setting, the passenger's screen lists only the pickup points within 20~m, and a passenger who tries to select or request a point that is farther away gets the alert of Figure~\ref{fig:ui-too-far}. The same limit is enforced by the server when the request is created, and a pending request is cancelled if the passenger later moves more than 20~m from the pickup point (Table~\ref{tab:rules-by-setting}).
@@ -323,7 +326,8 @@ This logic is consistent with optimization practices found in ride-hailing liter
 
 For inbound matching, a passenger may select acceptable ride moods or choose any mood. When enabled for a car and microphone access is available, the driver's app analyzes in-cabin sound to assign a Calm, Lively, or Quiet label. The driver interface and server compare a known label with the passenger's preference as one of the matching checks. If the label is unknown or the passenger accepts any mood, the mood check does not reject the request. Motorcycles do not use the in-cabin sensing pipeline. The label describes a sound-based classification, not a measured emotional state.
 
-\vspace{1em}
+\subsection{Outbound Ride-Matching System Logic}
+For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
@@ -331,9 +335,6 @@ For inbound matching, a passenger may select acceptable ride moods or choose any
     \caption{Sample Outbound Ride-Matching System Logic}
     \label{fig: sample outbound ride matching}
 \end{figure}
-
-\subsection{Outbound Ride-Matching System Logic}
-For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver selects a destination using search or the map. The application was designed to support destinations beyond campus, while the study uses selected locations within USC-TC. Figure~\ref{fig: sample outbound ride matching} illustrates the outbound interface. \TODO{Verify or replace the outbound screenshot with one from the study version and test setting.}
 
 Figure~\ref{fig:pdf-outbound-matching} provides an additional example of the outbound driver interface.
 \begin{figure}[htbp]
@@ -369,21 +370,20 @@ Outbound requests use the same mood-preference check as inbound requests. A pass
 If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives using their proximity to the selected destinations of currently available outbound drivers, so that the passenger can see, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}, and a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over.
 
 RideAmigos and transportation demand management resources provide related context for coordinated commute planning~\cite{rideamigosHomepage,wsutdm}. The effectiveness of SanCarGo's matching in reducing detours or congestion must be established through study evidence rather than inferred from these sources.
-
 \subsection{The Design and Controlled Settings Compared}\label{sec:settings-compared}
-The matching logic is the same in both settings. What changes is the size of the geofence and the distances in Table~\ref{tab:rules-by-setting}. This subsection explains why the two settings exist and how they differ, because the results of the study were gathered under both.
+The matching logic is the same in both settings. What changes is the size of the geofence and the distances, whose values are given in Table~\ref{tab:rules-by-setting}. This subsection explains why the two settings exist and how they differ, because the results of the study were gathered under both.
 
 \textit{Why there are two settings.} The design setting is the one the system was built for: students commuting between their homes and the campus, on public roads, with ride points that can lie several kilometers from the campus. The study was limited to the campus, so that setting could not be tested on public roads. Testing and demonstration therefore took place inside USC-TC, where the pickup and drop-off points are only about 0.1 to 0.65~km from the Bunzel Lobby, and the controlled setting was introduced to make the rules workable at that scale.
 
 \textit{What the controlled setting changes.} Four things change, and each one is the same kind of change: the distances shrink to fit the campus.
 \begin{itemize}
     \item \textbf{Area.} The geofence is a small polygon around the Bunzel building and not the whole campus, so a point on the campus outside the building counts as outside the fence, and a trip that starts there is inbound.
-    \item \textbf{Requests and acceptance.} An inbound passenger must be within 20~m of the pickup point (100~m in the design setting), and an inbound driver must be within 100~m of it before accepting (400~m in the design setting). At the scale of the campus, the design value of 400~m would be satisfied by a driver almost anywhere on it, so the check would hardly restrict anything.
-    \item \textbf{Route matching.} A point must be within 30~m of the driver's remaining route to be shown (100~m in the design setting). At the scale of the campus, 100~m would also bring in points on neighboring roads that the driver is not taking.
-    \item \textbf{Drop-off.} A normal outbound drop-off is confirmed within 30~m of the passenger's destination (150~m in the design setting), a stricter check, because the stops on the campus are close together.
+    \item \textbf{Requests and acceptance.} An inbound passenger must be much closer to the pickup point, and an inbound driver must be much closer to it before accepting. At the scale of the campus, the design acceptance distance would be satisfied by a driver almost anywhere on it, so the check would hardly restrict anything.
+    \item \textbf{Route matching.} A point must be closer to the driver's remaining route to be shown. At the scale of the campus, the design distance would also bring in points on neighboring roads that the driver is not taking.
+    \item \textbf{Drop-off.} A normal outbound drop-off must be confirmed closer to the passenger's destination, a stricter check, because the stops on the campus are close together.
 \end{itemize}
 
-\textit{What does not change.} The server-side checks of \texttt{matchRide}, the queue order, the capacity limit, the mood and vehicle filters (which fail open), the early drop-off, the Ride Token formulas and the semester ceilings, and the privacy controls are the same in both settings. Outbound acceptance stays at 400~m in both, and pickup confirmation has no distance check in either.
+\textit{What does not change.} The server-side checks of \texttt{matchRide}, the queue order, the capacity limit, the mood and vehicle filters (which fail open), the early drop-off, the Ride Token formulas and the semester ceilings, and the privacy controls are the same in both settings. The outbound acceptance distance is the same in both, and pickup confirmation has no distance check in either.
 
 \textit{What this means for the results.} The alpha and beta testing and the dry run mostly used the design values, and the UAT, the controlled-setting test run, and the project checking used the controlled values. Because the formulas do not depend on the setting but the distances do, the Ride Tokens earned in the controlled setting are small (Scenarios J to N), and they are shown to demonstrate the behavior and not as a typical outcome. A result gathered in the controlled setting shows that the rules work at the scale of the campus; it does not by itself show how they perform for commuters on public roads, which the study did not test.
 
