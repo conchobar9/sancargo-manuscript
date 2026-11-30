@@ -89,7 +89,7 @@ These features support ride coordination and administrative oversight. Their pre
 
 \section{User Roles}
 
-SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access.
+SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access. In a survey of 485 users of Brazilian ridesharing apps, trust in the platform was higher than trust in the drivers, and platform-related factors were the strongest predictors of trust~\cite{silva2020trust}, which supports verifying and approving users at the platform level, although it does not show that this improves safety.
 
 {
 \renewcommand{\arraystretch}{1.25}
@@ -237,7 +237,7 @@ Testing and demonstration used both real devices with physical movement and simu
 \label{sec:matching}
 \subsection{Ride-Matching Map Markers}
 \label{sec:markers}
-Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
+Dynamic ridesharing, which brings together drivers and riders with similar itineraries on short notice, is an established area of study~\cite{agatz2012optimization}. Ride matching considers the passenger, driver, pickup point, and destination. Inbound requests use an approved pickup point and the Bunzel destination; outbound requests use Bunzel as the pickup point and an approved passenger drop-off point. In a simulation of shared on-demand rides, walks of about one minute to designated pick-up and drop-off points reduced rejected requests substantially~\cite{fielbaum2021ondemand}, which supports the use of fixed ride points, although that study concerns a different system. Figure~\ref{fig: entities} illustrates example map markers on the passenger and driver screens. Marker colors indicate screen-specific states rather than separate matching entities.
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
@@ -248,7 +248,7 @@ Ride matching considers the passenger, driver, pickup point, and destination. In
 
 \subsection{Distance and Area Rules by Setting}
 \label{sec:rules}
-The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line.
+The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line. In an urban test of one smartphone, the horizontal position was accurate to only about 7 to 13~m, with larger errors near buildings~\cite{merry2019gps}, so the shortest limits of the controlled setting (20 and 30~m) are not much larger than the error in the position of a phone.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
