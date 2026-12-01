@@ -1,6 +1,6 @@
 # Notebooks of the SanCarGo mood AI
 
-These are the Google Colab notebooks in which the mood AI was built and tested. They are saved with their outputs. Each notebook is explained cell by cell in the appendix "Colab Notebooks of the Mood AI" of the manuscript, and Section 3.7.11 of Chapter 3 shows how they fit together.
+These are copies of the Google Colab notebooks (the originals are stored in the proponents' Google Drive) in which the mood AI was built and tested. They are saved with their outputs. Each notebook is explained cell by cell in the appendix "Colab Notebooks of the Mood AI" of the manuscript, and Section 3.7.11 of Chapter 3 shows how they fit together.
 
 Section and table numbers below are those of the manuscript build of 1 December 2026, and each match was checked against the LaTeX. A blank means no match was found.
 
