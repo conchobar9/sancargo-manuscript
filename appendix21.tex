@@ -78,3 +78,11 @@ D19 & Nov 29 & Stray route-sync call in Inbound Driver screen & conchobar9 & Min
 \hline
 \end{longtable}
 \end{footnotesize}
+
+\paragraph{Severity of the borderline entries.} Six entries could be read as more severe than Minor, and each was rated by whether the feature still did its job (Section~\ref{sec:phases}).
+\begin{itemize}
+    \item \textbf{D03 and D07 (suspension handling).} If an account was suspended during a ride, the user could still complete the ride, and only afterwards was shown the suspended-account screen. The feature worked, but later than intended.
+    \item \textbf{D09 (diesel parser).} If the latest weekly report of the DOE cannot be read, the application keeps showing the last price that was read, so a price is always available and no fallback price is invented.
+    \item \textbf{D13 and D16 (geofence and the mood loop).} The geofence and the mood sensing were usable but did not work as fully intended.
+    \item \textbf{D19 (a stray route-sync call).} A stray call in the Inbound Driver screen, after which the retest shows the latest build working.
+\end{itemize}
