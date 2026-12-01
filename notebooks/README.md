@@ -24,14 +24,8 @@ The tests are planned in the paragraph "Plan for the evaluation of the mood AI" 
 | `archive/03a_Export_Package_Draft_V5.ipynb` | Earlier draft of the package export. Its cells 3 to 5 convert YAMNet to TFLite and the x-vector model to ONNX, so it is kept as the source of those two files, which notebook 03 needs |
 | `archive/04a_Mixed_Audio_Test_Superseded.ipynb` | Uses the whole-excerpt music head, not the shipped first-and-last-window reading |
 
-## How to run them
+## What these are
 
-- The notebooks run in Google Colab with Google Drive mounted.
-- They read and write files in a Drive folder called `SanCarGo_AI` (features, heads, the clip kit, the pools of labels, and the `ai_package` folder). Do not rename those Drive files, because later notebooks look for them by name.
-- The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not stored in this repository. PMEmo is read from a `PMEmo.zip` that has to be placed in the `SanCarGo_AI` Drive folder first.
-- Run them in the order of their numbers, except that notebook 05 loads `sim_pool.pkl`, which cell 2 of notebook 06 writes.
+The notebooks are kept as the record of how the results of the manuscript were produced. They are not expected to be run again: the saved outputs of their cells are the results.
 
-## Notes from the files
-
-- Notebook 03 expects `yamnet_embeddings.tflite` and `xvector.onnx` to be in `ai_package` already. Cells 3 to 5 of the archived draft `03a` make them, so run those cells first if the files are missing. No result in the manuscript is taken from `03a`.
-- In the saved output of `04_Mixed_Audio_Test.ipynb`, the one-line check in cell 3 prints `True`. After a fresh run of cell 2 it is expected to print `False`, because the check looks for the older whole-excerpt reading.
+For the record, they ran in Google Colab with Google Drive mounted, and they read and write files in a Drive folder called `SanCarGo_AI` (features, heads, the clip kit, the pools of labels, and the `ai_package` folder), so those Drive files keep their names. The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not stored in this repository. They were run in the order of their numbers, except that notebook 05 loads `sim_pool.pkl`, which cell 2 of notebook 06 writes. Notebook 03 starts from `yamnet_embeddings.tflite` and `xvector.onnx`, which cells 3 to 5 of the archived draft `03a` make; no result in the manuscript is taken from `03a`.
