@@ -1,6 +1,6 @@
 % Appendix: Colab Notebooks of the Mood AI
 \chapter{Colab Notebooks of the Mood AI}\label{app:notebooks}
-This appendix explains the notebooks in which the mood AI was built and tested, cell by cell, and says what each part contributes to the AI. Section~\ref{sec:ai-notebooks} shows how the notebooks fit together. The notebooks ran in Google Colab with Google Drive mounted. They share one Drive folder, \texttt{SanCarGo\_AI}, in which they save the features, the heads, the clip kit, the pools of labels, and the AI package, and from which the later notebooks read them. For this reason the names of the files in that folder must not be changed. The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not kept with them. The notebooks are stored in the Google Drive of the proponents, with their saved outputs, and not in the project folder of the application. The order of the work is the order of their numbers.
+This appendix explains the notebooks in which the mood AI was built and tested, cell by cell, and says what each part contributes to the AI. The paragraph on the notebooks in the plan of Phase 1 (Section~\ref{sec:phases}) shows how the notebooks fit together. The notebooks ran in Google Colab with Google Drive mounted. They share one Drive folder, \texttt{SanCarGo\_AI}, in which they save the features, the heads, the clip kit, the pools of labels, and the AI package, and from which the later notebooks read them. For this reason the names of the files in that folder must not be changed. The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not kept with them. The notebooks are stored in the Google Drive of the proponents, with their saved outputs, and not in the project folder of the application. The order of the work is the order of their numbers.
 
 Two earlier versions were set aside in an archive folder: a draft of the package export, and a first test of mixed audio that read the music head on whole excerpts and not on the first and the last window. No result in this thesis is taken from them. The draft export notebook is kept because it is the source of the two converted model files that Notebook~03 uses. In the tables below, the cells are counted from the top of each notebook, starting at 1.
 
@@ -25,7 +25,7 @@ This notebook chose the sound model, built the training data, and set the first 
 \hline
 12--14 & Load the ECAPA and x-vector models and count their parameters. Save the embeddings of every clip for YAMNet (mean and maximum), ECAPA, and the x-vector. Compare the three, leaving one actor out at a time, with a linear head and a small network. & Chooses the x-vector with a linear head for speech (Table~\ref{tab:ai-speechres}). \\
 \hline
-15--20 & Download DEAM, list its files, and build the table of 1,744 excerpts and 58 full songs with their arousal ratings. Find where DEAM's own neutral falls on its scale of 1 to 9 (3.86, 4.18, or 4.38, depending on how it is estimated, against the midpoint of 5.0) and how far the two kinds of rating agree. & Gives the training data of the music head and the evidence that the cutoff of 5.0 is a working value (Section~\ref{sec:ai-heads}). \\
+15--20 & Download DEAM, list its files, and build the table of 1,744 excerpts and 58 full songs with their arousal ratings. Find where DEAM's own neutral falls on its scale of 1 to 9 (3.86, 4.18, or 4.38, depending on how it is estimated, against the midpoint of 5.0) and how far the two kinds of rating agree. & Gives the training data of the music head and the evidence that the cutoff of 5.0 is a working value (Section~\ref{sec:ai-musichead}). \\
 \hline
 21--25 & Make one 2,048-number YAMNet summary (mean and maximum) for each song. Train the music head on the excerpts, with ten folds in which whole songs are held out, and score it at several cutoffs. Test it on the 58 full songs and save the features to Drive. & The first music head, the whole-excerpt head that is the reference of Table~\ref{tab:ai-deam}. \\
 \hline
@@ -33,7 +33,7 @@ This notebook chose the sound model, built the training data, and set the first 
 \hline
 37--40 & Download MUSAN, list its folders, and split its sources into tuning sources (fma, librivox, and free-sound) and test sources (the others). & Sets up the data of the sound-type step (Table~\ref{tab:ai-sources}). \\
 \hline
-41--46 & Define how to cut windows and mix noise at a given level. Score the clean clips and the clips mixed with noise at 20, 10, 5, and 0~dB. Tune the two cutoffs on the tuning sources for windows of 1, 3, and 5 seconds. Report on the test sources, and show the cases with noise and how recall moves with the cutoff. & Gives the cutoffs of the sound-type step (0.15 for speech and 0.20 for music) and its results (Table~\ref{tab:ai-sound}, Section~\ref{sec:ai-window}). \\
+41--46 & Define how to cut windows and mix noise at a given level. Score the clean clips and the clips mixed with noise at 20, 10, 5, and 0~dB. Tune the two cutoffs on the tuning sources for windows of 1, 3, and 5 seconds. Report on the test sources, and show the cases with noise and how recall moves with the cutoff. & Gives the cutoffs of the sound-type step (0.15 for speech and 0.20 for music) and its results (Table~\ref{tab:ai-sound}, Section~\ref{sec:ai-soundtype}). \\
 \hline
 \end{longtable}
 
@@ -58,7 +58,7 @@ The music head is read on one window of 5.295~seconds in the application, so thi
 \hline
 5 & Repeat the comparison on PMEmo, with the heads trained on all of DEAM. & Gives the comparison on data never used for training (Table~\ref{tab:ai-pmemo}). \\
 \hline
-6 & Read the speech head on windows of 5.3 seconds and on the whole 10-second MUSAN speech clip, and compare the readings (correlation, difference, and agreement of the label). & Gives the stability of the speech head on windows (paragraph ``Stability on windows'' of Section~\ref{sec:ai-heads}). \\
+6 & Read the speech head on windows of 5.3 seconds and on the whole 10-second MUSAN speech clip, and compare the readings (correlation, difference, and agreement of the label). & Gives the stability of the speech head on windows (Section~\ref{sec:ai-speechhead}). \\
 \hline
 7--11 & After a restart of the runtime, mount Drive again, reload the saved features, and repeat the PMEmo and stability cells. & The same results, made again from the saved files. \\
 \hline
@@ -108,7 +108,7 @@ This notebook made the clips that the mixing test, the simulations, and the gold
 \endhead
 1--5 & Mount Drive, download MUSAN (resumable), extract only its speech and music folders, and count the files of each source. & Gets the audio from which the kit is cut. \\
 \hline
-6 & Cut clips of 10 seconds at a random point, with a fixed seed: 100 from each of two speech sources (librivox and us-gov) and 50 from each of five music sources, skipping segments that are nearly silent. The result is 200 speech clips and 250 music clips. & The 200 speech and 250 music clips behind the mixing test and the pool of labels (Sections~\ref{sec:ai-mixed} and~\ref{sec:ai-confirm}). \\
+6 & Cut clips of 10 seconds at a random point, with a fixed seed: 100 from each of two speech sources (librivox and us-gov) and 50 from each of five music sources, skipping segments that are nearly silent. The result is 200 speech clips and 250 music clips. & The 200 speech and 250 music clips behind the mixing test and the pool of labels (Sections~\ref{sec:ai-mixedres} and~\ref{sec:ai-simres}). \\
 \hline
 7 & Save the clips to Drive with a table of their sources and offsets. & Lets every later notebook use the same clips. \\
 \hline
@@ -133,7 +133,7 @@ This notebook measured what happens when speech and music are heard together. It
 \hline
 3 & A one-line check of the analysis function. & Guards against an old definition being left in memory. \\
 \hline
-4 & Build 150 pairs of a speech clip and a music clip at eight levels, from 12~LU above to 36.4~LU below the speech, with both loudness measures (2,400 mixtures), and score each mixture and the clean clips. & The test material of Section~\ref{sec:ai-mixed}. \\
+4 & Build 150 pairs of a speech clip and a music clip at eight levels, from 12~LU above to 36.4~LU below the speech, with both loudness measures (2,400 mixtures), and score each mixture and the clean clips. & The test material of Section~\ref{sec:ai-mixedres}. \\
 \hline
 5 & Count, for each level, how often the sound-type step reports speech only, music only, both, or neither. & Shows whether the sound-type step still hears each source. \\
 \hline
@@ -158,7 +158,7 @@ This notebook chose how many identical labels in a row are needed before the sto
 \endhead
 1 & Load the pool of raw labels of each kind of sound and print how often each label occurs. & The input of the simulation (Table~\ref{tab:ai-pool}). \\
 \hline
-2 & Define the simulator: a timeline of scenes, raw labels drawn independently or from one clip for a whole scene, the confirm rule for a chosen $N$, the earlier majority vote of five labels, and the measures (accuracy each second, lag, false flips for each minute, and reversals for each hour). & The method of Section~\ref{sec:ai-confirm}. \\
+2 & Define the simulator: a timeline of scenes, raw labels drawn independently or from one clip for a whole scene, the confirm rule for a chosen $N$, the earlier majority vote of five labels, and the measures (accuracy each second, lag, false flips for each minute, and reversals for each hour). & The method of test AI-5 (Section~\ref{sec:phases}). \\
 \hline
 3 & Run 300 timelines for three scene lengths, both ways of drawing errors, updates every 5.295 and 10 seconds, and $N$ from 1 to 6. & The results behind Table~\ref{tab:ai-sim}. \\
 \hline
@@ -187,7 +187,7 @@ This notebook built the pool of window labels and then chose the update interval
 \hline
 4 & Run the grid: three scene lengths, seven update intervals (5.295 to 60 seconds), four smoothing spans, and three pairs of thresholds, with 300 timelines each. & The results of Table~\ref{tab:ai-grid}. \\
 \hline
-5 & For each scene length, take the best smoothing at each interval, compare it with the best overall by a bootstrap interval, and report the largest interval that is not clearly worse. The energy column is left empty, because no timing on a phone was made. & The choice of 5.295 seconds as the update interval (Section~\ref{sec:ai-confirm}). \\
+5 & For each scene length, take the best smoothing at each interval, compare it with the best overall by a bootstrap interval, and report the largest interval that is not clearly worse. The energy column is left empty, because no timing on a phone was made. & The choice of 5.295 seconds as the update interval (Section~\ref{sec:ai-simres}). \\
 \hline
 \end{longtable}
 

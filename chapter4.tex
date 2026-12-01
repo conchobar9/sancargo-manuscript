@@ -1,146 +1,40 @@
 \chapter{Results and Discussion}
 
-This chapter reports the results gathered so far. Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and a dry run with 12 students on 16--20 November, and user acceptance testing (UAT) with 46 students on 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (415 tests, five rounds) were run on the final build, commit 64c497b of 30 November 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The evaluation of the mood AI, which is also a unit of the application but is evaluated on data and not by pass or fail checks, is reported first (Section~\ref{sec:ai-results}), and the unit tests of the rest of the application follow (Section~\ref{sec:unit-results}). The results of the preliminary survey and the feedback survey of the UAT are reported below.
+This chapter reports what the tests of Section~\ref{sec:phases} found and then discusses what the results mean. It follows the four phases of the testing plan in the order of the plan: Phase 1 (unit testing, which includes the evaluation of the mood AI), Phase 2 (system testing), Phase 3 (beta testing), and Phase 4 (user acceptance testing). Sections~\ref{sec:phase1-results} to~\ref{sec:uat-results} report the results of each phase, and each of them opens with a short recap of what was planned, so that the results can be read without turning back to Chapter~3. These sections say what was found and do not interpret it. All the discussion is in Section~\ref{sec:discussion}, the last section of the chapter, which discusses each phase in turn and then reads the results against the four objectives.
 
-\section{AI Mood Performance}
-\label{sec:ai-results}
-This section reports the tests of the final build of the mood AI, in the order of Table~\ref{tab:ai-tests}. Every figure is reported whether or not it looks good, and none is rounded up. A published figure, where one exists, is a reference point and not a target, because it comes from different data. The comparisons that were made while the AI was being built, and that decided the window, the two heads, the order for mixed audio, the confirm rule, and the update interval, are in Section~\ref{sec:ai}, in Sections~\ref{sec:ai-window} to~\ref{sec:ai-confirm}. The methods of the tests below are in Section~\ref{sec:ai-eval}, and Section~\ref{sec:ai-summary} compares the results of both parts with the requirements of Table~\ref{tab:ai-req}.
+Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and a dry run with 12 students on 16--20 November, and user acceptance testing (UAT) with 46 students on 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (415 tests, five rounds) were run on the final build, commit 64c497b of 30 November 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The mood AI is also a unit of the application, but it is evaluated on data and not by pass or fail checks, so its results follow the unit tests within Phase 1. The results of the preliminary survey and the feedback survey of the UAT are reported with Phase 4.
 
-\subsection{Models on the Phones}
-\label{sec:ai-phones}
-Table~\ref{tab:ai-phoneres} gives the checks of the models on the phones. These are timings of debug builds on one Android phone and one iPhone and not benchmarks.
+\section{About This Chapter}
+\label{sec:about}
+Table~\ref{tab:ch4-map} shows where the plan, the results, and the discussion of each part of the testing are.
 
 \begin{table}[htbp]
     \centering
-    \caption{Checks of the models on the phones}\label{tab:ai-phoneres}
+    \caption{Where the plan, the results, and the discussion of each test are}\label{tab:ch4-map}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{.34\textwidth}|>{\raggedright\arraybackslash}p{.56\textwidth}|}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.30\textwidth}|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|}
         \hline
-        \textbf{Check} & \textbf{Result} \\
+        \textbf{What was tested} & \textbf{Plan (Chapter 3)} & \textbf{Results} & \textbf{Discussion} \\
         \hline
-        Converted models match the originals (final package, 10 golden clips) & YAMNet: largest difference 0.000006 in any score and 0.000040 in any embedding. X-vector: largest embedding difference 0.004689, on values of a typical size of about 8 to 12. Largest change in the reading of the speech head: 0.00003. \\
+        Phase 1: Flutter tests and Cloud Functions scripts & Section~\ref{sec:phases}, Phase 1 & Section~\ref{sec:unit-results} & Section~\ref{sec:disc-phase1} \\
         \hline
-        Golden clips reproduce the notebook on both phones & 10 of 10 clips, with a tolerance of 0.001 \\
+        Phase 1: mood AI, tests AI-1 to AI-8 & Section~\ref{sec:phases}, Phase 1, plan for the mood AI & Sections~\ref{sec:ai-results} to~\ref{sec:ai-matchtests} & Section~\ref{sec:disc-phase1} \\
         \hline
-        Android, golden test, time for each window & median 289 ms \\
+        Phase 2: system test cases & Section~\ref{sec:phases}, Phase 2 & Section~\ref{sec:system-results} & Section~\ref{sec:disc-system} \\
         \hline
-        iPhone, golden test, time for each window & median 52 ms, worst 285 ms (the first, warm-up window) \\
+        Phase 3: beta testing & Section~\ref{sec:phases}, Phase 3 & Section~\ref{sec:beta-results} & Section~\ref{sec:disc-beta} \\
         \hline
-        Android, live use (debug build) & The sound-type step takes about 120 to 140 ms for each window, a speech window adds about 160 to 190 ms, and there was no visible stutter. \\
+        Phase 4: user acceptance testing & Section~\ref{sec:phases}, Phase 4 & Section~\ref{sec:uat-results} & Section~\ref{sec:disc-uat} \\
         \hline
-        Live sanity check on a phone & In a quiet room, music and speech each gave the expected label. \\
+        The four objectives & Section~\ref{sec:objectives} & All results & Section~\ref{sec:disc-objectives} \\
         \hline
     \end{tabular}
 \end{table}
 
-In a live run on an iPhone on the driver side with music playing near the phone, every window was scored in 56 to 70 ms in total. The quiet windows had speech scores of 0.006 to 0.012 and music scores of 0.002, below both cutoffs, so the raw label was Quiet. The music windows had music scores of 0.74 to 0.92 and speech scores near 0, so the music head ran. Its readings of 4.148 and 4.665 gave Calm, and its readings of 5.176 and 5.352 gave Lively, on either side of the cutoff of 5.0. The stored label changed only after two identical raw labels in a row, and single raw labels left it unchanged. This is one short run, shown as evidence that the chain works on the phone and not as a result of accuracy.
-
-The mood lock was checked on one iPhone. The lock held after the mood drifted to Quiet before the pickup, and cancelling every accepted request restarted the microphone. It was not checked on Android. On the iPhone, the music that is playing pauses for less than a second when the microphone starts and when it stops, and then resumes by itself. Five off and on switches were tested, and each gave a short pause followed by an automatic resume.
-
-\subsection{Researcher Rating Check on Car Recordings}
-\label{sec:ai-rating}
-The two blind raters agreed on 25 of the 30 recordings (Cohen's kappa 0.713), and the label that both gave was taken as the agreed label. The sound-type step told the kind of sound correctly in 29 of the 30 clips. The labels of all 30 clips are listed in Appendix~\ref{app:clips}. Table~\ref{tab:ai-raters} compares the label of the AI with the agreed label.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Label of the AI against the label that both blind raters gave}\label{tab:ai-raters}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|l|c|c|}
-        \hline
-        \textbf{Kind of sound} & \textbf{Clips with an agreed label} & \textbf{AI matched the agreed label} \\
-        \hline
-        Quiet & 3 & 3 \\
-        \hline
-        Music & 12 & 5 \\
-        \hline
-        Speech & 10 & 1 \\
-        \hline
-        All & 25 & 9 (36\%) \\
-        \hline
-    \end{tabular}
-\end{table}
-
-The AI matched the agreed label on 9 of 25 clips (36\%), with a kappa of $-0.07$. The AI called all 11 speech clips Lively, and the raters called 9 of the 10 speech clips on which they agreed Calm. The kappa between the researcher who recorded the clips, who was not blind, and each blind rater was 0.714 and 0.767, and the kappa of the three raters together (Fleiss) was 0.731. These figures are supplementary.
-
-The result does not support the Lively and Calm labels of the AI on these recordings. The cutoffs (speech 0.15, music 0.20, music arousal 5.0, and speech 0) were not changed after it, and it is reported as it is. It agrees with two limits known before the check. First, the speech head was trained on acted speech and finds only about 43\% of Calm speech (Section~\ref{sec:ai-heads}). Second, the cutoff of 0 for speech is the neutral point, so soft talking that is not sad can read Lively. As an exploratory look only, the readings of the music head ranked the 12 agreed music clips in the order of the raters (AUC 0.88), but the cutoff of 5.0 sat above the readings of 7 of the 8 clips that the raters called Lively. For speech, only one agreed clip was Lively, so the cutoff for Lively speech could not be tested. With 25 agreed clips and two blind raters from the research team, this is a small check. It does not show that the labels match the way students rate sound in a car, and the research does not claim agreement with human ratings.
-
-\subsection{Matching and Privacy Tests}
-\label{sec:ai-matchtests}
-The conditions of Table~\ref{tab:ai-accept} run in the matchRide Cloud Function, which is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 48 checks and all passed: 34 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, every specific preference being refused a driver whose label is missing, empty, or unrecognized, and a passenger with no preference who is matched with any driver, with or without a label. The script was run again after the rule for a driver without a label was changed. The Flutter test suite has 84 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
-
-\subsection{Summary of Results Against the Requirements}
-\label{sec:ai-summary}
-Table~\ref{tab:ai-summary} compares the results with the requirements of Table~\ref{tab:ai-req}. A requirement is marked ``Not supported'' when the evidence does not show it, and ``Partly met'' when part of it is shown and part is not.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Results of the mood AI against its requirements}\label{tab:ai-summary}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{.60\textwidth}|>{\raggedright\arraybackslash}p{.18\textwidth}|}
-        \hline
-        \textbf{No.} & \textbf{Result} & \textbf{Status} \\
-        \hline
-        R1 & Sound-type recall 0.972 at 5 s, the longest window tested (the application uses 5.295 s). Music head Spearman 0.790 on DEAM and 0.664 on PMEmo. Speech head CCC 0.604. On 30 car recordings, the AI matched the agreed label on 9 of 25 clips (kappa $-0.07$). & Not supported on car recordings \\
-        \hline
-        R2 & Speech and music are rated on the same axis. The two heads sit on different baselines (85\% of speech and 49\% of music read Lively on MUSAN). & Partly met \\
-        \hline
-        R3 & Converted models match the originals, and 10 of 10 golden clips are reproduced within 0.001. Median time for a window is 289 ms on Android and 52 ms on iPhone. & Met \\
-        \hline
-        R4 & Audio is analyzed on the phone and only the label is stored. 84 Flutter tests of the mood code passed. Motorcycles never run the microphone. & Met \\
-        \hline
-        R5 & $N=2$ gives 0.071 false flips for each minute at a lag of 9.185 s for independent errors. For persistent errors the false flips stay at 0.127 to 0.142 for each minute. & Partly met \\
-        \hline
-        R6 & The matchRide script passes all 48 checks, including the cases of a driver without a label. & Met \\
-        \hline
-    \end{tabular}
-\end{table}
-
-\subsection{Limitations of the Mood AI Results}
-\label{sec:ai-limits}
-Each limitation below is a fact about what was and was not tested.
-
-\textbf{Validity of the labels}
-\begin{itemize}
-    \item \textbf{Not validated against ratings in a car.} The tests do not show that the labels match how students rate the sound in a car, or that the cutoffs suit podcasts in particular. The rating check did not support the Lively and Calm labels (Section~\ref{sec:ai-rating}). It used two blind research-team members and the recorder, who was not blind, which is few. All clips were played through one car stereo and recorded in one car, with one iPhone 16 in one position, so the results say nothing about other cars, phones, or positions. The cutoffs are working values.
-    \item \textbf{Disagreement among raters caps the accuracy.} Human raters agree only moderately on arousal (alpha of 0.28 to 0.66 in DEAM~\cite{aljanaki2017deam}), so no accuracy above that ceiling is claimed.
-    \item \textbf{The two heads sit on different baselines.} The speech head calls 85\% of the MUSAN speech Lively and the music head calls 49\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. The Calm and Lively labels of the music head transfer less well than its ranking (Section~\ref{sec:ai-heads}).
-    \item \textbf{The passenger needs behind the three moods are assumptions.} No survey of music preferences was conducted, and whether mood matching improves rides was not measured.
-\end{itemize}
-
-\textbf{Data and training}
-\begin{itemize}
-    \item \textbf{The speech head was trained on acted speech.} RAVDESS has two fixed sentences read by actors, not podcasts. The head finds about 43\% of Calm speech, and soft talking can still read Lively. The calm clips of RAVDESS were left out because no published anchor exists for them.
-    \item \textbf{Quiet was tested on synthetic noise.} MUSAN noise and added noise are not the noise of a car engine, and a very noisy car can read as Quiet, because the errors under heavy noise fall to Quiet. The test of Quiet is one source of 87 files.
-    \item \textbf{The cutoffs of the sound-type step were tuned on MUSAN and not on car audio.} The audibility thresholds for background music were measured on television and not in a car.
-    \item \textbf{The rule for mixed audio is the proponents' own.} Speech first has indirect support only. Between 22.7 and 7~LU below the speech, 71\% to 75\% of the mixtures receive a different label under music first.
-\end{itemize}
-
-\textbf{Behavior of the label}
-\begin{itemize}
-    \item \textbf{The first label can be wrong.} It is taken from one window, so one odd window at the start can set it. It corrects after two agreeing windows, but in the worst case of the simulation a persistent error is not corrected by the confirm rule.
-    \item \textbf{The microphone hears conversation in the car.} Only the mood word leaves the phone, but the talk of the passengers and the driver is analyzed as speech. No rule separates media from conversation, and both are rated as speech. Separating them is left for future work, and no method has been named.
-    \item \textbf{There is no logic for the boundaries of songs.} A song changes section about every 25 seconds on average~\cite{lyu2026sections}, but the application does not look for boundaries.
-    \item \textbf{The mood filter can hide a driver.} A wrong label can keep a passenger who chose a specific mood from seeing that driver, and a driver without a label, for example when microphone access is not allowed, is shown only to passengers who accept any mood.
-    \item \textbf{The matcher does not check how old the label is,} although the label has an update time.
-    \item \textbf{The label belongs to the account and not to the phone.} Availability belongs to the account of the driver, so two phones that are signed in to one account both start the microphone.
-\end{itemize}
-
-\textbf{Platform and measurement}
-\begin{itemize}
-    \item \textbf{Battery and energy were not measured.} The team makes no energy claim. The update interval was chosen from accuracy and lag only.
-    \item \textbf{The timings are from debug builds} on one Android phone and one iPhone.
-    \item \textbf{The mood lock was checked on one iPhone only.} It was not checked on Android.
-    \item \textbf{On iPhone, the music pauses briefly when the microphone starts and stops.} Starting the microphone switches the phone to recording mode, which iOS does for any application that records. The pause lasts less than a second and the music then resumes by itself. Releasing the audio session when the microphone stops was added and tested, but the pause is reduced and not removed.
-    \item \textbf{The application needs iOS 16 or later.} iPhone testers install through free Apple IDs, so push notifications could not be delivered on iPhone in testing (Section~\ref{sec:scope}).
-\end{itemize}
-
-\FloatBarrier
-\section{Reading the Test Results}
+\subsection{How to Read the Results}
 \label{sec:readresults}
-The tests reported in the rest of this chapter are the unit tests, the system test cases, and the beta tester tasks. Each result is recorded under one fixed label, and a label means the same thing wherever it appears. Table~\ref{tab:resultlabels} states the meanings once, so that the tables that follow can be read without further explanation.
+The tests reported in this chapter are the unit tests, the system test cases, and the beta tester tasks. Each result is recorded under one fixed label, and a label means the same thing wherever it appears. Table~\ref{tab:resultlabels} states the meanings once, so that the tables that follow can be read without further explanation.
 
 \begin{table}[H]
     \centering
@@ -169,7 +63,11 @@ Pass rates count only what was actually run. A Pass counts in favor, a Fail coun
 
 A Pass means that the application behaved as the expected result said, in the setting where the case was run, which is an emulator or a physical device. It does not prove that no defect exists, and a result on an emulator is not a result on a physical device. For this reason, the emulator and device results are reported separately.
 
-\section{Alpha Testing: Unit Testing}
+\section{Alpha Testing, Phase 1: Unit Testing}
+\label{sec:phase1-results}
+\textbf{What was planned.} Phase 1 has two parts (Section~\ref{sec:phases}). The first is the automated tests of the application code: the Flutter analysis and test suite, run in five rounds, and the Cloud Functions test suite with nine verification scripts, all on the final build. The pass mark is 100\% of the Flutter tests in every round and all nine scripts. The second is the evaluation of the mood AI, which is tested on data and not by pass or fail checks, in eight tests called AI-1 to AI-8.
+
+\subsection{Flutter and Cloud Functions Tests}
 \label{sec:unit-results}
 Unit testing was run with \texttt{flutter test} and the Cloud Functions test suite. The unit tests were run in five rounds, and all 415 Flutter tests passed in every round of the final build (commit 64c497b, 30 November 2026, Flutter 3.44.4 and Dart 3.12.2), with no failures and none skipped, which is a 100\% pass rate (5 of 5 runs). All nine Cloud Functions verification scripts were run on the final build and all passed (matchRide, geofence, Places, Ride Tokens, Routes API, alternative drop-off ranking, the Firestore and Storage security rules, and the notification route). Table~\ref{tab:unit} shows the Flutter tests by area.
 
@@ -197,9 +95,339 @@ Unit testing was run with \texttt{flutter test} and the Cloud Functions test sui
     \end{tabular}
 \end{table}
 
-\section{Alpha Testing: System Testing}
+\subsection{Mood AI Tests: Requirements and Overview}
+\label{sec:ai-results}
+\textbf{What was planned.} The mood AI turns the sound in the car into one of three labels, Lively, Calm, or Quiet. It cuts the sound into windows of 5.295 seconds, decides for each window whether it holds speech, music, or neither, reads the arousal of speech or music with a head for that kind of sound, and changes the stored label only after two identical labels in a row (Section~\ref{sec:ai}). It has to meet the six requirements of Table~\ref{tab:ai-req-ch4}, which is reproduced from Chapter~3. The requirements are checked by eight tests, AI-1 to AI-8, which Table~\ref{tab:ai-map} lists with the question of each and the section that reports it. The AI has no single expected output for a given sound, so a published figure, where one exists, is a reference point and not a target, because it comes from different data. Every figure is reported whether or not it looks good, and none is rounded up. The discussion of the results, including the comparison with the requirements, is in Section~\ref{sec:disc-phase1}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Requirements of the mood AI (reproduced from Table~\ref{tab:ai-req})}\label{tab:ai-req-ch4}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{.80\textwidth}|}
+        \hline
+        \textbf{No.} & \textbf{Requirement} \\
+        \hline
+        R1 & Rate the energy of the sound in the car as Lively, Calm, or Quiet. \\
+        \hline
+        R2 & Rate music and speech on the same axis. \\
+        \hline
+        R3 & Run on the driver's phone and work without an internet connection. \\
+        \hline
+        R4 & Keep the audio on the phone: listen only while the driver is available, never on a motorcycle, and store and send only the mood label. \\
+        \hline
+        R5 & Follow the sound of the car without the label flickering. \\
+        \hline
+        R6 & Never stop a ride: a driver without a label, for example when microphone access is not allowed, can still go available and offer rides. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{The tests of the mood AI and where their results are}\label{tab:ai-map}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{.42\textwidth}|>{\raggedright\arraybackslash}p{.18\textwidth}|c|}
+        \hline
+        \textbf{Test} & \textbf{Question} & \textbf{Data} & \textbf{Section} \\
+        \hline
+        AI-1 & Does the sound-type step tell speech, music, and neither apart, and with which window length and cutoffs? & MUSAN & \ref{sec:ai-soundtype} \\
+        \hline
+        AI-2 & Which embedding gives the speech head the best chance, and is a window as stable as a whole clip? & RAVDESS, MUSAN & \ref{sec:ai-speechhead} \\
+        \hline
+        AI-3 & Is the music head trained and read on windows as good as the head trained on whole excerpts? & DEAM, PMEmo & \ref{sec:ai-musichead} \\
+        \hline
+        AI-4 & What happens when speech and music are heard together, and which head is read first? & Clip kit from MUSAN & \ref{sec:ai-mixedres} \\
+        \hline
+        AI-5 & How many identical labels in a row, and which update interval? & Pool of window labels & \ref{sec:ai-simres} \\
+        \hline
+        AI-6 & Do the converted models on the phones give the same answers as the originals? & 10 golden clips & \ref{sec:ai-phones} \\
+        \hline
+        AI-7 & Do the labels of the AI agree with the labels of people in a car? & 30 recordings & \ref{sec:ai-rating} \\
+        \hline
+        AI-8 & Do the matching filter and the privacy rules work? & Code and application & \ref{sec:ai-matchtests} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{AI-1: Sound-Type Step}
+\label{sec:ai-soundtype}
+\textbf{What was tested.} The sound-type step was tested on MUSAN with windows of 1, 3, and 5 seconds. Its two cutoffs were searched on the tuning sources (fma, librivox, and free-sound) and the test was made on six sources never used for tuning, clean and with noise added at 20, 10, 5, and 0~dB. The measure is the average of the recalls of speech, of music, and of neither.
+
+\textbf{Results.} The search gave the cutoffs of 0.15 for speech and 0.20 for music for windows of 5 seconds, 0.15 and 0.15 for 1 second, and 0.20 and 0.20 for 3 seconds, with an average recall on the tuning sources of 0.959, 0.938, and 0.956 respectively. At 5 seconds, any value from 0.10 to 0.30 for both cutoffs scored within 0.01 of the best. Table~\ref{tab:ai-sound} gives the average recall of speech, of music, and of neither on the six MUSAN sources that were not used for tuning. The application uses a window of 5.295 seconds, slightly longer than the longest window tested.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sound-type step on sources not used for tuning}\label{tab:ai-sound}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Window} & \textbf{Average recall} \\
+        \hline
+        1 s & 0.959 \\
+        \hline
+        3 s & 0.977 \\
+        \hline
+        5 s & 0.972 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Speech and music were recognized at 0.98 to 0.99. Quiet, the class of neither, was the weakest, at 0.905 at 1 second, 0.95 at 3 seconds, and 0.93 at 5 seconds, and its test is a single source of 87 files. With noise added at 20, 10, 5, and 0~dB, the recall of speech and of music at 5 seconds fell from 0.99 and 0.98 to 0.89 and 0.83 at 0~dB, and the errors mostly became Quiet.
+
+\subsection{AI-2: Speech Head}
+\label{sec:ai-speechhead}
+\textbf{What was tested.} Three embeddings, the x-vector, ECAPA, and YAMNet with the mean and the maximum, each with a linear head and with a small network, were compared on RAVDESS with 24 actors, leaving one actor out at a time. The measures are the CCC with the anchors, averaged over the actors, the share of Calm found, the share of Lively found, and their average. The stability of a window was checked on 150 MUSAN speech clips of 10 seconds.
+
+\textbf{Results.} The regularization strength chosen for the speech head was 100. Table~\ref{tab:ai-speechres} gives the leave-one-actor-out validation over all 24 RAVDESS actors, with 1,248 clips. The CCC is the mean over the 24 actors, with the standard deviation in parentheses. ``Calm found'' is the share of sad clips read below the cutoff of 0, ``Lively found'' is the share of high-energy clips read above it, and ``Balanced'' is their average. Neutral clips sit exactly on the cutoff, so they are reported separately and are not scored as right or wrong. The x-vector with a linear head scored best on CCC (0.604) and on balanced accuracy (0.701). The training run printed a convergence warning for the small networks, because the limit of 500 iterations was reached before they settled, so their rows are a fair but not fully tuned comparison.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Speech head, three embeddings with a linear head and with a small network (leave one actor out)}\label{tab:ai-speechres}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.24\textwidth}|c|c|c|c|c|}
+        \hline
+        \textbf{Embedding and head} & \textbf{CCC (SD)} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} & \textbf{Neutral read below 0} \\
+        \hline
+        x-vector, linear head (used) & 0.604 (0.139) & 0.432 & 0.970 & 0.701 & 0.365 \\
+        \hline
+        x-vector, small network & 0.293 (0.193) & 0.484 & 0.802 & 0.643 & 0.438 \\
+        \hline
+        ECAPA, linear head & 0.545 (0.136) & 0.365 & 0.972 & 0.668 & 0.260 \\
+        \hline
+        ECAPA, small network & 0.241 (0.176) & 0.458 & 0.759 & 0.609 & 0.385 \\
+        \hline
+        YAMNet mean and maximum, linear head & 0.454 (0.137) & 0.109 & 0.983 & 0.546 & 0.146 \\
+        \hline
+        YAMNet mean and maximum, small network & 0.356 (0.102) & 0.411 & 0.878 & 0.645 & 0.375 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Stability on windows.} The spread (standard deviation) of the readings of the whole clips is 0.265. For the first window, the correlation with the reading of the whole clip is 0.924, the mean absolute difference is 0.095, and the label of Calm or Lively agrees in 92.7\% of the clips. For the last window, the correlation is 0.883, the difference is 0.100, and the label agrees in 93.3\%. For the mean of the two windows, the correlation is 0.988, the difference is 0.032, and the label agrees in 96.7\%. The first and the last window agree with each other on the label in 87.3\% of the clips. This measures stability only and not accuracy.
+
+\subsection{AI-3: Music Head}
+\label{sec:ai-musichead}
+\textbf{What was tested.} Three music heads were compared at the cutoff of 5.0: the head trained on windows and read on windows (the shipped head), a head trained on whole excerpts and read on the excerpt, and the same head read on windows. The comparison was made on DEAM, with 10 folds in which whole songs are held out, and on the 767 PMEmo clips, which were never used for training. The measures are the Spearman correlation, the share of Calm found, the share of Lively found, their average (the balanced accuracy), the AUC on PMEmo, and bootstrap intervals. The cutoff was also examined against the per-second ratings of DEAM.
+
+\textbf{Results on DEAM.} The regularization strength chosen for the shipped head was 1,000. Table~\ref{tab:ai-deam} compares the three heads on DEAM at the cutoff of 5.0. The shipped head is the first row.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Music head on DEAM (10 folds, songs held out)}\label{tab:ai-deam}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.34\textwidth}|c|c|c|c|}
+        \hline
+        \textbf{Head} & \textbf{Spearman} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} \\
+        \hline
+        Trained on windows, read on windows (shipped) & 0.790 & 0.832 & 0.804 & 0.818 \\
+        \hline
+        Trained on whole excerpts, read on the whole excerpt & 0.786 & 0.832 & 0.806 & 0.819 \\
+        \hline
+        Trained on whole excerpts, read on windows & 0.783 & 0.909 & 0.650 & 0.779 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The difference in the Spearman correlation at song level (mean and 95\% interval from a bootstrap) is 0.007 [0.000, 0.015] for the shipped head minus the whole-excerpt head read on windows, and 0.004 [$-0.003$, 0.011] for the shipped head minus the whole-excerpt head. At the level of the window, the Spearman correlation is 0.732 for the shipped head and 0.725 for the whole-excerpt head. For the whole-excerpt head, the CCC is 0.757, the RMSE is 0.81 against 1.29 for always guessing the mean, and the accuracy in separating high from low is 0.820. CCC and RMSE were not computed for the shipped head. On 58 full-length songs kept out of training, the whole-excerpt head scored a CCC of 0.613 and an accuracy of 0.67, on a small sample of about $\pm$0.12, and the shipped head was not scored on them.
+
+\textbf{Results on PMEmo.} On the 767 PMEmo clips, 0.739 of the clips are rated above 0.5. Table~\ref{tab:ai-pmemo} gives the song-level readings.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Music head on PMEmo (767 chorus clips, never used for training)}\label{tab:ai-pmemo}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.26\textwidth}|c|c|c|c|c|c|}
+        \hline
+        \textbf{Head} & \textbf{Spearman} & \textbf{AUC} & \textbf{Calls Lively} & \textbf{Calm found} & \textbf{Lively found} & \textbf{Balanced} \\
+        \hline
+        Trained on windows (shipped) & 0.664 & 0.840 & 0.837 & 0.455 & 0.940 & 0.698 \\
+        \hline
+        Trained on whole excerpts, whole clip & 0.665 & 0.847 & 0.819 & 0.505 & 0.933 & 0.719 \\
+        \hline
+        Trained on whole excerpts, read on windows & 0.669 & 0.847 & 0.752 & 0.590 & 0.873 & 0.732 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The Spearman differences all have intervals that include zero: $-0.006$ [$-0.020$, 0.009] for the shipped head minus the whole-excerpt head read on windows, and $-0.002$ [$-0.018$, 0.016] for the shipped head minus the whole-excerpt head. At the cutoff of 5.0 of DEAM, the shipped head calls 83.7\% of the clips Lively, against 73.9\% that were rated above 0.5, and it finds 45.5\% of the Calm clips.
+
+\textbf{Results on the cutoff.} The per-second ratings of DEAM put neutral at 3.86, 4.18, or 4.38 on the scale of the song, depending on the way it is estimated, against the midpoint of 5.0, and the two labels agree on 69\% of the songs. For the whole-excerpt head, the balanced accuracy stays between 0.77 and 0.82 whatever the cutoff, and only the split between Calm and Lively moves.
+
+\subsection{AI-4: Mixed Audio}
+\label{sec:ai-mixedres}
+\textbf{What was tested.} The decision rule rates the speech first when a window holds both sources. It was checked on 150 pairs of a speech clip and a music clip, with the music mixed from 12~LU above the speech down to 36.4~dB below it, and the test was repeated with RMS in place of LU. Three things were measured: how often the sound-type step hears each source, how often adding one source changes the label of the head of the other, and how often the two orders of the heads give different labels.
+
+\textbf{Results.}
+\begin{itemize}
+    \item \textbf{What the sound-type step hears.} It hears no music at 36.4~dB below the speech, hears it in 24\% of the windows at 22.7~dB below, and reports both sources in 50\% to 77\% of the windows between 18 and 7~LU below.
+    \item \textbf{How one source changes the label of the other.} Adding music changes the label of the speech head in 9\% to 25\% of the cases between 22.7~LU below and an equal level. Adding speech changes the label of the music head in 29\% to 42\% of the cases between 22.7 and 7~LU below, and it lowers the reading by about half a rating point.
+    \item \textbf{The two orders.} The speech-first order and the music-first order give different labels in 71\% to 74\% of the mixtures in that band. Speech first keeps the clean label of the speech in 81\% to 91\% of them, and music first keeps the clean label of the music in 58\% to 71\%.
+\end{itemize}
+The music-head figures were measured with the shipped head, whose reading is taken on the first and last window of 5.295 seconds of each clip of 10 seconds and averaged. With RMS in place of LU, the label changes are 32\% to 42\% and the Lively share is 49\%. The speech head calls 85\% of the MUSAN speech Lively, and the music head calls 49\% of the music Lively. The test was run on the 150 pairs of clean speech and music with a fixed seed; the notebook is kept in the Google Drive of the proponents.
+
+\subsection{AI-5: Confirm Rule and Update Interval}
+\label{sec:ai-simres}
+\textbf{What was tested.} A simulation of 1,200-second timelines (300 for each setting) drew raw labels from a pool of real window labels of the pipeline and passed them through the confirm rule for $N$ from 1 to 6, with an update every 5.295 or 10 seconds, with errors drawn independently or by clip. The rule fixed before the run was the smallest $N$ with at most 0.10 false flips for each minute, for independent errors, 60-second scenes, and updates every 5.295 seconds. A separate grid compared update intervals from 5.295 to 60 seconds.
+
+\textbf{Results.} The simulation gave $N=2$ as the smallest number of identical labels in a row that meets the target of 0.10 false flips for each minute. Table~\ref{tab:ai-pool} gives the share of windows that received each label in the pool, which is the input of the simulation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Share of windows given each label (the input of the simulation)}\label{tab:ai-pool}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Category of the clip (windows)} & \textbf{Lively} & \textbf{Calm} & \textbf{Quiet} \\
+        \hline
+        Speech Lively (352) & 0.95 & 0.04 & 0.01 \\
+        \hline
+        Speech Calm (48) & 0.21 & 0.79 & 0.00 \\
+        \hline
+        Music Lively (232) & 0.95 & 0.05 & 0.00 \\
+        \hline
+        Music Calm (268) & 0.05 & 0.94 & 0.01 \\
+        \hline
+        Quiet (200) & 0.00 & 0.00 & 1.00 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Table~\ref{tab:ai-sim} gives the result for updates every 5.295 seconds. At $N=1$ the false flips for each minute were above the target, and $N=2$ was the first value to meet it with independent errors and 60-second scenes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Simulated stored label, updates every 5.295 seconds (300 timelines for each row)}\label{tab:ai-sim}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|l|c|c|c|c|c|}
+        \hline
+        \textbf{Scene length} & \textbf{Errors} & \textbf{$N$} & \textbf{Accuracy} & \textbf{Lag (s)} & \textbf{False flips per minute} & \textbf{Reversals per hour} \\
+        \hline
+        60 s & independent & 1 & 0.897 & 3.396 & 0.671 & 82.09 \\
+        \hline
+        60 s & independent & 2 & 0.869 & 9.185 & 0.071 & 18.00 \\
+        \hline
+        60 s & by clip & 1 & 0.896 & 3.576 & 0.422 & 55.93 \\
+        \hline
+        60 s & by clip & 2 & 0.834 & 9.784 & 0.130 & 21.03 \\
+        \hline
+        25 s & independent & 2 & 0.730 & 8.704 & 0.067 & 50.28 \\
+        \hline
+        25 s & by clip & 2 & 0.709 & 8.950 & 0.127 & 50.82 \\
+        \hline
+        120 s & independent & 2 & 0.923 & 9.370 & 0.087 & 9.88 \\
+        \hline
+        120 s & by clip & 2 & 0.877 & 10.356 & 0.142 & 14.75 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The rule cuts the false flips about tenfold for independent errors (from 0.671 to 0.071 for each minute at 60 seconds), adds about 5.8 seconds of lag (from 3.396 to 9.185 seconds), and lowers the accuracy by about three points (from 0.897 to 0.869). In the worst case (by clip), the false flips stay at 0.127 to 0.142 for each minute, above the target of 0.10. A larger $N$ lowers the false flips further but raises the lag: at $N=6$ with 60-second scenes the lag is 26.7 seconds by clip and 27.7 seconds independent.
+
+An update every 10 seconds is worse at the same $N$: at $N=2$ with independent 60-second scenes, the accuracy is 0.785 and the lag 15.593 seconds, against 0.869 and 9.185 seconds at 5.295 seconds. In the separate grid, the accuracy was highest at 5.295 seconds for every scene length and fell with each longer interval, as Table~\ref{tab:ai-grid} shows. The bootstrap test found every longer interval clearly worse than the best, so the largest interval that is not clearly worse was 5.295 seconds in all three cases. The energy column of the grid was left empty, because no measurement of energy on a phone was made. The grid does not use the confirm rule of $N$ identical labels. It uses smoothing over a span, and its 60-second value of 0.898 at 5.295 seconds is the case with no smoothing (a span of 0), in which the label of each window is used as it is. It therefore matches the $N=1$ row of Table~\ref{tab:ai-sim} (0.897) apart from the random draws, and it differs from the 0.869 of the same table, which is the rule with $N=2$ on independent 60-second scenes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Accuracy of the stored label by update interval (grid of the simulation)}\label{tab:ai-grid}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Scene length} & \textbf{5.295 s} & \textbf{10 s} & \textbf{20 s} & \textbf{60 s} \\
+        \hline
+        25 s & 0.856 & 0.792 & 0.673 & 0.496 \\
+        \hline
+        60 s & 0.898 & 0.871 & 0.814 & 0.640 \\
+        \hline
+        120 s (smoothing span of 15 s at 5.295 s) & 0.923 & 0.899 & 0.870 & 0.770 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{AI-6: Models on the Phones}
+\label{sec:ai-phones}
+\textbf{What was tested.} The converted models were compared with the original models on 10 golden clips, the clips were run through the application on one Android phone and one iPhone and compared with the notebook with a tolerance of 0.001, and the application was used live in a quiet room, with music, and with speech. Table~\ref{tab:ai-phoneres} gives the checks. These are timings of debug builds on one Android phone and one iPhone and not benchmarks.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Checks of the models on the phones}\label{tab:ai-phoneres}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.34\textwidth}|>{\raggedright\arraybackslash}p{.56\textwidth}|}
+        \hline
+        \textbf{Check} & \textbf{Result} \\
+        \hline
+        Converted models match the originals (final package, 10 golden clips) & YAMNet: largest difference 0.000006 in any score and 0.000040 in any embedding. X-vector: largest embedding difference 0.004689, on values of a typical size of about 8 to 12. Largest change in the reading of the speech head: 0.00003. \\
+        \hline
+        Golden clips reproduce the notebook on both phones & 10 of 10 clips, with a tolerance of 0.001 \\
+        \hline
+        Android, golden test, time for each window & median 289 ms \\
+        \hline
+        iPhone, golden test, time for each window & median 52 ms, worst 285 ms (the first, warm-up window) \\
+        \hline
+        Android, live use (debug build) & The sound-type step takes about 120 to 140 ms for each window, a speech window adds about 160 to 190 ms, and there was no visible stutter. \\
+        \hline
+        Live sanity check on a phone & In a quiet room, music and speech each gave the expected label. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+In a live run on an iPhone on the driver side with music playing near the phone, every window was scored in 56 to 70 ms in total. The quiet windows had speech scores of 0.006 to 0.012 and music scores of 0.002, below both cutoffs, so the raw label was Quiet. The music windows had music scores of 0.74 to 0.92 and speech scores near 0, so the music head ran. Its readings of 4.148 and 4.665 gave Calm, and its readings of 5.176 and 5.352 gave Lively, on either side of the cutoff of 5.0. The stored label changed only after two identical raw labels in a row, and single raw labels left it unchanged.
+
+The mood lock was checked on one iPhone. The lock held after the mood drifted to Quiet before the pickup, and cancelling every accepted request restarted the microphone. It was not checked on Android. On the iPhone, the music that is playing pauses for less than a second when the microphone starts and when it stops, and then resumes by itself. Five off and on switches were tested, and each gave a short pause followed by an automatic resume.
+
+\subsection{AI-7: Researcher Rating Check on Car Recordings}
+\label{sec:ai-rating}
+\textbf{What was tested.} The labels of the AI were compared with the labels that two blind raters gave to 30 recordings made inside a car: 16 of music, 11 of speech, and 3 of quiet. The researcher who recorded the clips also rated them, but was not blind, so those results are supplementary.
+
+\textbf{Results.} The two blind raters agreed on 25 of the 30 recordings (Cohen's kappa 0.713), and the label that both gave was taken as the agreed label. The sound-type step told the kind of sound correctly in 29 of the 30 clips. The labels of all 30 clips are listed in Appendix~\ref{app:clips}. Table~\ref{tab:ai-raters} compares the label of the AI with the agreed label.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Label of the AI against the label that both blind raters gave}\label{tab:ai-raters}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Kind of sound} & \textbf{Clips with an agreed label} & \textbf{AI matched the agreed label} \\
+        \hline
+        Quiet & 3 & 3 \\
+        \hline
+        Music & 12 & 5 \\
+        \hline
+        Speech & 10 & 1 \\
+        \hline
+        All & 25 & 9 (36\%) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The AI matched the agreed label on 9 of 25 clips (36\%), with a kappa of $-0.07$. The AI called all 11 speech clips Lively, and the raters called 9 of the 10 speech clips on which they agreed Calm. The kappa between the researcher who recorded the clips, who was not blind, and each blind rater was 0.714 and 0.767, and the kappa of the three raters together (Fleiss) was 0.731. These figures are supplementary.
+
+The cutoffs (speech 0.15, music 0.20, music arousal 5.0, and speech 0) were not changed after the check. As an exploratory look only, the readings of the music head ranked the 12 agreed music clips in the order of the raters (AUC 0.88), but the cutoff of 5.0 sat above the readings of 7 of the 8 clips that the raters called Lively. For speech, only one agreed clip was Lively, so the cutoff for Lively speech could not be tested.
+
+\subsection{AI-8: Matching and Privacy Tests}
+\label{sec:ai-matchtests}
+\textbf{What was tested.} When a driver accepts a request, the matchRide Cloud Function checks that the request is still pending, that the driver is approved and available on the same direction, that the driver is on the right side of the campus fence, that a seat remains, that the driver is within the acceptance distance of the pickup point, and that the mood and vehicle preferences of the passenger do not conflict with the driver. These conditions are checked by the Cloud Functions verification script, the Flutter tests of the mood code, and two system cases.
+
+\textbf{Results.} The matchRide function is covered by the Cloud Functions test suite and nine verification scripts (Section~\ref{sec:phases}). The matchRide script runs 48 checks and all passed: 34 for the mood filter, 3 for the vehicle filter, and 11 for the other conditions. The mood checks cover a passenger who accepts only Calm and is refused a Lively driver, a passenger who accepts Calm and Quiet and is matched with a Quiet driver and refused a Lively driver, every specific preference being refused a driver whose label is missing, empty, or unrecognized, and a passenger with no preference who is matched with any driver, with or without a label. The script was run again after the rule for a driver without a label was changed. The Flutter test suite has 84 tests of the mood code (Table~\ref{tab:unit}). In the system test cases (Section~\ref{sec:system-results} and Appendix~\ref{app:systemcases}), S-C5 covers the filter in the whole application: a passenger who accepts only Quiet is tested with a Lively driver, a Quiet driver, and a driver with no mood label. S-F3 checks that audio is sampled only while the driver is available and that only the mood label is stored.
+
+
+\section{Alpha Testing, Phase 2: System Testing}
 \label{sec:system-results}
-System testing ran 32 cases. Each case that could be replicated on an emulator without driving was run in five rounds and passed only when all five rounds passed with no issue or error, and each case that involved driving, such as completing a ride, was run once by the proponents. On the emulator, all 32 cases passed, with none failed. On the three physical devices (a Samsung Galaxy A06 5G, an iPhone 17, and an iPhone 15 Pro Max), all 32 cases passed on the Android phone. The iPhones could not receive push notifications, because the proponents used free Apple IDs (Section~\ref{sec:scope}), so the four notification cases (S-E1 to S-E4) could not be tested on them and are marked N/A. The other 28 cases passed on both iPhones, with none failed. The cases that involved driving, which included S-B5, S-B7, and S-D2, were run once (Section~\ref{sec:alpha-limits}). Case S-C5, which covers a driver with no mood label, was run again on the build that adopted the unknown-mood rule of 30 November 2026. It was run first with the scripts in Android Studio and then on one Android phone and one iPhone, and it passed. The other system cases were run on 1 to 6 November and on 24 November 2026, before the new mood AI of 25 November and the changes that followed (Section~\ref{sec:phases}), and they were not run again. Their results therefore apply to the builds of those dates and not to the final build. Table~\ref{tab:system} shows the results by area.
+\textbf{What was planned.} System testing exercised the application as a whole through its screens (Section~\ref{sec:phases}). It ran 32 cases in six areas: accounts and admin, ride flow, matching filters, tokens and fuel, notifications and chat, and safety and privacy. Each case lists a step, an expected result written before the test, and the actual result for each device. The cases were run on an emulator and on three physical devices (an Android phone and two iPhones). A case that could be replicated on an emulator without driving was run in five rounds and passed only when all five passed, and a case that involved driving was run once. The exit criteria are that 90\% or more of the 32 cases pass, that no crash happens on the core flow, and that no Critical defect and no Major defect without a workaround is left open, together with the unit-test criteria of Phase 1.
+
+System testing ran 32 cases. Each case that could be replicated on an emulator without driving was run in five rounds and passed only when all five rounds passed with no issue or error, and each case that involved driving, such as completing a ride, was run once by the proponents. On the emulator, all 32 cases passed, with none failed. On the three physical devices (a Samsung Galaxy A06 5G, an iPhone 17, and an iPhone 15 Pro Max), all 32 cases passed on the Android phone. The iPhones could not receive push notifications, because the proponents used free Apple IDs (Section~\ref{sec:scope}), so the four notification cases (S-E1 to S-E4) could not be tested on them and are marked N/A. The other 28 cases passed on both iPhones, with none failed. The cases that involved driving, which included S-B5, S-B7, and S-D2, were run once. Case S-C5, which covers a driver with no mood label, was run again on the build that adopted the unknown-mood rule of 30 November 2026. It was run first with the scripts in Android Studio and then on one Android phone and one iPhone, and it passed. The other system cases were run on 1 to 6 November and on 24 November 2026, before the new mood AI of 25 November and the changes that followed (Section~\ref{sec:phases}), and they were not run again. Their results therefore apply to the builds of those dates and not to the final build. Table~\ref{tab:system} shows the results by area.
 
 \begin{table}[htbp]
     \centering
@@ -249,7 +477,7 @@ Table~\ref{tab:measure} gives the measurements recorded during system testing. R
 The app sizes in Table~\ref{tab:measure} are those of the release builds, as read from the storage settings of each phone.
 
 \subsection{Exit Criteria and Coverage of the Key Features}\label{sec:alpha-exit}
-Table~\ref{tab:exit-assessed} reads each exit criterion of Table~\ref{tab:exit} against the results reported above. All six can be read from these results. The two criteria on open defects rest on the retrospective defect log of Appendix~\ref{app:defects}, which was compiled from the commit history after testing and covers fixes from 1 November 2026 onward, so a defect fixed before the first November commit of 7 November may be missing from it.
+Table~\ref{tab:exit-assessed} reads each exit criterion of the plan (Section~\ref{sec:phases}) against the results reported above. All six can be read from these results. The two criteria on open defects rest on the retrospective defect log of Appendix~\ref{app:defects}, which was compiled from the commit history after testing and covers fixes from 1 November 2026 onward, so a defect fixed before the first November commit of 7 November may be missing from it.
 
 \begin{table}[htbp]
     \centering
@@ -279,7 +507,33 @@ Table~\ref{tab:exit-assessed} reads each exit criterion of Table~\ref{tab:exit} 
 The key-feature test cases of Section~\ref{sec:keycases} map to the results as follows. Registration and sign-up, ride request and matching, live tracking, the token system, and admin controls are covered by the system cases (S-A, S-B, S-C, S-D) and by the unit tests. The CES point conversion scenario, in which 100 Ride Tokens are redeemed for 1 CES point, was not run: no system case covers it, and the Ride Tokens earned in the UAT were not converted, because the drivers are to receive CES points through CES Form A instead (Section~\ref{sec:scope}).
 
 \subsection{Controlled-Setting Test Run}\label{sec:alpha-controlled}
-The alpha tests above mostly used the distances of the design setting. After them, the proponents also ran one combined test with the distances of the controlled setting (Table~\ref{tab:rules-by-setting}), the setting that was later used in the UAT. The run was made inside the USC-TC campus with a proponent as the driver, and it covered one outbound trip followed by one inbound trip. Three iPhones were used: an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17. Because it involved driving, it was run once (Table~\ref{tab:resultlabels}). Table~\ref{tab:controlled-run} lists the steps in the order in which they were done.
+\begin{table}[htbp]
+    \centering
+    \caption{Distance and area values of the two settings used in this chapter (reproduced from Table~\ref{tab:rules-by-setting})}\label{tab:setting-values}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{.36\textwidth}|>{\raggedright\arraybackslash}p{.24\textwidth}|>{\raggedright\arraybackslash}p{.28\textwidth}|}
+        \hline
+        \textbf{Rule} & \textbf{Design setting} & \textbf{Controlled setting} \\
+        \hline
+        Geofence area & The USC-TC campus & The Bunzel building \\
+        \hline
+        Inbound request distance (passenger to pickup point) & 100~m & 20~m \\
+        \hline
+        Route-match distance (point to the remaining route) & 100~m & 30~m \\
+        \hline
+        Inbound acceptance distance (driver to pickup point) & 400~m & 100~m \\
+        \hline
+        Outbound acceptance distance (driver to pickup point) & 400~m & 400~m \\
+        \hline
+        Inbound ride completion & In the geofence or within 150~m of Bunzel & In the Bunzel geofence or within 150~m of Bunzel \\
+        \hline
+        Outbound drop-off confirmation (driver to the passenger's destination) & 150~m & 30~m \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The alpha tests above mostly used the distances of the design setting. After them, the proponents also ran one combined test with the distances of the controlled setting (Table~\ref{tab:setting-values}), the setting that was later used in the UAT. The run was made inside the USC-TC campus with a proponent as the driver, and it covered one outbound trip followed by one inbound trip. Three iPhones were used: an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17. Because it involved driving, it was run once (Table~\ref{tab:resultlabels}). Table~\ref{tab:controlled-run} lists the steps in the order in which they were done.
 
 On the outbound trip, the driver picked up two passengers at Bunzel who were going to MR Hall and SAFAD, and dropped off both. The driver then started an inbound trip from LRC and accepted pickup requests at MR Hall and SAFAD. The SAFAD request was seen only after the driver left the route to Bunzel that had been planned from MR Hall, because the pickup point was not within the route-match distance of the first route. The passenger from MR Hall then asked for an early drop-off at TC Church, and the driver accepted it. The driver and the SAFAD passenger then went on to Bunzel and the ride was completed.
 
@@ -314,22 +568,38 @@ On the outbound trip, the driver picked up two passengers at Bunzel who were goi
         8 & The driver and the SAFAD passenger went to Bunzel, and the ride was completed. & The ride was completed inside the Bunzel geofence or within 150~m of Bunzel. & Pass \\
         \hline
     \end{tabular}
-    \par\smallskip{\footnotesize The run was made once, in the controlled setting (Table~\ref{tab:rules-by-setting}), with a proponent as the driver, on an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17.}
+    \par\smallskip{\footnotesize The run was made once, in the controlled setting (Table~\ref{tab:setting-values}), with a proponent as the driver, on an iPhone 16, an iPhone 15 Pro Max, and an iPhone 17.}
 \end{table}
 
-All eight steps gave the expected result, so the run was a Pass. It showed in a single drive that the outbound and inbound logic, the route-match rule, and the early drop-off work together with the distances of the controlled setting.
+All eight steps gave the expected result, so the run was a Pass.
 
-\subsection{Limits Found}\label{sec:alpha-limits}
-The main limit found in alpha testing was the difficulty of performing matched rides with physical devices. Matching needs a driver and a passenger device in the right places at the same time. The cases that involved driving, such as completing a ride, and that included S-B5, S-B7, and S-D2, were run once by the proponents, against five rounds for the cases that could be replicated on an emulator without driving. Each run of these cases needed a driver to drive a vehicle with a passenger device in the matching area, and the proponents limited it to one run to save fuel and time.
-
-\section{Beta Testing}
+\section{Beta Testing, Phase 3}
 \label{sec:beta-results}
-Twelve volunteers from outside the Computer Engineering department, who were family and friends of the proponents, were recruited and all twelve finished the feedback survey. Each tester used one physical device with SanCarGo installed, taken from the ten devices in Table~\ref{tab:betadevices}, and two Android emulators, one playing the passenger and one the driver. The physical device was used for the tasks that did not involve inbound or outbound trips, and the emulators were used for the trips. The iPhones could not show push notifications (Section~\ref{sec:scope}), so the testers tried the notification and chat tasks on the emulators, which can receive them. Only four iPhones were available, so the iOS testers shared devices. The testers signed up themselves, using dummy accounts in the USC email domain (usc.edu.ph) whose credentials the proponents gave them. The average session lasted 40 minutes, against the 45 minutes planned. Eleven of the twelve testers (91.7\%) never use ridesharing applications, and one (8.3\%) sometimes does, so most ratings come from people new to this kind of application.
+\textbf{What was planned.} Beta testing checked the application with people who were not part of the development team (Section~\ref{sec:phases}). Each volunteer did the tasks of a task list once, in a single round, on one physical device and two Android emulators, one playing the passenger and one the driver, and then answered a feedback survey. There are 14 required tasks (T1 to T3 for everyone, and W1 to W11 for one ride) and three optional tasks (O1 to O3) on cancellations and the outbound direction. Table~\ref{tab:betapass-ch4}, reproduced from Chapter~3, gives the pass marks.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Pass Marks for Beta Testing (reproduced from Table~\ref{tab:betapass})}
+    \label{tab:betapass-ch4}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.5\textwidth}|>{\raggedright\arraybackslash}p{0.38\textwidth}|}
+        \hline
+        \textbf{Measure} & \textbf{Target} \\
+        \hline
+        Task results reported as Pass (ignoring Could not try) & 80\% or more \\
+        Core tasks (T1, W2, W4, W6, W8) & No crash reported on any of them \\
+        Team checks & All done, with no Critical problem left open \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Twelve volunteers from outside the Computer Engineering department, who were family and friends of the proponents, were recruited and all twelve finished the feedback survey. Each tester used one physical device with SanCarGo installed, taken from ten devices (four iPhones, the iPhone 17, 16, 15 Pro Max, and XR, and six Android phones, the Samsung Galaxy Note 8, A06 5G, A04, and S22 Ultra, the Redmi 12C, and the Huawei Nova Y61), and two Android emulators, one playing the passenger and one the driver. The physical device was used for the tasks that did not involve inbound or outbound trips, and the emulators were used for the trips. The iPhones could not show push notifications (Section~\ref{sec:scope}), so the testers tried the notification and chat tasks on the emulators, which can receive them. Only four iPhones were available, so the iOS testers shared devices. The testers signed up themselves, using dummy accounts in the USC email domain (usc.edu.ph) whose credentials the proponents gave them. The average session lasted 40 minutes, against the 45 minutes planned. Eleven of the twelve testers (91.7\%) never use ridesharing applications, and one (8.3\%) sometimes does, so most ratings come from people new to this kind of application.
 
 \subsection{Task Results}
-Each tester did each task once, in a single round, so a Pass or a Fail refers to that one round. Overall, all of the task results recorded as Pass or Fail were Pass (201 of 201, or 100\%), above the 80\% target of Table~\ref{tab:betapass}. All of the required tasks (T1 to T3 and W1 to W11) were reported as Pass by every tester. Of the optional tasks (O1 to O3), 91.7\% were reported as Pass and 8.3\% as Could not try (three task results in total), which are left out of the pass rate as Table~\ref{tab:resultlabels} states. No crashes were reported, so the condition of no crash on the core tasks was met.
+Each tester did each task once, in a single round, so a Pass or a Fail refers to that one round. Overall, all of the task results recorded as Pass or Fail were Pass (201 of 201, or 100\%), above the 80\% target of Table~\ref{tab:betapass-ch4}. All of the required tasks (T1 to T3 and W1 to W11) were reported as Pass by every tester. Of the optional tasks (O1 to O3), 91.7\% were reported as Pass and 8.3\% as Could not try (three task results in total), which are left out of the pass rate as Table~\ref{tab:resultlabels} states. No crashes were reported, so the condition of no crash on the core tasks was met.
 
-Every team check passed, and no check failed, so the pass mark for the team checks (Table~\ref{tab:betapass}) was met.
+Every team check passed, and no check failed, so the pass mark for the team checks (Table~\ref{tab:betapass-ch4}) was met.
 
 \subsection{Experience Ratings}
 Testers rated seven statements about their experience from 1 (strongly disagree) to 5 (strongly agree). Table~\ref{tab:beta-ratings} gives the averages. All were above 4. The highest was the understanding of why location and microphone access are requested (4.6), and the lowest was the readability of the screens and the map (4.1).
@@ -367,14 +637,10 @@ Eight participants named nothing confusing. The others named the booking step, b
 
 The dry run found two problems. First, users were signed out of their accounts when they left the application in the background for a short time or swiped it away in the app selector; accounts now stay signed in for one week. Second, one user could not tap Request Pickup because the button was greyed out; this was later found to be a problem with the Wi-Fi network that the user was connected to and not a defect of the application.
 
-\subsection{Limits Found}
-Two limits were found in beta testing: visual interface issues on Android devices, and differing opinions on mood classification, which appeared both among the most confusing parts and among the suggested improvements. In addition, the rides were played on emulators with simulated GPS, so the results say nothing about how real GPS drifts on a moving vehicle, battery use and heat, or whether live tracking survives a phone in a pocket. Twelve testers is a small group, and most had not used a ridesharing application before.
-
-The problems that the testers reported were not severe: they were mostly cosmetic suggestions and requests for better tuning of the AI.
-
-
-\section{User Acceptance Testing}
+\section{User Acceptance Testing, Phase 4}
 \label{sec:uat-results}
+\textbf{What was planned.} The UAT put the application in the hands of its intended users (Section~\ref{sec:phases}). A preliminary survey of the enrolled Computer Engineering students invited volunteers, about 48 of whom (25\% of the 191 target respondents) were to use the application inside the campus on physical devices, as student-drivers or student-passengers. They then answered the feedback survey, which holds the System Usability Scale (SUS), with a target mean score of 68 or higher, experience statements rated from 1 to 5, and open questions.
+
 \subsection{Preliminary Survey}
 \label{sec:prelim-results}
 The preliminary survey was answered by 114 of the 378 enrolled Computer Engineering students (30.2\%), which is 59.7\% of the target of 191 respondents (Section~\ref{sec:prelim}). With 114 respondents, the margin of error at a 95\% confidence level is about 7.7\%, assuming $p=0.5$ and the finite population correction, and not the planned 5\%. The results describe the respondents and not all the students of the department. Table~\ref{tab:prelim-results} shows who answered and who chose to be a tester.
@@ -455,9 +721,9 @@ The respondents lived mostly in Cebu City (37), Mandaue City (24), and Lapu-Lapu
 \label{sec:uat-conduct}
 Forty-six students took part in the UAT, against the target of about 48 (25\% of the 191 target respondents, Section~\ref{sec:phases}). The target was already a realistic expectation and not a statistical sample, and the number reached was close to it.
 
-The UAT departed from the plan in two ways. First, it was planned for one week but was held on four days, 25 to 28 November 2026, and all 46 participants took part on those days. It followed a dry run on 16 to 20 November with 12 other students. The app changed during the held week (Section~\ref{sec:phases}), so participants did not all use the same build. The review of the REC took longer than the proponents expected, and the test had to be compressed into the time that remained. Second, only a few participants were willing to take part in actual rides. The controlled setting confined the rides to the campus routes of Table~\ref{tab:rules-by-setting}, and the participants did not find it practical to drive around the campus: the routes were out of the way for them and would take some time, since, as Computer Engineering students, they stayed mostly at the Bunzel building where their classes were held. The participants were willing to use the application and to test it, in particular its user interface, and most of this use was done while stationary, but they were not willing to make actual rides around the campus.
+The UAT departed from the plan in two ways. First, it was planned for one week but was held on four days, 25 to 28 November 2026, and all 46 participants took part on those days. It followed a dry run on 16 to 20 November with 12 other students. The app changed during the held week (Section~\ref{sec:phases}), so participants did not all use the same build. The review of the REC took longer than the proponents expected, and the test had to be compressed into the time that remained. Second, only a few participants were willing to take part in actual rides. The controlled setting confined the rides to the campus routes of Table~\ref{tab:setting-values}, and the participants did not find it practical to drive around the campus: the routes were out of the way for them and would take some time, since, as Computer Engineering students, they stayed mostly at the Bunzel building where their classes were held. The participants were willing to use the application and to test it, in particular its user interface, and most of this use was done while stationary, but they were not willing to make actual rides around the campus.
 
-These departures limit what the UAT can show. The results describe the usability and the perception of the application by the participants, and they say little about how the application behaves on actual rides, which the system tests on physical devices and the beta tests on emulators covered only in part. Ten rides were completed during the UAT, 5 inbound and 5 outbound.
+Ten rides were completed during the UAT, 5 inbound and 5 outbound.
 
 \subsection{Feedback Survey}
 \label{sec:uat-feedback-results}
@@ -532,16 +798,128 @@ Thirty-seven participants named nothing confusing. The other nine named what Rid
 What the participants liked most was the ease and clarity of the flow (13 answers, including the welcome tutorial, clear buttons, and clear trip steps), the look and readability of the screens (6), speed, notifications, and real-time updates (7), the map and the driver information such as name, plate, rating, and chat (5), the safety features such as the emergency button (3), the Ride Token and CES rewards (3), that no payment is involved (2), that the application is made for USC students (2), its reliability (3), the mood detection (1), and the destination search (1).
 
 Twenty-four participants suggested no change. The suggestions of the others were more pickup and drop-off areas or a search for places (5), an arrival time or a countdown for the driver (3), visual changes such as brighter colors, a dark mode, and larger text (4), a tutorial or walkthrough for new users (2), more mood options (2), clearer error messages, an easier way to find the chat, a sound for new requests, a display of the number of passengers waiting, staying logged in longer, and a quick help button (one answer each).
+\section{Analysis and Discussion}
+\label{sec:discussion}
+This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{sec:uat-results}. It takes the four phases in the order of the plan, and each subsection says what the results mean, how far they can be trusted, and what they do not show. The last subsection reads all the results together against the four objectives of Section~\ref{sec:objectives}.
 
-\section{Discussion}
-The alpha testing results show that the core logic of the application worked as designed on the builds that were tested; the system cases other than S-C5 were run before the new mood AI of 25 November (Section~\ref{sec:system-results}). The automated checks of ride matching and the Ride Token system (Objectives 2 and 3) all passed, and the whole-system cases (Objective 1) all passed on the emulator and on the Android phone, and on the two iPhones all the cases that could be run passed (the four notification cases could not be tested on iOS), with the matching, token, notification, and safety flows behaving as specified on the devices that could receive notifications. The response times for requests and acceptances were about one to two seconds.
+\subsection{Phase 1: Unit Tests and the Mood AI}
+\label{sec:disc-phase1}
+\textbf{The unit tests.} All 415 Flutter tests passed in every round of the final build, and all nine verification scripts passed, so the unit level is complete. The automated checks of ride matching and the Ride Token system (Objectives 2 and 3) all passed. The mood AI is evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings, which is the kind of evidence that the guidance of ISO/IEC/IEEE 29119 on AI-based systems (Part 11) points to for a component that cannot be verified by fixed expected outputs alone~\cite{iso29119site}. The testing was not assessed for conformance with the standard, so these statements describe how the evidence is organized and do not claim certification.
 
-Read against the test levels of ISO/IEC/IEEE 29119 used as the reference framework in Section~\ref{sec:phases}, the evidence is uneven. The unit level is complete: all automated checks passed. The system level is complete on the emulator and on the Android phone, and complete on the two iPhones except for the four notification cases, with each case recorded as a step, an expected result, and an actual result per device, as the standard's documentation practice suggests. Beta testing produced results from 12 outside volunteers, and the acceptance level, which is the one that tests the application with its intended users, was covered by the UAT with 46 Computer Engineering students. The mood AI was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings, which is the kind of evidence the standard's guidance on AI-based systems (Part 11) points to for a component that cannot be verified by fixed expected outputs alone~\cite{iso29119site}. The testing was not assessed for conformance with the standard, so these statements describe how the evidence is organized and do not claim certification.
+\textbf{AI-1: the sound-type step.} The sound-type step worked at all three lengths and did not limit the length of the window, which was set together with the update interval (Section~\ref{sec:ai-confirm}). The published comparison of 93.3\% to 96.6\% on average over four road conditions~\cite{won2017adaptive} was measured on other data, so it is a reference point and not a target that was met. Quiet was the weakest class, and its test is a single source of 87 files. MUSAN noise is not the noise of a car, so these figures do not show how the step behaves in a real cabin, and the errors under heavy noise mostly became Quiet.
 
+\textbf{AI-2: the speech head.} The x-vector with a linear head scored best on CCC and on balanced accuracy, so it was used. The published comparison is a CCC of about 0.63 to 0.67 on IEMOCAP~\cite{zhou2023arousal}, and the result here is 0.604 on a different data set, which is slightly below that range. The head finds about 43\% of Calm speech, so soft talking can still read Lively. A single window is a little less stable than the whole clip, which is one reason for the confirm rule.
+
+\textbf{AI-3: the music head.} At song level, the shipped head cannot be told apart from the whole-excerpt head: the intervals of the Spearman differences include zero on PMEmo, and on DEAM their lower bounds are 0.000 and $-0.003$. The head trained and read on windows is the form that the application runs, so it was kept as the music head. Songs by the same artist may sit on both sides of the folds of DEAM, so those figures may be optimistic. The published references are an accuracy of 81\% to 87\% in separating high from low arousal~\cite{sun2023segmented} and a Spearman correlation of about 0.59 for music to music~\cite{zhang2026generalisation}. The balanced accuracy of 0.818 and the Spearman correlation of 0.790 of the shipped head are not on the same data, so they are reference points and not targets that were met. The ranking transfers well to PMEmo, with a Spearman correlation of about 0.66, above the reference of 0.59 on different data. The Calm and Lively labels transfer less well: the head calls more clips Lively than the raters of PMEmo did and finds fewer than half of the Calm clips. The cutoff of 5.0 is therefore a working value, because DEAM's own neutral point lies lower, and it was checked against car recordings (Section~\ref{sec:ai-rating}).
+
+\textbf{AI-4: mixed audio.} Speech first kept the clean label of the speech in more of the mixtures than music first kept the clean label of the music, so the speech-first order was kept. The speech reading is the steadier one, because adding music moved it less than adding speech moved the music reading. The test shows how much the order matters and not which order is right, because there is no ground truth for the dominant source. The speech head calls 85\% of the MUSAN speech Lively and the music head calls 49\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. MUSAN speech is read speech with no pauses.
+
+\textbf{AI-5: the confirm rule and the update interval.} The category of each clip in the pool comes from the reading of the same pipeline, so Table~\ref{tab:ai-pool} shows how consistent single windows are with their own clip and not how well they agree with human raters. The Quiet result is a test on synthetic pink noise and not on car noise, and the group of Calm speech has only 48 windows. The confirm rule trades speed for steadiness: it cuts the false flips about tenfold for independent errors at the cost of about 5.8 seconds of lag. In the worst case, the false flips stay above the target, because a persistent error is not a flicker and no value of $N$ fixes it. Accuracy fell with each longer interval, which supports the window of 5.295 seconds. No energy was measured, so the interval was chosen from accuracy and lag only.
+
+\textbf{AI-6: the models on the phones.} The converted models reproduced the originals, and the golden clips were reproduced on both phones, so the chain works on the phone. The live run on the iPhone is one short run, shown as evidence that the chain works on the phone and not as a result of accuracy. The timings are from debug builds on one Android phone and one iPhone. The mood lock was checked on one iPhone only and not on Android. On iPhone, the music pauses briefly when the microphone starts and stops, because starting the microphone switches the phone to recording mode, which iOS does for any application that records. Releasing the audio session when the microphone stops was added and tested, but the pause is reduced and not removed.
+
+\textbf{AI-7: the rating check.} The result does not support the Lively and Calm labels of the AI on these recordings, and it is reported as it is. It agrees with two limits known before the check. First, the speech head was trained on acted speech and finds only about 43\% of Calm speech (Section~\ref{sec:ai-speechhead}). Second, the cutoff of 0 for speech is the neutral point, so soft talking that is not sad can read Lively. The readings of the music head ranked the music clips in the order of the raters, but the cutoff of 5.0 sat above most of the readings of the clips that the raters called Lively. This exploratory look must not be used to change a cutoff and then report the new agreement on the same clips. With 25 agreed clips and two blind raters from the research team, this is a small check. It does not show that the labels match the way students rate sound in a car, and the research does not claim agreement with human ratings.
+
+\textbf{AI-8: matching and privacy.} The matching filter and the privacy rules passed every check, including the cases of a driver without a label, so the AI is an optional layer that cannot stop a ride (R6), and only the label leaves the phone (R4).
+
+\textbf{The results against the requirements.} Table~\ref{tab:ai-summary} compares the results of the eight tests with the requirements of Table~\ref{tab:ai-req-ch4}. A requirement is marked ``Not supported'' when the evidence does not show it, and ``Partly met'' when part of it is shown and part is not.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Results of the mood AI against its requirements}\label{tab:ai-summary}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{.60\textwidth}|>{\raggedright\arraybackslash}p{.18\textwidth}|}
+        \hline
+        \textbf{No.} & \textbf{Result} & \textbf{Status} \\
+        \hline
+        R1 & Sound-type recall 0.972 at 5 s, the longest window tested (the application uses 5.295 s). Music head Spearman 0.790 on DEAM and 0.664 on PMEmo. Speech head CCC 0.604. On 30 car recordings, the AI matched the agreed label on 9 of 25 clips (kappa $-0.07$). & Not supported on car recordings \\
+        \hline
+        R2 & Speech and music are rated on the same axis. The two heads sit on different baselines (85\% of speech and 49\% of music read Lively on MUSAN). & Partly met \\
+        \hline
+        R3 & Converted models match the originals, and 10 of 10 golden clips are reproduced within 0.001. Median time for a window is 289 ms on Android and 52 ms on iPhone. & Met \\
+        \hline
+        R4 & Audio is analyzed on the phone and only the label is stored. 84 Flutter tests of the mood code passed. Motorcycles never run the microphone. & Met \\
+        \hline
+        R5 & $N=2$ gives 0.071 false flips for each minute at a lag of 9.185 s for independent errors. For persistent errors the false flips stay at 0.127 to 0.142 for each minute. & Partly met \\
+        \hline
+        R6 & The matchRide script passes all 48 checks, including the cases of a driver without a label. & Met \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{Limitations of the mood AI results.} \label{sec:ai-limits}Each limitation below is a fact about what was and was not tested.
+
+\textbf{Validity of the labels}
+\begin{itemize}
+    \item \textbf{Not validated against ratings in a car.} The tests do not show that the labels match how students rate the sound in a car, or that the cutoffs suit podcasts in particular. The rating check did not support the Lively and Calm labels (Section~\ref{sec:ai-rating}). It used two blind research-team members and the recorder, who was not blind, which is few. All clips were played through one car stereo and recorded in one car, with one iPhone 16 in one position, so the results say nothing about other cars, phones, or positions. The cutoffs are working values.
+    \item \textbf{Disagreement among raters caps the accuracy.} Human raters agree only moderately on arousal (alpha of 0.28 to 0.66 in DEAM~\cite{aljanaki2017deam}), so no accuracy above that ceiling is claimed.
+    \item \textbf{The two heads sit on different baselines.} The speech head calls 85\% of the MUSAN speech Lively and the music head calls 49\% of the music Lively, so one cutoff on two data sets may not mean the same arousal. The Calm and Lively labels of the music head transfer less well than its ranking (Section~\ref{sec:ai-heads}).
+    \item \textbf{The passenger needs behind the three moods are assumptions.} No survey of music preferences was conducted, and whether mood matching improves rides was not measured.
+\end{itemize}
+
+\textbf{Data and training}
+\begin{itemize}
+    \item \textbf{The speech head was trained on acted speech.} RAVDESS has two fixed sentences read by actors, not podcasts. The head finds about 43\% of Calm speech, and soft talking can still read Lively. The calm clips of RAVDESS were left out because no published anchor exists for them.
+    \item \textbf{Quiet was tested on synthetic noise.} MUSAN noise and added noise are not the noise of a car engine, and a very noisy car can read as Quiet, because the errors under heavy noise fall to Quiet. The test of Quiet is one source of 87 files.
+    \item \textbf{The cutoffs of the sound-type step were tuned on MUSAN and not on car audio.} The audibility thresholds for background music were measured on television and not in a car.
+    \item \textbf{The rule for mixed audio is the proponents' own.} Speech first has indirect support only. Between 22.7 and 7~LU below the speech, 71\% to 75\% of the mixtures receive a different label under music first.
+\end{itemize}
+
+\textbf{Behavior of the label}
+\begin{itemize}
+    \item \textbf{The first label can be wrong.} It is taken from one window, so one odd window at the start can set it. It corrects after two agreeing windows, but in the worst case of the simulation a persistent error is not corrected by the confirm rule.
+    \item \textbf{The microphone hears conversation in the car.} Only the mood word leaves the phone, but the talk of the passengers and the driver is analyzed as speech. No rule separates media from conversation, and both are rated as speech. Separating them is left for future work, and no method has been named.
+    \item \textbf{There is no logic for the boundaries of songs.} A song changes section about every 25 seconds on average~\cite{lyu2026sections}, but the application does not look for boundaries.
+    \item \textbf{The mood filter can hide a driver.} A wrong label can keep a passenger who chose a specific mood from seeing that driver, and a driver without a label, for example when microphone access is not allowed, is shown only to passengers who accept any mood.
+    \item \textbf{The matcher does not check how old the label is,} although the label has an update time.
+    \item \textbf{The label belongs to the account and not to the phone.} Availability belongs to the account of the driver, so two phones that are signed in to one account both start the microphone.
+\end{itemize}
+
+\textbf{Platform and measurement}
+\begin{itemize}
+    \item \textbf{Battery and energy were not measured.} The team makes no energy claim. The update interval was chosen from accuracy and lag only.
+    \item \textbf{The timings are from debug builds} on one Android phone and one iPhone.
+    \item \textbf{The mood lock was checked on one iPhone only.} It was not checked on Android.
+    \item \textbf{On iPhone, the music pauses briefly when the microphone starts and stops.} Starting the microphone switches the phone to recording mode, which iOS does for any application that records. The pause lasts less than a second and the music then resumes by itself. Releasing the audio session when the microphone stops was added and tested, but the pause is reduced and not removed.
+    \item \textbf{The application needs iOS 16 or later.} iPhone testers install through free Apple IDs, so push notifications could not be delivered on iPhone in testing (Section~\ref{sec:scope}).
+\end{itemize}
+
+\subsection{Phase 2: System Testing}
+\label{sec:disc-system}
+The alpha testing results show that the core logic of the application worked as designed on the builds that were tested. The whole-system cases (Objective 1) all passed on the emulator and on the Android phone, and on the two iPhones all the cases that could be run passed (the four notification cases could not be tested on iOS), with the matching, token, notification, and safety flows behaving as specified on the devices that could receive notifications. The response times for requests and acceptances were about one to two seconds. Read against the test levels of ISO/IEC/IEEE 29119 used as the reference framework in Section~\ref{sec:phases}, the system level is complete on the emulator and on the Android phone, and complete on the two iPhones except for the four notification cases, with each case recorded as a step, an expected result, and an actual result per device, as the standard's documentation practice suggests. All six exit criteria were met on the evidence reported, with two cautions. The two criteria on open defects rest on a defect log that was compiled after testing, and the system cases other than S-C5 were run before the new mood AI of 25 November, so their results apply to the builds of those dates and not to the final build.
+
+The controlled-setting run showed in a single drive that the outbound and inbound logic, the route-match rule, and the early drop-off work together with the distances of the controlled setting. It was run once, with a proponent as the driver.
+
+\textbf{Limits found.} The main limit found in alpha testing was the difficulty of performing matched rides with physical devices. Matching needs a driver and a passenger device in the right places at the same time. The cases that involved driving, such as completing a ride, and that included S-B5, S-B7, and S-D2, were run once by the proponents, against five rounds for the cases that could be replicated on an emulator without driving. Each run of these cases needed a driver to drive a vehicle with a passenger device in the matching area, and the proponents limited it to one run to save fuel and time.
+
+\subsection{Phase 3: Beta Testing}
+\label{sec:disc-beta}
 The beta results are positive. All required tasks passed for every tester, every task result that was recorded as Pass or Fail was a Pass, no crashes were reported, and the experience ratings were all above 4 out of 5, which suggests that testers who had mostly never used a ridesharing application could complete the main ride flow. The main weakness they pointed to was the mood feature: its classification, what to expect from it, and its buttons were mentioned among both the most confusing parts and the improvements wanted. The beta testing ran from 7 to 12 November on the earlier mood classifier, which was replaced on 25 November, so this feedback is about that earlier version. The rating check of Section~\ref{sec:ai-rating} was made on the final AI and also did not support the Lively and Calm labels, but it is a separate test and does not explain what the beta testers saw. The models themselves ran as intended on the phones: the golden clips were reproduced on one Android phone and one iPhone (Section~\ref{sec:ai-phones}).
 
+\textbf{Limits found.} Two limits were found in beta testing: visual interface issues on Android devices, and differing opinions on mood classification, which appeared both among the most confusing parts and among the suggested improvements. In addition, the rides were played on emulators with simulated GPS, so the results say nothing about how real GPS drifts on a moving vehicle, battery use and heat, or whether live tracking survives a phone in a pocket. Twelve testers is a small group, and most had not used a ridesharing application before.
+
+The problems that the testers reported were not severe: they were mostly cosmetic suggestions and requests for better tuning of the AI.
+
+
+\subsection{Phase 4: User Acceptance Testing}
+\label{sec:disc-uat}
 The UAT results are positive on usability. The mean SUS score of 80.4 was above the target of 68, all 46 scores were above 68, no participant reported a crash, a freeze, or a lost place, and ten rides were completed, five inbound and five outbound. This is consistent with the feasibility that Pepito et al.~\cite{pepito2022} found for a carpooling application in the USC community. What the participants liked most also follows the design choices of the proponents: the ease and clarity of the flow, that no payment is involved, the rewards for drivers, and that the application is made for USC students. The answers on privacy and safety bear on the risks that Icasiano and Taeihagh~\cite{icasiano2021governance} described, in which safety was the top concern: the participants understood why the application asked for location and microphone access (4.54) and felt that their personal information was handled safely (4.52), but the emergency help button, the safety feature of the application, had the lowest rating (3.85), the only average below 4. It is therefore the first thing to make easier to find.
 
 The number of drivers also matters. Of the 46 participants, 11 chose to drive and 35 chose to be passengers only, about one driver for every three passengers, and several of the participants who answered maybe about using the application in future said that it depends on how many drivers are available or use it. This agrees with the principle of thickness reviewed in Section~\ref{sec:lit-music}~\cite{roth2008market}: a market works when enough participants are present at the same time to find a match, and the mood filter reduces the number of drivers that each passenger can be matched with.
 
-The results also show what is not yet proven. The system cases that involved driving, such as completing a ride, were run once by the proponents, and the beta rides were played on emulators with simulated GPS. The UAT reached 46 students, was held on four days (25 to 28 November) and not the planned week, and included only ten actual rides, because the students stayed mostly at the Bunzel building and did not find it practical to drive around the campus (Section~\ref{sec:uat-conduct}). Most of the participants had never used a ridesharing application, and all of them came from one department, so the narrow spread of the SUS scores (standard deviation 4.8) comes from a single group of students. The results therefore say more about the usability of the application than about its behavior on rides, and the mood AI, whose Lively and Calm labels were not supported by the rating check, remains the part that is least supported by the evidence.
+The departures of the UAT from its plan limit what it can show. The results describe the usability and the perception of the application by the participants, and they say little about how the application behaves on actual rides, which the system tests on physical devices and the beta tests on emulators covered only in part. The UAT was held on four days and not the planned week, and it included only ten actual rides, because the students stayed mostly at the Bunzel building and did not find it practical to drive around the campus (Section~\ref{sec:uat-conduct}). Most of the participants had never used a ridesharing application, and all of them came from one department, so the narrow spread of the SUS scores (standard deviation 4.8) comes from a single group of students.
+
+\subsection{Reading the Results Against the Objectives}
+\label{sec:disc-objectives}
+Read against the test levels of ISO/IEC/IEEE 29119 used as the reference framework in Section~\ref{sec:phases}, the evidence is uneven. The unit level is complete, since all automated checks passed. The system level is complete on the emulator and on the Android phone, and on the iPhones except for the four notification cases. Beta testing produced results from 12 volunteers, and the acceptance level, which is the one that tests the application with its intended users, was covered by the UAT with 46 Computer Engineering students. The mood AI was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings.
+
+\textbf{Objective 1: a mobile application for rideshare service.} The application was built for Android and iOS and passed its automated checks, all 32 system cases on the devices that could run them, the task list of 12 beta testers, and the use of 46 UAT participants without a reported crash. The evidence for usability is strong, with a SUS score of 80.4. The evidence for behavior on a moving vehicle is weaker, because most rides in testing were played on emulators or used while stationary.
+
+\textbf{Objective 2: ride matching with a mood-based AI.} The matching rules of the server, including the mood filter and its handling of drivers without a label, passed all their checks, and ten rides were completed in the UAT. Match quality and speed were not shown: the checks test the rules, not how well the pairs matched or how fast. The mood AI itself runs on the phone as designed and meets the requirements on privacy, on running without a connection, and on never stopping a ride, but the rating check did not support its Lively and Calm labels, so it is the part of the system that is least supported by the evidence.
+
+\textbf{Objective 3: a non-monetary point system.} The Ride Token calculation is done on the server and passed the unit tests, the verification scripts, and the system cases on tokens and fuel. The conversion of Ride Tokens into CES points was not tested, because the tokens earned in the UAT were not converted and the drivers are to receive CES points through CES Form A (Section~\ref{sec:alpha-exit}).
+
+\textbf{Objective 4: pilot testing with Computer Engineering students.} The pilot reached 46 students and the usability score was above the target. It was shorter and smaller than planned, and the use was mostly stationary, so it shows that students could use the application and shows less about how it behaves on rides. Emissions and traffic congestion were not measured, so the results do not show the sustainability benefit that motivates the project.
+
+The results therefore show that a ridesharing application for students that rewards drivers with CES points and not with money can be built and used by students of the university, and that its usability was rated well. They do not yet show how the application performs on public roads, and they do not support the mood labels of the AI.
