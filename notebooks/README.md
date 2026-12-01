@@ -19,7 +19,7 @@ Section and table numbers below are those of the manuscript build of 1 December 
 
 | Notebook | Note |
 |---|---|
-| `archive/03a_Export_Package_Draft_V5.ipynb` | Earlier draft of the package export |
+| `archive/03a_Export_Package_Draft_V5.ipynb` | Earlier draft of the package export. Its cells 3 to 5 convert YAMNet to TFLite and the x-vector model to ONNX, so it is kept as the source of those two files, which notebook 03 needs |
 | `archive/04a_Mixed_Audio_Test_Superseded.ipynb` | Uses the whole-excerpt music head, not the shipped first-and-last-window reading |
 
 ## How to run them
@@ -31,5 +31,5 @@ Section and table numbers below are those of the manuscript build of 1 December 
 
 ## Notes from the files
 
-- Notebook 03 expects `yamnet_embeddings.tflite` and `xvector.onnx` to be in `ai_package` already. The cells that convert those two models are in the archived draft `03a`.
+- Notebook 03 expects `yamnet_embeddings.tflite` and `xvector.onnx` to be in `ai_package` already. Cells 3 to 5 of the archived draft `03a` make them, so run those cells first if the files are missing. No result in the manuscript is taken from `03a`.
 - In the saved output of `04_Mixed_Audio_Test.ipynb`, the one-line check in cell 3 prints `True`. After a fresh run of cell 2 it is expected to print `False`, because the check looks for the older whole-excerpt reading.
