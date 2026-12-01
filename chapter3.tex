@@ -1872,7 +1872,7 @@ Retention follows one schedule for each category of data (Table~\ref{tab:data}).
 The proposal described the system and the study for a wider setting, with pickup and drop-off points along public roads outside the campus. The design of the system did not change: the application, the routing and matching rules, the mood classifier, and the Ride Token scheme are as described in Sections~\ref{sec:conceptual} to~\ref{sec:tokens}, and they can support routes beyond USC-TC. On the advice of the Research Ethics Committee (REC), which recommended that the research be conducted within the USC-TC campus as a controlled setting, the study was adjusted as follows. The changes concern how the system was tested, and each is described where it applies.
 \begin{itemize}
     \item \textbf{Setting.} Testing and demonstration were conducted inside the USC-TC campus only, and no ride was made on public roads. The Bunzel geofence classified the direction of a trip, the Bunzel Point was the fixed terminal, and the other pickup and drop-off points were approved campus buildings, such as SAFAD and SAS (Sections~\ref{sec:routing} and~\ref{sec:uat-safety}).
-    \item \textbf{Duration.} The user acceptance testing was planned for two weeks and was held for one week, because the review of the REC took longer than expected (Section~\ref{sec:uat-conduct}).
+    \item \textbf{Duration.} The user acceptance testing was planned for two weeks and was held on 25 to 28 November 2026 (four days), because the review of the REC took longer than expected (Section~\ref{sec:uat-conduct}).
     \item \textbf{Safety.} A safety protocol and a risk assessment for the rides were added (Sections~\ref{sec:uat-safety} and~\ref{sec:risk}).
     \item \textbf{Data.} The categories of personal data, their legal basis, the data flow, the storage and access, and one retention schedule were stated (Sections~\ref{sec:legal} to~\ref{sec:retention}).
     \item \textbf{Participants.} Eligibility and exclusion criteria were added for both roles, and the parent's permit was removed from the documents required of the participants, because the testing was held inside the campus only and every participant is an adult who gives his or her own consent. The application still lists the permit among its required documents, because it was built for the design setting, in which students would go in and out of the campus (Sections~\ref{sec:phases} and~\ref{sec:registration}).
@@ -2101,7 +2101,7 @@ where $x_i$ is the answer to statement $i$. The scores were averaged over the UA
 
 After each survey closed, the proponents read the comments (every Fail comment in the beta survey and the open responses in both surveys), grouped the repeated ones, and gave each real problem a severity (Critical, Major, Minor, or Cosmetic, as defined in Section~\ref{sec:phases}).
 
-\subsection{Test Cases for Key Features} %\\
+\subsection{Test Cases for Key Features}\label{sec:keycases} %\\
 \indent Each feature underwent specific test scenarios to confirm that it performed as expected. Below is a breakdown of the major features and their corresponding validation methods:
 \begin{enumerate}
     \item Authentication and Sign-Up
