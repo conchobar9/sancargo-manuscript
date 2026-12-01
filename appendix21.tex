@@ -1,8 +1,8 @@
 % Appendix: Retrospective Defect Log
 \chapter{Retrospective Defect Log}\label{app:defects}
-No defect log was kept while testing was under way. The proponents compiled this log afterwards from the commit history of the application and their own recollection, so it is retrospective. It covers fixes from 1 November 2026 onward. The first commit in November was made on 7 November, after the alpha presentation of 6 November, so fixes made before it may be missing. Each entry gives the date of the fix, the defect, a name, its severity, an owner, its status, and what the retest showed. The names are those of the authors of the commits that made the fix, so they show who made the fix and not necessarily who first noticed the problem, which was not recorded. The date and the retest are those of the commit and of what the fix was seen to do, and no separate retest record was kept. Severity follows the four levels of Section~\ref{sec:phases}: Critical, Major, Minor, and Cosmetic.
+No defect log was kept while testing was under way. The proponents compiled this log afterwards from the commit history of the application and their own recollection, so it is retrospective. It covers fixes from 1 November 2026 onward. The first commit in November was made on 7 November, after the alpha presentation of 6 November, so fixes made before it may be missing. Each entry gives the date of the fix, the defect, a name, its severity, an owner, its status, and what the retest showed. The names are those of the proponents who authored the commits that made the fix, so they show who made the fix and not necessarily who first noticed the problem, which was not recorded. The date and the retest are those of the commit and of what the fix was seen to do, and no separate retest record was kept. Severity follows the four levels of Section~\ref{sec:phases}: Critical, Major, Minor, and Cosmetic.
 
-Table~\ref{tab:def-summary} counts the entries by severity and status, and Table~\ref{tab:def-log} lists them. All 19 entries are marked Fixed. The log lists the defects that were fixed in the commit history, one entry for each defect. The problems that testers and participants reported in the surveys are in Sections~\ref{sec:beta-results} and~\ref{sec:uat-results} and are in this log only where they led to a fix. Section~\ref{sec:alpha-exit} reads the two exit criteria on open defects against this log.
+Table~\ref{tab:def-summary} counts the entries by severity and status, and Table~\ref{tab:def-log} lists them. All 21 entries are marked Fixed. The log lists the defects that were fixed in the commit history, one entry for each defect, with related commits grouped under one entry. Changes that adopted the controlled setting, such as limiting the geofence to the Bunzel building and tightening the distances, and new behavior, such as the expiry of a pending request after five minutes, are not entries, because they were not defects. The problems that testers and participants reported in the surveys are in Sections~\ref{sec:beta-results} and~\ref{sec:uat-results} and are in this log only where they led to a fix. Section~\ref{sec:alpha-exit} reads the two exit criteria on open defects against this log.
 
 \begin{table}[htbp]
     \centering
@@ -17,11 +17,11 @@ Table~\ref{tab:def-summary} counts the entries by severity and status, and Table
         \hline
         Major & 6 & 0 & 6 \\
         \hline
-        Minor & 13 & 0 & 13 \\
+        Minor & 15 & 0 & 15 \\
         \hline
         Cosmetic & 0 & 0 & 0 \\
         \hline
-        \textbf{All} & \textbf{19} & \textbf{0} & \textbf{19} \\
+        \textbf{All} & \textbf{21} & \textbf{0} & \textbf{21} \\
         \hline
     \end{tabular}
 \end{table}
@@ -38,43 +38,47 @@ Table~\ref{tab:def-summary} counts the entries by severity and status, and Table
 \textbf{ID} & \textbf{Date} & \textbf{Defect} & \textbf{Found by} & \textbf{Severity} & \textbf{Owner} & \textbf{Status} & \textbf{Retest} \\
 \hline
 \endhead
-D01 & Nov 7 & Waiting counter & conchobar9 & Minor & conchobar9 & Fixed & Nov 7: counter runs \\
+D01 & Nov 7 & Waiting counter & Elisha Tepait & Minor & Elisha Tepait & Fixed & Nov 7: counter runs \\
 \hline
-D02 & Nov 9 & Coach overlay & burtod10 & Minor & burtod10 & Fixed & Nov 9: overlay fixed \\
+D02 & Nov 9 & Coach overlay & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 9: overlay fixed \\
 \hline
-D03 & Nov 10 & Suspension mid-ride & burtod10 & Minor & burtod10 & Fixed & Nov 10: suspended accounts signed out \\
+D03 & Nov 10 & Suspension mid-ride & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 10: suspended accounts signed out \\
 \hline
-D04 & Nov 11 & Choice snapping back & conchobar9 & Major & conchobar9 & Fixed & Nov 11: moods stay locked after updating \\
+D04 & Nov 11 & Choice snapping back & Elisha Tepait & Major & Elisha Tepait & Fixed & Nov 11: moods stay locked after updating \\
 \hline
-D05 & Nov 11 & iOS model load & Jon & Minor & Jon & Fixed & Nov 11: new TFLite model usable by iOS \\
+D05 & Nov 11 & iOS model load & Jon Ramas & Minor & Jon Ramas & Fixed & Nov 11: new TFLite model usable by iOS \\
 \hline
-D06 & Nov 12 & Layout Fixes & conchobar9 & Minor & conchobar9 & Fixed & Nov 12: fixed home screen visuals \\
+D06 & Nov 12 & Layout Fixes & Elisha Tepait & Minor & Elisha Tepait & Fixed & Nov 12: fixed home screen visuals \\
 \hline
-D07 & Nov 13 & Suspension handling and Layout Fixes & burtod10 & Minor & burtod10 & Fixed & Nov 13: revamped suspended account access and improved Android UI \\
+D07 & Nov 13 & Suspension handling and Layout Fixes & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 13: revamped suspended account access and improved Android UI \\
 \hline
-D08 & Nov 15 & Home tour replay button broken & conchobar9 & Major & conchobar9 & Fixed & Nov 15: replay button works \\
+D08 & Nov 15 & Home tour replay button broken & Elisha Tepait & Major & Elisha Tepait & Fixed & Nov 15: replay button works \\
 \hline
-D09 & Nov 17 & Diesel parser & conchobar9 & Minor & conchobar9 & Fixed & Nov 17: diesel prices can be extracted \\
+D09 & Nov 17 & Diesel parser & Elisha Tepait & Minor & Elisha Tepait & Fixed & Nov 17: diesel prices can be extracted \\
 \hline
-D10 & Nov 18 & Sign-in duration & conchobar9 & Minor & conchobar9 & Fixed & Nov 18: account stay signed in for 7 days \\
+D10 & Nov 18 & Sign-in duration & Elisha Tepait & Minor & Elisha Tepait & Fixed & Nov 18: account stay signed in for 7 days \\
 \hline
-D11 & Nov 19 & Firebase startup errors & burtod10 & Major & burtod10 & Fixed & Nov 19: Firebase does not fail during initialization \\
+D11 & Nov 19 & Firebase startup errors, including the account-status guard failing when Firebase was not initialised & Brian de la Torre & Major & Brian de la Torre & Fixed & Nov 19: Firebase does not fail during initialization \\
 \hline
-D12 & Nov 23 & Mood resume & burtod10 & Major & burtod10 & Fixed & Nov 23: mood sensing continues after returning to active trip \\
+D12 & Nov 23 & Mood resume & Brian de la Torre & Major & Brian de la Torre & Fixed & Nov 23: mood sensing continues after returning to active trip \\
 \hline
-D13 & Nov 24 & Geofence and route matching & burtod10 & Minor & burtod10 & Fixed & Nov 24: geofence covers Bunzel Building only \\
+D13 & Nov 24 & Geofence and route matching & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 24: geofence covers Bunzel Building only \\
 \hline
-D14 & Nov 25 & Microphone and audio & Jon & Major & Jon & Fixed & Nov 25: music continues playing while microphone is on \\
+D14 & Nov 25 & Microphone and audio, including the iOS audio-session changes that let the music keep playing & Jon Ramas & Major & Jon Ramas & Fixed & Nov 25: music continues playing while microphone is on \\
 \hline
-D15 & Nov 25 & Android mood service & burtod10 & Major & burtod10 & Fixed & Nov 25: microphone turns off after mood sensing ends or is off \\
+D15 & Nov 25 & Android mood service & Brian de la Torre & Major & Brian de la Torre & Fixed & Nov 25: microphone turns off after mood sensing ends or is off \\
 \hline
-D16 & Nov 28 & Mood loop and route requests & burtod10 & Minor & burtod10 & Fixed & Nov 28: prevents overlapping mood-startup attempts \\
+D16 & Nov 25 & iOS lifecycle (UIScene) for iOS 27 & Jon Ramas & Minor & Jon Ramas & Fixed & Nov 25: the iOS build adopts the UIScene lifecycle \\
 \hline
-D17 & Nov 28 & Notifications and drop-off distance & burtod10 & Minor & burtod10 & Fixed & Nov 28: notifications use new remaining route and wait during initial mood detection \\
+D17 & Nov 25 & Maps key on iOS builds & Jon Ramas & Minor & Jon Ramas & Fixed & Nov 25: the iOS build reads the Maps key from the project setting \\
 \hline
-D18 & Nov 29 & Passenger routes & burtod10 & Minor & burtod10 & Fixed & Nov 29: preserves route preview after cancelling a pending request; allows inbound/outbound switching when there is no active ride \\
+D18 & Nov 28 & Mood loop and route requests & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 28: prevents overlapping mood-startup attempts \\
 \hline
-D19 & Nov 29 & Stray route-sync call in Inbound Driver screen & conchobar9 & Minor & conchobar9 & Fixed & Nov 29: latest app build works \\
+D19 & Nov 28 & Notifications and drop-off distance, including notifying drivers only for requests along the route & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 28: notifications use new remaining route and wait during initial mood detection \\
+\hline
+D20 & Nov 29 & Passenger routes & Brian de la Torre & Minor & Brian de la Torre & Fixed & Nov 29: preserves route preview after cancelling a pending request; allows inbound/outbound switching when there is no active ride \\
+\hline
+D21 & Nov 29 & Stray route-sync call in Inbound Driver screen & Elisha Tepait & Minor & Elisha Tepait & Fixed & Nov 29: latest app build works \\
 \hline
 \end{longtable}
 \end{footnotesize}
@@ -83,6 +87,6 @@ D19 & Nov 29 & Stray route-sync call in Inbound Driver screen & conchobar9 & Min
 \begin{itemize}
     \item \textbf{D03 and D07 (suspension handling).} If an account was suspended during a ride, the user could still complete the ride, and only afterwards was shown the suspended-account screen. The feature worked, but later than intended.
     \item \textbf{D09 (diesel parser).} If the latest weekly report of the DOE cannot be read, the application keeps showing the last price that was read, so a price is always available and no fallback price is invented.
-    \item \textbf{D13 and D16 (geofence and the mood loop).} The geofence and the mood sensing were usable but did not work as fully intended.
-    \item \textbf{D19 (a stray route-sync call).} A stray call in the Inbound Driver screen, after which the retest shows the latest build working.
+    \item \textbf{D13 and D18 (geofence and the mood loop).} The geofence and the mood sensing were usable but did not work as fully intended.
+    \item \textbf{D21 (a stray route-sync call).} A stray call in the Inbound Driver screen, after which the retest shows the latest build working.
 \end{itemize}
