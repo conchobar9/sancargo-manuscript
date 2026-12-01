@@ -867,7 +867,7 @@ Every figure of the mood AI in this thesis comes from a numbered Google Colab no
     \caption{Notebooks of the mood AI and where their results are}\label{tab:ai-notebooks}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{0.40\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.38\textwidth}|>{\raggedright\arraybackslash}p{0.29\textwidth}|}
         \hline
         \textbf{Notebook} & \textbf{What it decided or measured} & \textbf{Where the results are} \\
         \hline
@@ -1971,11 +1971,11 @@ System testing ran 32 cases that exercised the application as a whole through it
 
 \paragraph{Limit on iOS notifications.} The iOS devices could not receive push notifications during alpha testing, because the proponents used free Apple IDs and did not have paid Apple Developer accounts (Section~\ref{sec:scope}). The notification cases (S-E1 to S-E4) could therefore be run only on the emulator and on the Android phone, and not on the two iPhones. Chat itself worked on iOS inside the application, but a message was not announced when the application was closed or in the background.
 
-No defect log was kept while testing was under way. The proponents compiled a retrospective log afterwards from the commit history of the application and their own recollection. It covers fixes from 1 November 2026 onward, and fixes made before the first November commit (7 November, after the alpha presentation of 6 November) may be missing. Each entry records the date, the defect, who found and who fixed it, a severity, a status, and the retest. Severity followed four levels, set by the proponents when the defect was entered:
+No defect log was kept while testing was under way. The proponents compiled a retrospective log afterwards from the commit history of the application and their own recollection. It covers fixes from 1 November 2026 onward, and fixes made before the first November commit (7 November, after the alpha presentation of 6 November) may be missing. Each entry records the date, the defect, who found and who fixed it, a severity, a status, and the retest, and the log is in Appendix~\ref{app:defects}. Severity followed four levels, set by the proponents when the defect was entered:
 \begin{itemize}
     \item \textbf{Critical:} data loss, a safety or security problem, or a core flow that cannot be completed.
-    \item \textbf{Major:} a feature does not do its job in normal use. A workaround may exist, but the user cannot use the feature as designed. Example: a passenger's mood or vehicle choice snapped back before the request was sent.
-    \item \textbf{Minor:} the feature does its job, but with a wrong, awkward, or unreliable result that does not stop the user from finishing the task. Example: the coach overlay did not fit narrow screens.
+    \item \textbf{Major:} a feature does not do its job in normal use. A workaround may exist, but the user cannot use the feature as designed. Example: a passenger's mood or vehicle choice snapped back before the request was sent (D04).
+    \item \textbf{Minor:} the feature does its job, but with a wrong, awkward, or unreliable result that does not stop the user from finishing the task. Example: the coach overlay did not fit narrow screens (D02).
     \item \textbf{Cosmetic:} only the look is wrong.
 \end{itemize}
 To tell Major from Minor, the proponents asked whether the feature still gives the user what it is for. If it does not, the defect is Major, even when a workaround exists. If it does, but wrongly or awkwardly, it is Minor. Alpha testing was considered complete when the exit criteria in Table~\ref{tab:exit} were met.

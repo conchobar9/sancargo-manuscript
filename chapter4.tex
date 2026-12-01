@@ -154,7 +154,7 @@ The tests reported in the rest of this chapter are the unit tests, the system te
         \hline
         Pass & Unit tests, system cases, beta tasks & The actual result matched the expected result written before the test. A unit test, or a system case that could be replicated on an emulator without driving, was run by the proponents in five rounds and is a Pass only when all five runs passed with no issue or error (5 of 5, or 100\%). A system case that involved driving, such as completing a ride, was run once and is a Pass when that run passed. A beta task had a single round and is a Pass when it gave the expected result in that round. \\
         \hline
-        Fail & Unit tests, system cases, beta tasks & The actual result differed from the expected result. A unit test or a five-round system case is a Fail when 100\% was not reached, that is, when at least one of the five runs failed or had an error. A system case that involved driving, or a beta task, is a Fail when its single run gave a different result. Every Fail was treated as a defect and entered, with a severity, in the retrospective defect log (Section~\ref{sec:phases}); a beta tester also writes what was seen instead. \\
+        Fail & Unit tests, system cases, beta tasks & The actual result differed from the expected result. A unit test or a five-round system case is a Fail when 100\% was not reached, that is, when at least one of the five runs failed or had an error. A system case that involved driving, or a beta task, is a Fail when its single run gave a different result. Every Fail was treated as a defect and entered, with a severity, in the retrospective defect log (Section~\ref{sec:phases} and Appendix~\ref{app:defects}); a beta tester also writes what was seen instead. \\
         \hline
         Skipped & Unit tests & The test did not run because an input it needs was not supplied. It is neither a Pass nor a Fail. \\
         \hline
@@ -249,7 +249,7 @@ Table~\ref{tab:measure} gives the measurements recorded during system testing. R
 The app sizes in Table~\ref{tab:measure} are those of the release builds, as read from the storage settings of each phone.
 
 \subsection{Exit Criteria and Coverage of the Key Features}\label{sec:alpha-exit}
-Table~\ref{tab:exit-assessed} reads each exit criterion of Table~\ref{tab:exit} against the results reported above. Four of the six can be verified from these results. The two criteria on open defects cannot be assessed from the results alone, because no defect log was kept during testing and the log of Section~\ref{sec:phases} was compiled afterwards.
+Table~\ref{tab:exit-assessed} reads each exit criterion of Table~\ref{tab:exit} against the results reported above. All six can be read from these results. The two criteria on open defects rest on the retrospective defect log of Appendix~\ref{app:defects}, which was compiled from the commit history after testing and covers fixes from 1 November 2026 onward, so a defect fixed before the first November commit of 7 November may be missing from it.
 
 \begin{table}[htbp]
     \centering
@@ -267,9 +267,9 @@ Table~\ref{tab:exit-assessed} reads each exit criterion of Table~\ref{tab:exit} 
         \hline
         System test cases passing & 90\% or more of 32 & 32 of 32 on the emulator and the Android phone; 28 of 28 run on each iPhone, 4 not applicable & Yes \\
         \hline
-        Open Critical defects & 0 & Not assessed & No \\
+        Open Critical defects & 0 & None of the 19 logged defects was Critical, and none was open (Table~\ref{tab:def-summary}) & Yes, from the retrospective log \\
         \hline
-        Open Major defects & 0, or a documented workaround & Not assessed & No \\
+        Open Major defects & 0, or a documented workaround & All 6 Major defects were fixed and none was open (Table~\ref{tab:def-summary}) & Yes, from the retrospective log \\
         \hline
         Crashes in the system runs & 0 on S-B1 to S-B3 & No crash or freeze on any device (Table~\ref{tab:measure}) & Yes, for the recorded runs \\
         \hline
