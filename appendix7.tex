@@ -1,0 +1,221 @@
+% Appendix: Colab Notebooks of the Mood AI
+\chapter{Colab Notebooks of the Mood AI}\label{app:notebooks}
+This appendix explains the notebooks in which the mood AI was built and tested, cell by cell, and says what each part contributes to the AI. Section~\ref{sec:ai-notebooks} shows how the notebooks fit together. The notebooks ran in Google Colab with Google Drive mounted. They share one Drive folder, \texttt{SanCarGo\_AI}, in which they save the features, the heads, the clip kit, the pools of labels, and the AI package, and from which the later notebooks read them. For this reason the names of the files in that folder must not be changed. The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not kept with them. The notebooks are kept in the folder \texttt{notebooks} of the project repository, with their saved outputs, and the order of the work is the order of their numbers.
+
+Two earlier versions were set aside in the folder \texttt{notebooks/archive}: a draft of the package export, and a first test of mixed audio that read the music head on whole excerpts and not on the first and the last window. No result in this thesis is taken from them. In the tables below, the cells are counted from the top of each notebook, starting at 1.
+
+\section{Notebook 01: Model and Dataset Selection}
+This notebook chose the sound model, built the training data, and set the first cutoffs. It reads nothing from Drive at the start. It saves the features of RAVDESS (\texttt{ravdess\_X.npy}, \texttt{ravdess\_y.npy}, \texttt{ravdess\_table.csv}), the three speech embeddings (\texttt{X\_yam\_meanmax.npy}, \texttt{X\_ecapa.npy}, \texttt{X\_xvec.npy}), and the features of DEAM and PMEmo (\texttt{deam\_X\_yamnet.npy}, \texttt{deam\_table.csv}, \texttt{pmemo\_X\_yamnet.npy}, \texttt{pmemo\_table.csv}) to Drive. It reads the PMEmo zip, which was placed in the Drive folder by hand.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 01}\label{tab:nb01}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1--3 & Load YAMNet, confirm that it has 521 classes, print the classes that the design needs (Speech, Music, Silence, and noise types), and feed it silence, a tone, and noise to see the shape of what it gives back (scores and 1,024-number embeddings for each frame). & Confirms that YAMNet can give the speech and music scores and the embeddings that the design uses, and that it takes a mono waveform at 16~kHz and nothing else. \\
+\hline
+4--7 & Download RAVDESS and build a table of its clips with the emotion and the actor. Give each emotion an arousal anchor from Zhou et al.\ (calm has none and is left out, which leaves 1,248 clips). Save one 1,024-number YAMNet summary for each clip. & Builds the training data of the speech head (Table~\ref{tab:ai-sources}). \\
+\hline
+8--11 & First try of a speech head on YAMNet: a fixed split by actor (actors 1 to 16 for training, 17 to 20 for validation, 21 to 24 for testing), the ridge strength chosen on the validation actors, and a test on four actors the head never heard. Check the order of the emotions, repeat with six groups of actors, and try the average with the spread and a small network. & Shows that a head on YAMNet finds few Calm clips, which is why speaker-recognition embeddings were tried next. \\
+\hline
+12--14 & Load the ECAPA and x-vector models and count their parameters. Save the embeddings of every clip for YAMNet (mean and maximum), ECAPA, and the x-vector. Compare the three, leaving one actor out at a time, with a linear head and a small network. & Chooses the x-vector with a linear head for speech (Table~\ref{tab:ai-speechres}). \\
+\hline
+15--20 & Download DEAM, list its files, and build the table of 1,744 excerpts and 58 full songs with their arousal ratings. Find where DEAM's own neutral falls on its scale of 1 to 9 (3.86, 4.18, or 4.38, depending on how it is estimated, against the midpoint of 5.0) and how far the two kinds of rating agree. & Gives the training data of the music head and the evidence that the cutoff of 5.0 is a working value (Section~\ref{sec:ai-heads}). \\
+\hline
+21--25 & Make one 2,048-number YAMNet summary (mean and maximum) for each song. Train the music head on the excerpts, with ten folds in which whole songs are held out, and score it at several cutoffs. Test it on the 58 full songs and save the features to Drive. & The first music head, the whole-excerpt head that is the reference of Table~\ref{tab:ai-deam}. \\
+\hline
+26--36 & Load PMEmo from the zip in Drive and build its table of 767 chorus clips. Train the head on DEAM only, summarize each PMEmo clip, and report the ranking (Spearman correlation and AUC) and the Calm and Lively labels at the cutoffs of 4.18 and 5.0 as balanced accuracy. & Tests the music head on data that were never used for training (Table~\ref{tab:ai-pmemo}). \\
+\hline
+37--40 & Download MUSAN, list its folders, and split its sources into tuning sources (fma, librivox, and free-sound) and test sources (the others). & Sets up the data of the sound-type step (Table~\ref{tab:ai-sources}). \\
+\hline
+41--46 & Define how to cut windows and mix noise at a given level. Score the clean clips and the clips mixed with noise at 20, 10, 5, and 0~dB. Tune the two cutoffs on the tuning sources for windows of 1, 3, and 5 seconds. Report on the test sources, and show the cases with noise and how recall moves with the cutoff. & Gives the cutoffs of the sound-type step (0.15 for speech and 0.20 for music) and its results (Table~\ref{tab:ai-sound}, Section~\ref{sec:ai-window}). \\
+\hline
+\end{longtable}
+
+\section{Notebook 02: Window-Level Validation}
+The music head is read on one window of 5.295~seconds in the application, so this notebook checked heads on windows and not only on whole clips. It reads the features of Notebook~01 and the clip kit from Drive, and it saves the window features (\texttt{deam\_windows.npz} and \texttt{pmemo\_windows.npz}).
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 02}\label{tab:nb02}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & Set up, load YAMNet and the saved tables, and define how a song is cut into windows of 10 frames (mean and maximum of each). & Prepares the window features. \\
+\hline
+2--3 & Make one YAMNet pass for each DEAM excerpt (15,696 windows from 1,744 songs) and for each PMEmo clip (5,826 windows from 767 clips), and save them. & Builds the data for the heads trained and read on windows. \\
+\hline
+4 & On DEAM, with whole songs held out in ten folds, compare three heads: the head trained on whole excerpts and read on the whole clip, the same head read on windows, and a head trained on windows and read on windows. Report the song-level Spearman correlation, the Calm and Lively found, and the bootstrap interval of each difference. & Gives the comparison of the three music heads on DEAM (Table~\ref{tab:ai-deam}). \\
+\hline
+5 & Repeat the comparison on PMEmo, with the heads trained on all of DEAM. & Gives the comparison on data never used for training (Table~\ref{tab:ai-pmemo}). \\
+\hline
+6 & Read the speech head on windows of 5.3 seconds and on the whole 10-second MUSAN speech clip, and compare the readings (correlation, difference, and agreement of the label). & Gives the stability of the speech head on windows (paragraph ``Stability on windows'' of Section~\ref{sec:ai-heads}). \\
+\hline
+7--11 & After a restart of the runtime, mount Drive again, reload the saved features, and repeat the PMEmo and stability cells. & The same results, made again from the saved files. \\
+\hline
+12 & Report, for the three heads on PMEmo at the cutoff of 5.0, the share called Lively, the Calm and Lively found, and the balanced accuracy. & The balanced accuracy of Table~\ref{tab:ai-pmemo}. The head trained and read on windows was kept, because it is the form that the application runs. \\
+\hline
+\end{longtable}
+
+\section{Notebook 03: Build and Verify the AI Package}
+This notebook produced the files that the application uses and the tests that prove the application reproduces them. It expects the two converted models (\texttt{yamnet\_embeddings.tflite} and \texttt{xvector.onnx}) in the folder \texttt{ai\_package} of the Drive folder, where they were placed before this notebook ran, and it reads the features of the earlier notebooks and the clip kit. It writes the heads, the golden clips, the configuration, and a manifest into \texttt{ai\_package}.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 03}\label{tab:nb03}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & Check that the package folder holds the two converted models, and load YAMNet, the x-vector model, and the clip kit. & Makes sure the notebook works on the files that the application will use. \\
+\hline
+2 & Train the final speech head on the x-vectors of RAVDESS (1,248 clips) and the final music head on the DEAM windows (15,696 windows), and write each as a JSON file of plain numbers (mean, scale, coefficients, and intercept). & Produces the two heads in the form that the application can run without a machine-learning library. \\
+\hline
+3 & Define the pipeline exactly as the application runs it, from the package files only: the TFLite model for the scores and embeddings, the ONNX model for the x-vector, and the heads from JSON. If speech is present, the speech head decides. Otherwise, if music is present, the music head decides. Otherwise the label is Quiet. & The rule of the AI as it runs on the phone (Section~\ref{sec:ai-overview}). \\
+\hline
+4 & Choose 10 golden clips that exercise every branch (lively and calm speech, lively and calm music, speech over music, and quiet noise), and save their audio and the outputs that the application must reproduce. & The golden clips of Table~\ref{tab:ai-phoneres}. \\
+\hline
+5--6 & Check the converted models against the originals, the JSON heads against scikit-learn, and the golden files read back from disk (10 of 10 reproduced), and measure how much the ONNX x-vector changes the speech reading. & The checks of the converted models (Section~\ref{sec:ai-phones}). \\
+\hline
+7 & Write the configuration (window, cutoffs, models, the rule, and the known limits), a short guide for the application, and a manifest of every file with its size and checksum. & The values that the application uses (Table~\ref{tab:ai-values}). \\
+\hline
+\end{longtable}
+
+\section{Notebook 04: Build the Speech and Music Clip Kit}
+This notebook made the clips that the mixing test, the simulations, and the golden clips share. It downloads MUSAN and saves the kit to Drive (\texttt{mixkit.npz} and \texttt{mixkit\_meta.csv}).
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of the clip-kit notebook}\label{tab:nb04a}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1--5 & Mount Drive, download MUSAN (resumable), extract only its speech and music folders, and count the files of each source. & Gets the audio from which the kit is cut. \\
+\hline
+6 & Cut clips of 10 seconds at a random point, with a fixed seed: 100 from each of two speech sources (librivox and us-gov) and 50 from each of five music sources, skipping segments that are nearly silent. The result is 200 speech clips and 250 music clips. & The 200 speech and 250 music clips behind the mixing test and the pool of labels (Sections~\ref{sec:ai-mixed} and~\ref{sec:ai-confirm}). \\
+\hline
+7 & Save the clips to Drive with a table of their sources and offsets. & Lets every later notebook use the same clips. \\
+\hline
+\end{longtable}
+
+\section{Notebook 04: Mixed Audio Test}
+This notebook measured what happens when speech and music are heard together. It reads the clip kit and the features of the earlier notebooks, and it saves the results (\texttt{mixed\_results.pkl}).
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of the mixed audio notebook}\label{tab:nb04b}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & Install, mount Drive, and load YAMNet, the x-vector model, and the clip kit. & Set-up. \\
+\hline
+2 & Train the two heads as shipped (the music head on DEAM windows) and define the analysis: the sound-type scores in two windows, the speech reading, and the music reading as the average of the first and the last window of 5.295 seconds. Define the mixing of speech and music at a level set by loudness (LU) or by RMS. & Makes the test use the head that the application runs. \\
+\hline
+3 & A one-line check of the analysis function. & Guards against an old definition being left in memory. \\
+\hline
+4 & Build 150 pairs of a speech clip and a music clip at eight levels, from 12~LU above to 36.4~LU below the speech, with both loudness measures (2,400 mixtures), and score each mixture and the clean clips. & The test material of Section~\ref{sec:ai-mixed}. \\
+\hline
+5 & Count, for each level, how often the sound-type step reports speech only, music only, both, or neither. & Shows whether the sound-type step still hears each source. \\
+\hline
+6 & Measure how far adding the other source moves the reading of each head, and how often it flips the label. & Shows that the speech reading is the steadier one. \\
+\hline
+7 & Compare the two orders of the heads: how often they give different labels, how often each keeps the label of the clean source it names, and how often a higher-score rule would differ from speech first. & The reason that speech is read first when a window holds both sources. \\
+\hline
+\end{longtable}
+
+\section{Notebook 05: Confirm Rule Simulation}
+This notebook chose how many identical labels in a row are needed before the stored label changes. It reads the pool of window labels (\texttt{sim\_pool.pkl}), which cell~2 of Notebook~06 writes, and it saves the results (\texttt{tag\_stability\_results.pkl}).
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 05}\label{tab:nb05}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & Load the pool of raw labels of each kind of sound and print how often each label occurs. & The input of the simulation (Table~\ref{tab:ai-pool}). \\
+\hline
+2 & Define the simulator: a timeline of scenes, raw labels drawn independently or from one clip for a whole scene, the confirm rule for a chosen $N$, the earlier majority vote of five labels, and the measures (accuracy each second, lag, false flips for each minute, and reversals for each hour). & The method of Section~\ref{sec:ai-confirm}. \\
+\hline
+3 & Run 300 timelines for three scene lengths, both ways of drawing errors, updates every 5.295 and 10 seconds, and $N$ from 1 to 6. & The results behind Table~\ref{tab:ai-sim}. \\
+\hline
+4 & Apply the rule that was fixed before the run: the smallest $N$ with at most 0.10 false flips for each minute. The answer is $N=2$, and the notebook prints what $N=2$ gives in every case and what no filter gives. & The confirm rule of two identical labels in a row. \\
+\hline
+\end{longtable}
+
+\section{Notebook 06: Update Interval and Smoothing Simulation}
+This notebook built the pool of window labels and then chose the update interval. It reads the heads' inputs and the clip kit from Drive, and it saves the pool (\texttt{sim\_pool.pkl}) and the results (\texttt{sim\_results.pkl} and \texttt{sim\_per.pkl}).
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 06}\label{tab:nb06}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & Set up and train the two heads as shipped. & Makes the pool come from the shipped pipeline. \\
+\hline
+2 & Run the first and the last window of every speech and music clip of the kit, and 200 windows of synthetic noise, through the full pipeline. Sort the raw labels into five kinds of sound (lively and calm speech, lively and calm music, and quiet) and save them as the pool. & The pool of Table~\ref{tab:ai-pool}, the input of both simulations. \\
+\hline
+3 & Define the simulator for smoothing: a span of recent labels and two thresholds, with the accuracy scored every second on the label that the application is holding. & The method of the interval grid. \\
+\hline
+4 & Run the grid: three scene lengths, seven update intervals (5.295 to 60 seconds), four smoothing spans, and three pairs of thresholds, with 300 timelines each. & The results of Table~\ref{tab:ai-grid}. \\
+\hline
+5 & For each scene length, take the best smoothing at each interval, compare it with the best overall by a bootstrap interval, and report the largest interval that is not clearly worse. The energy column is left empty, because no timing on a phone was made. & The choice of 5.295 seconds as the update interval (Section~\ref{sec:ai-confirm}). \\
+\hline
+\end{longtable}
+
+\section{Notebook 07: Car Recording Rating Check}
+This notebook compared the AI with people on real car recordings. It reads the AI package built by Notebook~03, the 30 recordings (\texttt{car\_clips}), the export of the Google Form in which the raters rated them (\texttt{car\_form\_responses.csv}), and optionally an answer key of the type of each clip. It saves the labels of the AI and the table of ratings.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.45\textwidth}|>{\raggedright\arraybackslash}p{.35\textwidth}|}
+\caption{Cells of Notebook 07}\label{tab:nb07}\\
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cells} & \textbf{What the cells do} & \textbf{Role in building the AI} \\
+\hline
+\endhead
+1 & A note on the order of work: the ratings are finished before the notebook is run, and the two blind raters are the primary result, with the recorder reported separately because the recorder was not blind. & Fixes the protocol before any result is seen. \\
+\hline
+2--3 & Mount Drive, find the package and the recordings, and load the models and the pipeline from the package, with the cutoffs read from its configuration file. & Runs the AI exactly as the application does. \\
+\hline
+4 & Reproduce the 10 golden clips and stop if any differs. & Shows that this notebook and the package give the same labels. \\
+\hline
+5 & Classify the first and the last window of each recording, with no change of level. & The labels of the AI for the recordings (Table~\ref{tab:ai-clips}). \\
+\hline
+6--7 & Preview the Form export and build one table of ratings for each clip (rater 1, rater 2, and recorder), with checks that no blind rating is blank and that every label is valid. & The ratings that the AI is compared with. \\
+\hline
+8 & Report the agreement of the two blind raters, the agreement of the AI with the label that both gave (25 clips), the confusion table, the result for each rater and each type of clip, and, as a supplement, the recorder as a third rater. & The result of Section~\ref{sec:ai-rating} (Table~\ref{tab:ai-raters}). \\
+\hline
+9 & Check whether the readings of the AI rank the clips as the raters do, without changing any cutoff. & A diagnostic only, not used to change the AI. \\
+\hline
+\end{longtable}

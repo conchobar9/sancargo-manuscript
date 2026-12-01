@@ -858,6 +858,42 @@ Destination & For an outbound trip, the driver has chosen a final destination. &
 
 Requests are served first-in, first-out. A passenger's place in the queue is fixed by the time the passenger first joined and never resets when the passenger edits their preferences. Passengers cannot widen their own mood selection, because free multi-selection weakens match quality. Instead, if no match is found after roughly two minutes, the system prompts the passenger to accept additional moods, and the search continues with the wider set.
 
+\subsection{Notebooks Used to Build and Test the AI}
+\label{sec:ai-notebooks}
+Every figure of the mood AI in this thesis comes from a numbered Google Colab notebook. The notebooks are kept in the project repository, in the folder \texttt{notebooks}, with their saved outputs, and Appendix~\ref{app:notebooks} explains each one cell by cell. Table~\ref{tab:ai-notebooks} lists them in the order in which they were run and shows what each one decided or measured.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Notebooks of the mood AI and where their results are}\label{tab:ai-notebooks}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{0.40\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|}
+        \hline
+        \textbf{Notebook} & \textbf{What it decided or measured} & \textbf{Where the results are} \\
+        \hline
+        01 Model and Dataset Selection & YAMNet and the x-vector for the embeddings, the speech and music data, the first music head, the neutral point of DEAM, and the cutoffs of the sound-type step & Sections~\ref{sec:ai-window} and~\ref{sec:ai-heads}; Tables~\ref{tab:ai-sound}, \ref{tab:ai-speechres}, \ref{tab:ai-deam}, and~\ref{tab:ai-pmemo} \\
+        \hline
+        02 Window-Level Validation & The music head trained and read on windows against the head trained on whole excerpts, and the speech head on windows & Section~\ref{sec:ai-heads}; Tables~\ref{tab:ai-deam} and~\ref{tab:ai-pmemo} \\
+        \hline
+        03 Build and Verify the AI Package & The final heads, the files of the application, the golden clips, and the check that the files reproduce the originals & Section~\ref{sec:ai-phones}; Table~\ref{tab:ai-phoneres} \\
+        \hline
+        04 Build the Speech and Music Clip Kit & The 200 speech clips and 250 music clips used by the later notebooks & Sections~\ref{sec:ai-mixed} and~\ref{sec:ai-confirm} \\
+        \hline
+        04 Mixed Audio Test & How one source changes the label of the other, and which head to read first & Section~\ref{sec:ai-mixed} \\
+        \hline
+        05 Confirm Rule Simulation & The number of identical labels in a row before the stored label changes & Section~\ref{sec:ai-confirm}; Table~\ref{tab:ai-sim} \\
+        \hline
+        06 Update Interval and Smoothing Simulation & The pool of window labels, and the update interval & Section~\ref{sec:ai-confirm}; Tables~\ref{tab:ai-pool} and~\ref{tab:ai-grid} \\
+        \hline
+        07 Car Recording Rating Check & The label of the AI against the labels of two blind raters on 30 car recordings & Section~\ref{sec:ai-rating}; Tables~\ref{tab:ai-raters} and~\ref{tab:ai-clips} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The notebooks depend on each other through files, so they were run in order. Notebook~01 chose the models and the data and saved the features. Notebook~02 checked the heads on the windows of 5.295~seconds that the application reads. Notebook~03 trained the final heads and wrote the package of files that is built into the application, together with the golden clips that the application must reproduce. The clip kit of the second Notebook~04 feeds the mixing test of the first and the pool of window labels that Notebooks~05 and~06 use for the simulations. Notebook~07 was run last, on the finished package, and only after the ratings were complete.
+
+The notebooks run in Google Colab with Google Drive mounted. They read and write files in one Drive folder, \texttt{SanCarGo\_AI}, so those files keep their names. The data sets (RAVDESS, DEAM, MUSAN, and PMEmo) are downloaded by the notebooks and are not stored in the repository. Two earlier versions, a draft of the package export and a first mixed-audio test, were set aside in an archive folder, and no result in this thesis comes from them.
+
 \subsection{Evaluation Plan}
 \label{sec:ai-eval}
 Table~\ref{tab:ai-verify} states how each requirement is verified, and Table~\ref{tab:ai-tests} gives the data and the method of each test of the final build. The comparisons that settled the build, with their data, methods, and results, are in Sections~\ref{sec:ai-window} to~\ref{sec:ai-confirm}, and the results of the tests of the final build are in Section~\ref{sec:ai-results}. Where a published figure exists, it is reported beside the result as a reference point and not as a target, because the data differ. The tests of the application and of the matching function are part of the testing plan in Section~\ref{sec:phases}.
