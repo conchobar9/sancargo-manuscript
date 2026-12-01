@@ -81,7 +81,7 @@ SanCarGo provides features for requesting, coordinating, and monitoring shared r
     \item \textbf{Destination selection and early drop-off}: For an outbound trip, the driver can select a destination through place search or a map pin. The normal drop-off confirmation requires the driver to be within the drop-off distance of the passenger's destination (Table~\ref{tab:rules-by-setting}); early drop-off is handled separately.
     \item \textbf{Ride history, feedback, and reports}: Users can review ride records and submit ratings or reports through the application.
     \item \textbf{Mood-based matching}: Passengers choose the moods they accept, and the driver's phone rates the sound in the car as Lively, Calm, or Quiet (Section~\ref{sec:ai}). The mood is applied as a filter when a driver accepts a request.
-    \item \textbf{Ride Tokens and CES points}: For student drivers, the system tracks accumulated Ride Tokens and converts them into CES points (Section~\ref{sec:tokens}), which rewards their contribution to shared transportation.
+    \item \textbf{Ride Tokens and CES points}: For student drivers, the system tracks accumulated Ride Tokens and shows their CES point equivalent (Section~\ref{sec:tokens}), where 100 Ride Tokens equal 1 CES point. The CES Office credits the actual CES points, which rewards the contribution of the driver to shared transportation.
     \item \textbf{Emergency alert}: The application provides an alert that records the event and notifies administrators. It should not be described as a direct connection to emergency responders.
     \item \textbf{Account verification and administration}: Registration requires verification and administrative review. Administrators can review registrations, manage users and ride points, review Ride Token claims, set the fuel price and semester period that drive the Ride Token system, and examine reports and ride records.
     \item \textbf{Connectivity and error handling}: The application indicates loss of connectivity and records supported errors through Firebase Crashlytics. Server-dependent actions, including request creation and acceptance, require a connection.
@@ -1766,7 +1766,7 @@ A former LTFRB employee who reviewed the thesis proposal recommended limiting dr
 
 \subsection{Ethical Considerations and Data Management}
 \paragraph{Application data security and retention.}
-Table~\ref{tab:privacy-controls} summarizes the application controls described in this section. Their deployed operation remains subject to verification.
+Table~\ref{tab:privacy-controls} summarizes the application controls described in this section. The Firestore and Storage rules among them are covered by the rules tests, which passed on the final build (Section~\ref{sec:unit-results}). The retention and withdrawal functions have no automated test of their own and were checked by the system cases on safety and privacy (Appendix~\ref{app:systemcases}). The controls that the researchers carry out by hand, such as the review of the access logs, are described as planned.
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.62\textwidth}|}
 \caption{Privacy and Security Controls in SanCarGo}\label{tab:privacy-controls}\\
@@ -1797,7 +1797,7 @@ Account withdrawal requires authentication and is refused while the user has a p
 \begin{enumerate}
     \item \textbf{Minimizing the Risk of Harm for the Preliminary Survey}: For the preliminary Google Forms survey aimed at understanding participants' residential locations and commuting preferences, the primary risk involves the sensitivity of location-related data. To minimize this, data collection was strictly limited to what is essential for focusing the app's geographical development. Participation was voluntary, and respondents were assured that their specific location data would be handled with care, potentially aggregated or pseudonymized early in the analysis to prevent individual identification and used solely for the purpose of tailoring the application's scope. No adverse consequences would arise from choosing not to participate or from any specific responses provided.
 
-    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety was paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT was held inside the campus only and was planned to last two weeks; drivers were verified before they could offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers could decline or stop any ride; a rating system fostered accountability; an emergency button let any user raise an alert (it notified the administrators and created an entry in the admin logs with the user's name, role, date and time, and it did not contact the authorities or share the user's live location); and a designated safety monitor followed an escalation procedure.
+    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety was paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT was held inside the campus only and was planned to last one week; drivers were verified before they could offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers could decline or stop any ride; a rating system fostered accountability; an emergency button let any user raise an alert (it notified the administrators and created an entry in the admin logs with the user's name, role, date and time, and it did not contact the authorities or share the user's live location); and a designated safety monitor followed an escalation procedure.
 
     \item \textbf{Obtaining Informed Consent}: A robust informed consent process was implemented for both the preliminary survey and the application testing phases. For the Google Forms survey, participants received a clear explanation of its purpose (to gather data on location and commuting preferences for app development), how their data would be used, and an assurance of voluntary participation. For the application prototype, this process was integrated into the onboarding interface, and the microphone is used only after a plain-language consent dialog appears before the operating system's own permission prompt. Users (both drivers and passengers) received plain-language information about the app’s purpose, functionality, specific data usage (including location tracking and ride history), potential risks associated with ridesharing, and their right to withdraw at any time without penalty, requiring their active acknowledgement and agreement before participation.
 
@@ -1869,7 +1869,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 \end{footnotesize}
 
 \subsection[Data Flow, Storage, and Access]{Data Flow, Storage, and Access}\label{sec:dataflow}
-\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase (Authentication, Firestore, Cloud Storage, and Cloud Functions), the Google Maps Platform (route and place requests), and Google Forms (surveys), and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the researchers review the access logs every week during the testing. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
+\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase (Authentication, Firestore, Cloud Storage, and Cloud Functions), the Google Maps Platform (route and place requests), and Google Forms (surveys), and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the researchers planned to review the access logs every week during the testing. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
 
 \begin{figure}[htbp]
 \centering
@@ -1879,7 +1879,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 
 \textit{Storage.} Digital research data are stored in Firebase (Google Cloud) and in the researchers' Google accounts, and downloaded files are kept only in a closed, password-protected folder on the researchers' laptops, which are locked with a password and are not shared. No identifiable research data are kept on removable media such as memory sticks. Backups are made only inside the same accounts. Credentials and encryption keys are kept out of the source code and are restricted to the researchers. Local copies in the phones of the participants (the application cache) are cleared at the end of the testing. Signed paper forms are scanned and kept in a closed folder.
 
-\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, administrator accounts are protected by multi-factor sign-in, and the access logs are reviewed as stated above.
+\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs were to be reviewed as stated above. Multi-factor sign-in for administrator accounts was not enabled, and it is recommended before wider release (Section~\ref{sec:recs}).
 
 \begin{footnotesize}
 \begin{longtable}{p{0.22\textwidth}p{0.62\textwidth}}
@@ -2165,13 +2165,14 @@ After each survey closed, the proponents read the comments (every Fail comment i
     \item Ride Completion and Token System
 Test Scenario: Upon completing a ride, the system awarded Ride Tokens to the driver.
 Expected Outcome: The correct amount of tokens was credited to the driver’s account.
-Testing Method: Simulated rides with pre-defined fare calculations to check accuracy.
+Testing Method: Simulated rides with pre-defined token calculations to check accuracy.
 
-    \item CES Point Conversion
+    \item CES Point Conversion (planned, not run)
         \begin{itemize}
-            \item Test Scenario: A user redeemed 100 ride tokens for 1 CES point.
-            \item Expected Outcome: The CES point was correctly recorded in the system and appeared in the user’s profile.
-            \item Testing Method: Admin verification of CES point logs.
+            \item Test Scenario: A driver with 100 approved Ride Tokens is credited 1 CES point by the CES Office.
+            \item Expected Outcome: The CES Office records the point, and the profile of the driver in the application shows the same CES point equivalent of the approved tokens.
+            \item Testing Method: Comparison of the records of the CES Office with the CES point equivalent shown in the application.
+            \item Status: Not run. The application does not convert Ride Tokens itself, and the Ride Tokens earned in the UAT were not converted; the drivers are to receive CES points through the approved CES Form A (Section~\ref{sec:scope}). The CES point equivalent that the application shows (100 Ride Tokens equal 1 CES point) is part of the Ride Token calculation that the cases S-D1 to S-D4 check.
         \end{itemize}
         
     \item Admin Controls

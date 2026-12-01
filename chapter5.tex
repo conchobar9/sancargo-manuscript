@@ -68,6 +68,8 @@ The recommendations are grouped into the mood AI, the application, testing, and 
 
 \textbf{Use a paid Apple Developer Program membership for iOS testing.} It would remove the limits of free Apple IDs: about 100 test devices, distribution through TestFlight without cables, Developer Mode, or seven-day reinstalls, and push notifications on iOS.
 
+\textbf{Enable multi-factor sign-in for administrator accounts.} Administrators can approve registrations and read the documents of participants. Multi-factor sign-in was not enabled for them in this study, and it should be enabled before the application is opened to more users.
+
 \textbf{Enable Firebase App Check before any wider release.} App Check is installed in the application but was not enabled in this study (Section~\ref{sec:privacy-controls}). Before the application is opened to more users, it should be enabled in monitoring mode first, with debug tokens registered for the test devices, and enforced only after the legitimate builds are shown to pass, so that real users and testers are not locked out.
 
 \textbf{Confirm the regulatory status of the incentive.} Before wider deployment, obtain a written determination from the LTFRB on whether CES points awarded for ridesharing constitute compensation.
