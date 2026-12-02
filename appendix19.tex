@@ -1,23 +1,9 @@
 % Appendix: Project Checking Strategy
 \chapter{Project Checking Strategy}\label{app:checking}
 
-\section{Purpose and Format}\label{sec:chk-purpose}
-The project checking will be a live demonstration of SanCarGo for the panelists, with the advisers present as observers. It will serve four purposes:
-\begin{enumerate}
-    \item to show the whole process of using the application, from registration to the administrator's review of a Ride Token claim;
-    \item to show the ride scenarios and the edge cases of the matching rules;
-    \item to follow the examples of Section~\ref{sec:tokens}, so that the panel can check each award against a value computed in advance;
-    \item to let the panelists take part as passengers.
-\end{enumerate}
-It will be held in the controlled setting, so the values of the controlled setting in Table~\ref{tab:rules-by-setting} will apply. Every ride will be made on physical phones with real GPS inside the USC-TC campus, and no emulator or simulated location will be used.
-
-The advisers approved the format in which the proponents are the drivers and the panelists ride as passengers. Two conditions come with that approval:
-\begin{itemize}
-    \item \textbf{Advisers do not use the application.} Because the advisers supervise the work of the proponents, they could be biased, so the application will not be installed on their phones and they will not take a passenger role. They attend as observers, watching from the room in Bunzel, and they may join a trip as observers if the panel asks them to.
-    \item \textbf{Volunteers as extra passengers.} The panelists are invited to ride as passengers. If fewer panelists take part than there are passenger roles, student volunteers will take the remaining roles. A volunteer follows the same script and the same steps, and the expected results and the Ride Token values are the same. The two trips are made one after the other, so the proponents who are not driving can also ride in the same vehicle and take passenger roles, with only one or two panelists or a volunteer present.
-\end{itemize}
-
 \section{Points and Setup}\label{sec:chk-points}
+The project checking will be a live demonstration of SanCarGo in the controlled setting, so the values of the controlled setting in Table~\ref{tab:rules-by-setting} will apply. It will use one car and physical phones with real GPS inside the USC-TC campus, with no emulator and no simulated location. The car will make the outbound trip first and then the inbound trip. A proponent will drive, and the passengers will be panelists, student volunteers, or proponents who are not driving.
+
 Table~\ref{tab:chk-points} lists the ride points. The distances are the driving distances of the Google Maps route between each building and the Bunzel Lobby pin, which is in front of the building. They will be checked against the route measured by the application, which is the figure used to compute Ride Tokens.
 
 \begin{table}[htbp]
@@ -41,213 +27,46 @@ Table~\ref{tab:chk-points} lists the ride points. The distances are the driving 
     \par\smallskip{\footnotesize The distance is the same in both directions. TC Church is not used because it is off the route between the RH Building and the Bunzel Lobby (about 0.90 km outbound and 0.35 km inbound, because of one-way roads).}
 \end{table}
 
-Before the checking, the proponents will do the following.
+Before the checking, the proponents will prepare the demonstration accounts, the phones, and the expected Ride Tokens. The step-by-step scenarios of each trip will be written during the practice runs, and this appendix gives only the outline.
 
-\begin{longtable}{|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.70\textwidth}|}
-\caption{Preparation Before the Checking}\label{tab:chk-prep}\\
-\hline
-\textbf{Preparation} & \textbf{What the proponents do} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Preparation} & \textbf{What the proponents do} \\
-\hline
-\endhead
-Route and accounts & Confirm on the driver's map, with the RH Building as the destination, that USC TC Portal and SMED/Dorm appear in the drop-off list (they must lie within 30~m of the route). Walk-test the distances of Table~\ref{tab:rules-by-setting} and mark the standing spots. Check the signal at every point. Register the demonstration accounts. Compute the expected Ride Tokens and print the reference sheet (Section~\ref{sec:chk-tokens}). Brief the safety monitor. \\
-\hline
-Devices & Rebuild the iPhones within 7 days because of the free Apple ID. Install the application on the phones of the panelists who agree, or lend them iPhones of the proponents. Do the same for any volunteer. The application is not installed on the phones of the advisers. \\
-\hline
-Approvals & Confirm the insurance and consent arrangements for passengers who are not students, and collect the consent of the volunteers. \\
-\hline
-Volunteers & Ask for volunteers beforehand, so that every passenger role can be filled whatever number of panelists attends. \\
-\hline
-Rehearsal & Walk the whole script once. \\
-\hline
-\end{longtable}
+\section{Outline of the Checking}\label{sec:chk-outline}
+The checking will have four parts: a short demonstration of registration and the admin side, the outbound trip, the inbound trip, and the admin review of the Ride Tokens. The outbound and the inbound trip are made one after the other, so one car is enough.
 
-\section{Cast}\label{sec:chk-cast}
-The passenger roles are called P1 to P5. A panelist takes each role where one is present. A volunteer, or a proponent who is not driving, takes the roles that remain. Because the outbound and the inbound trip are made one at a time, all the proponents can be in the same vehicle during a trip, together with one or two panelists or a volunteer.
+\subsection{Registration and Admin}
+The proponents will show how a user registers and is approved, with the following in view:
+\begin{itemize}
+    \item registration with a USC email, the document upload, and the wait for approval;
+    \item the administrator approving, denying, and suspending an account;
+    \item the difference between the profile screens of a passenger, a driver, and an administrator.
+\end{itemize}
 
-\begin{longtable}{|>{\raggedright\arraybackslash}p{.28\textwidth}|>{\raggedright\arraybackslash}p{.58\textwidth}|}
-\caption{Roles in the Checking}\label{tab:chk-cast}\\
-\hline
-\textbf{Role} & \textbf{Who} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Role} & \textbf{Who} \\
-\hline
-\endhead
-Driver, outbound & Proponent 1, Car 1 \\
-\hline
-Driver, inbound & Proponent 2, Car 2, waiting at the RH Building \\
-\hline
-Passengers who ride (P1 to P4) & Panelists, with volunteers or the proponents who are not driving for any role that no panelist takes \\
-\hline
-Fifth requester (P5) & A panelist or a volunteer; P5 stays with Proponent 3 \\
-\hline
-Admin operator & Proponent 3 \\
-\hline
-Narrator & The driver of the vehicle narrates aloud. \\
-\hline
-Safety monitor & In the field \\
-\hline
-Advisers & Observers. They watch from the room in Bunzel, or join a trip as observers if the panel asks them to. They do not take a passenger role and do not use the application. \\
-\hline
-\end{longtable}
+\subsection{Trip 1: Outbound}\label{sec:chk-trip1}
+The car will start at the Bunzel Lobby, with the passengers inside the Bunzel geofence, so that the application offers an outbound trip. The drop-off points will be USC TC Portal and SMED/Dorm, and the trip will end at the RH Building. The trip will show:
+\begin{itemize}
+    \item the driver choosing the RH Building as the end destination and seeing the drop-off points along the route with a request count for each;
+    \item passengers requesting in order and being served first in, first out, and the seats limiting the number of passengers;
+    \item the pickup at the Bunzel Lobby and the start of the trip;
+    \item a regular drop-off at USC TC Portal, confirmed within the drop-off distance;
+    \item an early drop-off near SMED/Dorm, which earns the flat Ride Token;
+    \item the end of the trip near the RH Building, where the first passenger is priced on the distance actually driven.
+\end{itemize}
 
-\section{Run of Show}\label{sec:chk-run}
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.38\textwidth}|>{\raggedright\arraybackslash}p{.40\textwidth}|}
-\caption{Run of Show (about one hour)}\label{tab:chk-time}\\
-\hline
-\textbf{Time} & \textbf{Part} & \textbf{Where and how} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Time} & \textbf{Part} & \textbf{Where and how} \\
-\hline
-\endhead
-0:00 & Briefing and Part 1: registration and admin (15 min) & Room in Bunzel \\
-\hline
-0:05 & Car 2 to the RH Building & Proponent 2 drives Car 2 to the RH Building, or all the proponents travel together in one vehicle \\
-\hline
-0:15 & Trip 1: outbound (10 min) & Bunzel Lobby to the RH Building \\
-\hline
-0:25 & Trip 2: inbound (12 min) & RH Building to the Bunzel Lobby \\
-\hline
-0:37 & Part 4: admin and Ride Token check & Room in Bunzel \\
-\hline
-\end{longtable}
+\subsection{Trip 2: Inbound}\label{sec:chk-trip2}
+The car will start at the RH Building, outside the geofence, so that the application offers an inbound trip. The pickup points will be the RH Building, SMED/Dorm, and USC TC Portal, and the trip will end at the Bunzel Lobby. The trip will show:
+\begin{itemize}
+    \item the request and acceptance distances, including a passenger who is too far to request and a driver who must move closer before accepting;
+    \item first in, first out order among the requests of one pickup point;
+    \item the mood and vehicle preferences filtering a request, and the passenger widening the preference after a short wait;
+    \item the route check, including a request appearing after the driver leaves the planned route and the route is recalculated;
+    \item chat between a passenger and the driver during the ride;
+    \item the completion of the ride inside the Bunzel geofence, the rating of the driver, and the emergency button, which only alerts the administrators.
+\end{itemize}
 
-\section{Part 1: Registration and Admin}\label{sec:chk-part1}
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.38\textwidth}|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|}
-\caption{Part 1: Registration and Admin}\label{tab:chk-reg}\\
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endhead
-1 & A passenger registers with a USC email, uploads the School ID and Study Load, and accepts the terms. & P3 & Status screen: awaiting approval. \\
-\hline
-2 & A registration with a non-USC email is tried. & P4 & Refused with a clear message. \\
-\hline
-3 & A login before email verification is tried. & P1 & Login blocked. \\
-\hline
-4 & A car driver and a motorcycle driver register with their documents. & Proponent 1 (car), Proponent 2 (motorcycle, demonstration account) & Documents accepted. \\
-\hline
-5 & The administrator approves the passenger and the drivers, denies one with a reason, and suspends one account. & Proponent 3 & Each user sees the matching status screen. \\
-\hline
-6 & The Profile screens of a passenger, a driver, and an administrator are compared. & P2 & Only drivers see Ride Tokens. Only admins see reports. \\
-\hline
-\end{longtable}
-
-\section{Trip 1: Outbound}\label{sec:chk-trip1}
-All passengers will be inside the Bunzel geofence, so the application will offer an outbound trip. The driver will set the end destination to the RH Building and check that USC TC Portal and SMED/Dorm appear in the drop-off list with a request count each. Seats will be set to the number of passengers who ride (four).
-
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.38\textwidth}|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|}
-\caption{Trip 1: Outbound, from the Bunzel Lobby to the RH Building}\label{tab:chk-trip1}\\
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endhead
-1 & The first two passengers request a ride to the RH Building, in order. & P1, then P2 & Requests queue in order. \\
-\hline
-2 & The third passenger requests USC TC Portal, and the fourth requests SMED/Dorm. & P3, P4 & Counts update on the driver's list. \\
-\hline
-3 & A fifth requester requests. & P5 & Blocked: no seat left. \\
-\hline
-4 & The driver tries to accept the third passenger before the first. & Proponent 1 & Refused: first in, first out. Accepted in order. \\
-\hline
-5 & The driver confirms the pickups at the Bunzel Lobby. & Proponent 1 & The trip starts. \\
-\hline
-6 & The third passenger gets off at USC TC Portal. & P3 & Confirm Drop-off appears within 30~m. \\
-\hline
-7 & The fourth passenger requests an early drop-off before SMED/Dorm. & P4 & The driver is notified and the passenger gets off (flat 1 Ride Token). \\
-\hline
-8 & The driver stops 50 to 60~m before the RH Building and ends the trip with a reason. & Proponent 1 & Confirm Drop-off does not appear. The first passenger is priced on the distance driven and the second earns the flat 1 (Scenario N). \\
-\hline
-\end{longtable}
-
-\section{Trip 2: Inbound}\label{sec:chk-trip2}
-The driver will start at the RH Building, outside the geofence, so the application will offer an inbound trip. The pickups will be the RH Building, SMED/Dorm, and USC TC Portal, and the drop-off will be the Bunzel Lobby. The passengers will be the four who rode on Trip 1, each at the point where they got off.
-
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.38\textwidth}|>{\raggedright\arraybackslash}p{.16\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|}
-\caption{Trip 2: Inbound, from the RH Building to the Bunzel Lobby}\label{tab:chk-trip2}\\
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Step} & \textbf{Action} & \textbf{Who} & \textbf{Expected} \\
-\hline
-\endhead
-1 & The second RH passenger stands about 40~m from the RH pin and tries to request. & P2 & ``Too far''. \\
-\hline
-2 & That passenger walks to within 20~m. The two RH passengers request, in order. & P1, P2 & Both queue. \\
-\hline
-3 & The driver tries the second requester first. & Proponent 2 & Refused: first in, first out. \\
-\hline
-4 & The SMED/Dorm passenger requests, accepting Quiet only, while music plays near the driver. & P4 & Blocked by the mood filter. After about 2 minutes the passenger widens the preference and is accepted. \\
-\hline
-5 & The USC TC Portal passenger requests, preferring a motorcycle. & P3 & Blocked: no motorcycle driver. After about 2 minutes the passenger widens it. \\
-\hline
-6 & The driver drives toward each pickup and tries to accept. & Proponent 2 & A request is shown when its pickup is within 30~m of the remaining route. Accept stays disabled (``Move closer'') until the driver is within 100~m of the pin. \\
-\hline
-7 & The driver leaves the route slightly on campus roads. & Proponent 2 & The route is recalculated and a request that comes within 30~m of the new route appears. \\
-\hline
-8 & A passenger sends a chat message. & P3 & It appears on the other phone. \\
-\hline
-9 & The ride is completed inside the Bunzel geofence, or within 150~m of it. & Proponent 2 & Arrival and completion screens appear. \\
-\hline
-10 & The passengers rate the driver. The emergency button is shown (it only alerts the administrators). & All passengers & The Ride Token claim shows pending. \\
-\hline
-\end{longtable}
-
-The two RH passengers (Scenario K, Appendix~\ref{app:scenarios}) will be the first pickup and will travel the whole shared distance, so they will split the first-passenger value equally.
-
-\section{Ride Token Reference}\label{sec:chk-tokens}
-The expected values will be recomputed on the day from the live fuel price, the route lengths measured by the application, and the vehicle category of the car. Table~\ref{tab:chk-tokens} shows the same values as Scenarios M and N of Section~\ref{sec:tokens}, which use a gasoline price of PHP 68.16 per liter and a vehicle of 12~km/L, and a first passenger who gets off 0.60~km from the Bunzel Lobby on Trip 1.
-
-\begin{longtable}{|c|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|>{\raggedright\arraybackslash}p{.31\textwidth}|>{\raggedright\arraybackslash}p{.12\textwidth}|}
-\caption{Expected Ride Tokens of the Two Trips}\label{tab:chk-tokens}\\
-\hline
-\textbf{Trip} & \textbf{Who} & \textbf{Point} & \textbf{Rule} & \textbf{Expected} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Trip} & \textbf{Who} & \textbf{Point} & \textbf{Rule} & \textbf{Expected} \\
-\hline
-\endhead
-1 & P1 (first passenger, leaves early) & RH Building, exit at 0.60 km & Fuel cost on the distance driven, divided by 5 & 0.69 \\
-\hline
-1 & P3 & USC TC Portal (regular) & $0.14 / (0.60 - 0.14)$ & 0.31 \\
-\hline
-1 & P2, P4 & Early drop-offs & Flat rate, 1 each & 2.00 \\
-\hline
-2 & P1, P2 & RH Building (whole distance) & First-passenger value shared equally & 0.74 in total (0.37 each) \\
-\hline
-2 & P4 & SMED/Dorm & $0.45 / (0.65 - 0.45)$ & 2.25 \\
-\hline
-2 & P3 & USC TC Portal & $0.14 / (0.65 - 0.14)$ & 0.28 \\
-\hline
-\end{longtable}
-
-The other scenarios of Section~\ref{sec:tokens} will be explained from the calculator and will not be driven.
-
-\section{Part 4: Admin and Ride Token Check}\label{sec:chk-part4}
-Proponent 3 will open each Ride Token claim and compare its per-passenger breakdown with Table~\ref{tab:chk-tokens}. The emergency alert and the report will be opened in the admin screens, and the panel will check two awards with a calculator.
+\subsection{Admin and Ride Token Review}\label{sec:chk-part4}
+After the trips, an administrator will open the Ride Token claim of each trip and compare its per-passenger breakdown with the expected values. The expected values will be computed beforehand from the live fuel price, the route lengths measured by the application, and the vehicle category of the car, following the examples of Section~\ref{sec:tokens}, for instance Scenarios K, M, and N (Appendix~\ref{app:scenarios}). The emergency alert and a report will also be opened in the admin screens, and the panel will check an award with a calculator. The other scenarios of Section~\ref{sec:tokens} will be explained from the calculator and will not be driven.
 
 \section{Contingencies and Safety}\label{sec:chk-safety}
 \begin{itemize}
     \item If a request does not appear, the step will be repeated from a second point. No emulator will be used as a fallback.
-    \item If fewer panelists take part than there are passenger roles, volunteers or the proponents who are not driving will take the remaining roles, and the script does not change.
-    \item The advisers will watch from the room in Bunzel, or join a trip as observers if the panel asks them to. They will not use the application.
-    \item The safety protocol (Section~\ref{sec:uat-safety}) will apply to every ride, and to the volunteers as to the panelists.
+    \item If fewer panelists take part than there are passenger roles, student volunteers or the proponents who are not driving will take the remaining roles, and the safety protocol (Section~\ref{sec:uat-safety}) applies to them as to the panelists.
 \end{itemize}
