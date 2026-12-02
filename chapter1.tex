@@ -12,7 +12,9 @@ With the lack of ridesharing platforms in the Philippines, there is a missed opp
 \section{Goal and Objectives}\label{sec:objectives}
 The primary goal of this thesis project is to develop, deploy, and test a mobile ridesharing application specifically designed to meet the transportation needs of students of the University of San Carlos.
 
+\Needspace{5\baselineskip}
 To achieve this goal, the project has the following objectives:
+\nopagebreak
 \begin{enumerate}
     \item Design and develop a mobile application that allows student-users to perform a rideshare service.
     \item Create a real-time ride-matching algorithm that integrates a mood-based AI matching system, pairing student-passengers with student-drivers.
@@ -32,7 +34,9 @@ Its main features are account verification, ride requests and matching, route di
 
 Access is limited to verified USC students and administrators, and no money is exchanged between users. Student-drivers earn Ride Tokens, calculated from factors such as the weekly fuel price, vehicle fuel efficiency, distance traveled, and passenger pickup or drop-off points. Ride Tokens cannot be bought or exchanged for cash but are convertible into Community Extension Service (CES) points in collaboration with the USC CES Office. Department of Transportation (DOTr) Department Order No.~2018-013 defines a Transport Network Vehicle Service (TNVS) as involving transportation for compensation~\cite{dotr2018do013}. The application therefore involves no monetary payment, with the intent of remaining outside that classification. This approach was informed by consultation with a former Land Transportation Franchising and Regulatory Board (LTFRB) employee familiar with these services.
 
+\Needspace{5\baselineskip}
 \subsection{Limitations}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Testing setting.} On the advice of the Research Ethics Committee, user acceptance testing (UAT) is limited to USC-TC, with the Bunzel Building as the geofenced terminal and other campus buildings as ride points. The study does not test how the application performs on public roads (Section~\ref{sec:rec-changes}).
     \item \textbf{Participation.} The UAT involves Computer Engineering students, aged 18 or older and enrolled during the 1st Semester of AY 2026--2027. Its results mainly reflect usability and user perception. Beta testing involves volunteers from outside the department, such as family and friends of the proponents, with rides simulated on emulators.
@@ -44,7 +48,9 @@ Access is limited to verified USC students and administrators, and no money is e
 \end{itemize}
 
 \section{Significance of the Study}
+\Needspace{5\baselineskip}
 This project examines the feasibility and usability of a student ridesharing application for undergraduate students of the University of San Carlos. In a controlled campus setting, students rate its usability with the System Usability Scale. Wider benefits depend on broader adoption and further study. The major beneficiaries are:
+\nopagebreak
 \begin{itemize}
     \item \textbf{Undergraduate students}, who may gain another transportation option for campus trips, in which no money is exchanged.
     \item \textbf{Student-drivers}, who may earn CES points by offering rides, subject to the rules of the incentive system.
@@ -56,14 +62,18 @@ This project examines the feasibility and usability of a student ridesharing app
 \section{Definition of Terms}\label{sec:terms}
 The terms used in this paper have the following meanings.
 
+\Needspace{5\baselineskip}
 \paragraph{Users.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Student-driver:} A verified USC student who offers a ride in their own vehicle through SanCarGo.
     \item \textbf{Student-passenger:} A verified USC student who requests a ride through SanCarGo.
     \item \textbf{Administrator:} An authorized user who reviews registrations, reports, and Ride Token claims, and manages users, ride points, the fuel price, semester dates, and other settings.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \paragraph{Trips and locations.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Geofence:} A virtual polygon on the map that the system uses to tell whether a user is inside or outside an area.
     \item \textbf{Design setting:} The use of SanCarGo as designed, for real commuting, with the campus-wide geofence and longer distance limits.
@@ -74,7 +84,9 @@ The terms used in this paper have the following meanings.
     \item \textbf{Ride point:} A pickup or drop-off point set by the administrator. Passengers choose from these points and cannot enter a free location. A student-driver may search for or pin the final destination of an outbound trip.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \paragraph{Matching and safety.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Matching:} The process of pairing a ride request with an eligible student-driver, based on conditions that include distance, trip direction, free seats, queue order, and mood and vehicle preferences.
     \item \textbf{First-in, first-out (FIFO) queue:} The order in which requests at the same queue point and direction are served, earliest first.
@@ -84,7 +96,9 @@ The terms used in this paper have the following meanings.
     \item \textbf{Emergency button:} A button that alerts the administrators during a ride. It does not contact emergency services.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \paragraph{Incentive system.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Ride Token:} A non-monetary reward that a student-driver earns for a completed ride. It is calculated from the estimated fuel cost of the trip and the rules for additional passengers and early drop-offs. It cannot be bought or exchanged for cash.
     \item \textbf{Ride Token Regulator:} The divisor of five applied to the estimated fuel cost of a trip, so that Ride Tokens accumulate gradually across semesters.
@@ -92,7 +106,9 @@ The terms used in this paper have the following meanings.
     \item \textbf{Remunerate:} As used in this study, to recognize a student-driver's rideshare service with Ride Tokens, which are convertible into CES points under the rules in Section~\ref{sec:tokens}. It does not refer to payment of money for the service.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \paragraph{Mood AI.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Mood AI:} The part of SanCarGo that rates the energy of the sound inside a car, using the student-driver's phone. It does not judge any person's mood or emotional state and is not used for motorcycles.
     \item \textbf{Arousal:} The energy of a sound, from low to high, regardless of how pleasant it is.
@@ -102,7 +118,9 @@ The terms used in this paper have the following meanings.
     \item \textbf{On-device inference:} Running the mood AI on the student-driver's phone. Audio is not stored or uploaded, and only the resulting label is stored.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \paragraph{Testing and regulation.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{User acceptance testing (UAT):} Testing in which intended users try the application and evaluate whether it meets their needs.
     \item \textbf{System Usability Scale (SUS):} A ten-item questionnaire that produces a usability score from 0 to 100.

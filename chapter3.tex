@@ -68,7 +68,9 @@ The tools of the mood AI, which are the models, the training data, and the on-de
 
 \section{System Features}
 
+\Needspace{5\baselineskip}
 SanCarGo provides features for requesting, coordinating, and monitoring shared rides within a restricted student community:
+\nopagebreak
 \begin{itemize}
     \item \textbf{Ride requests and acceptance}: Passengers request a ride using designated ride points. Available drivers can review and accept eligible requests, subject to server-side checks, and can pause new requests during a trip.
     \item \textbf{Trip-direction classification}: The application classifies trips as inbound or outbound according to the user’s position relative to the Bunzel Building geofence.
@@ -357,7 +359,9 @@ The matching logic is the same in both settings. What changes is the size of the
 
 \textit{Why there are two settings.} The design setting is the one the system was built for: students commuting between their homes and the campus, on public roads, with ride points that can lie several kilometers from the campus. The study was limited to the campus, so that setting could not be tested on public roads. Testing and demonstration therefore took place inside USC-TC, where the pickup and drop-off points are only about 0.1 to 0.65~km from the Bunzel Lobby, and the controlled setting was introduced to make the rules workable at that scale.
 
+\Needspace{5\baselineskip}
 \textit{What the controlled setting changes.} Four things change, and each one is the same kind of change: the distances shrink to fit the campus.
+\nopagebreak
 \begin{itemize}
     \item \textbf{Area.} The geofence is a small polygon around the Bunzel building and not the whole campus, so a point on the campus outside the building counts as outside the fence, and a trip that starts there is inbound.
     \item \textbf{Requests and acceptance.} An inbound passenger must be much closer to the pickup point, and an inbound driver must be much closer to it before accepting. At the scale of the campus, the design acceptance distance would be satisfied by a driver almost anywhere on it, so the check would hardly restrict anything.
@@ -448,7 +452,9 @@ The descriptions in the first three columns are assumptions of the proponents, b
 
 \textbf{Why arousal.} Studies of affect, environments, and music describe sound on an arousal axis~\cite{russell1980circumplex,russell1980environments,panda2023audio}, and no study gives loudness or tempo cutoffs for a vehicle (Section~\ref{sec:lit-audio}). Arousal also applies to speech and music alike (R2).
 
+\Needspace{5\baselineskip}
 \textbf{Why three moods.} The proponents weighed three levels against two levels, four or five levels, music genres, emotion categories such as happy and sad, and a continuous energy score. Three levels were chosen for four reasons.
+\nopagebreak
 \begin{enumerate}
     \item \textbf{A passenger must find a driver quickly.} The more moods there are, the fewer available drivers fall in each one, so the chance that at least one matches a passenger falls. This is the principle of thickness~\cite{roth2008market}. Table~\ref{tab:ai-chance} shows the effect when the drivers are spread evenly over the moods and the passenger accepts one mood. The values are illustrative, since real tastes are uneven, and a passenger can also select more than one mood or No Preference, which raises the chance.
     \item \textbf{People agree less on finer categories.} Agreement falls as mood categories become finer~\cite{hu2008mirex,gomez2019emotions}, and low agreement limits how well a model can match human ratings.
@@ -503,7 +509,9 @@ The basis of every value is stated where it is introduced as a study, a range th
 
 \textbf{Sound type.} YAMNet scores the window and gives, for each of its 10 frames, a score for each of its 521 sound classes and an embedding of 1,024 numbers. The speech score is the mean over the frames of class 0 (Speech), and the music score is the mean of class 132 (Music). A window holds speech when the speech score is at least 0.15, and music when the music score is at least 0.20. The cutoffs were set by a search on tuning data, in line with the practice of setting thresholds on validation data~\cite{cances2019postprocessing}. The search is test AI-1 of Section~\ref{sec:phases},. The YAMNet file that runs in the application is a TensorFlow Lite model of 15.0~MB that uses only the built-in operations of the runtime.
 
+\Needspace{5\baselineskip}
 \textbf{Decision rule.} Speech is checked first:
+\nopagebreak
 \begin{enumerate}
     \item If the speech score is at least 0.15, the speech head decides, and the label is Lively or Calm.
     \item Otherwise, if the music score is at least 0.20, the music head decides, and the label is Lively or Calm.
@@ -690,14 +698,18 @@ CES Points based on their contributions to shared transportation. This system op
 
 The CES Office's donation activities use a benchmark of PHP~100 for 1 CES point. SanCarGo treats ridesharing as a community service in which the student-driver contributes fuel. The application estimates the fuel cost from the distance, the vehicle category, and the weekly fuel price. It divides this cost by a Ride Token Regulator of 5, so that earning is spread across several semesters and is harder to abuse. For example, PHP~100 of estimated fuel for one passenger over the whole trip earns 20 Ride Tokens, not 100.
 
+\Needspace{5\baselineskip}
 Passengers who travel the whole shared distance split this value equally. Passengers who share only part of it, and early drop-offs, are credited under the separate rules in this section. The application does not accept, transfer, or pay out money, and Ride Tokens cannot be bought or exchanged for cash. The limits are:
+\nopagebreak
 \begin{itemize}
     \item 100 Ride Tokens = 1 CES point
     \item 300 Ride Tokens (3 CES points) per semester
     \item 1,800 Ride Tokens (18 CES points) in total over three academic years (six semesters). This span reflects the proponents' expectation that students from fourth year onward drive to campus less often.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 Each driver earns tokens based on:
+\nopagebreak
 \begin{itemize}
     \item Fuel Consumption: Calculated based on vehicle fuel efficiency (km/L) and prevailing fuel prices.
     \item Distance Traveled: The total distance covered while transporting passengers.
@@ -735,7 +747,9 @@ The base formula is:
     \label{eq:token-base}
     \text{Ride Tokens} = \frac{\text{Fuel Cost per Trip}}{\text{Ride Token Regulator}}
 \end{equation}
+\Needspace{5\baselineskip}
 Where: 
+\nopagebreak
 \begin{itemize}
     \item The fuel cost per trip is estimated using the stored weekly gasoline or diesel price. Fuel efficiency depends on the vehicle category declared at registration.
         \begin{equation}
@@ -766,7 +780,9 @@ For each additional passenger, their ride token contribution is determined by:
     \label{eq:extra}
     \frac{\text{Passenger Distance from Destination}}{\text{Total Shared Distance - Passenger Distance from Destination}}
 \end{equation}
+\Needspace{5\baselineskip}
 Where: 
+\nopagebreak
 \begin{itemize}
     \item \textit{Passenger Distance from Destination} = Distance from the passenger’s pick-up/drop-off point to the final destination
 
@@ -791,7 +807,9 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \label{fig:token-flow}
 \end{figure}
 
+\Needspace{5\baselineskip}
 \textit{The steps of a claim.} The function works through the following steps in order.
+\nopagebreak
 \begin{enumerate}
     \item \textbf{Trigger.} When a driver finishes a trip, the application completes the rides and then calls the function with the trip identifier only. The caller must be signed in and must be an approved driver. Figure~\ref{fig:ui-token}a shows the completion screen, which shows the award as pending administrator review.
     \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
@@ -841,7 +859,9 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
     \label{fig:ui-token}
 \end{figure}
 
+\Needspace{5\baselineskip}
 \textit{Design decisions.} Three decisions follow from the steps above.
+\nopagebreak
 \begin{itemize}
     \item The distance is the optimal route for the stops. The path that the driver actually drove is not used, because it is not stored on the server and cannot be derived again, and paying for the optimal route means that a longer way round earns nothing extra. It also lets anyone reproduce an award later from the same stops.
     \item A claim is calculated once and never updated. If a formula is changed later, the old claims keep their old amounts.
@@ -850,7 +870,9 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \textit{Limits.} The flat early drop-off token is not tied to distance, so very short early rides are paid more than the fuel formula would give, and long ones less. The team accepted this trade-off. Inbound early drop-offs are all flat, including the first passenger. Equation~(\ref{eq:extra}) still grows without bound if two ride points that the administrator set sit almost on top of each other. This has not occurred in testing.
 
+\Needspace{5\baselineskip}
 \textit{Worked examples.} The examples use the gasoline price of PHP 68.16 per liter and a mid-size SUV at 12~km/L, unless stated otherwise.
+\nopagebreak
 \begin{itemize}
     \item Three regular riders at 11, 9, and 7~km: the full-trip value is $\frac{68.16 \times (11/12)}{5} = 12.4960$. The 9~km rider adds $\frac{9}{11-9} = 4.5$ and the 7~km rider adds $\frac{7}{11-7} = 1.75$. The total is $18.7460$, rounded up to 18.75 Ride Tokens.
     \item Two riders, where the second leaves early: the 11~km regular rider gives 12.4960 and the early rider adds the flat 1. The total is 13.4960, rounded up to 13.50 Ride Tokens.
@@ -866,7 +888,9 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 To better understand the scheme, the following example scenarios are provided. They use the fuel prices of PHP 68.16 per liter for gasoline and PHP 83.28 per liter for diesel, and, unless stated otherwise, a driver who declared the mid-size SUV category, which is 12~km/L in Table~\ref{tab:efficiency}, and uses gasoline. The vehicle category matters: the same 11~km trip earns about 2.73 Ride Tokens for a scooter and 12.50 for this SUV, so reaching the semester cap takes between about 24 and 110 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to N are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips and are not typical earnings of real-life commuting, which Scenarios A to I illustrate.
 
 \vspace{1em}
+\Needspace{5\baselineskip}
 \noindent\textit{Scenario A: Long-Distance Carpooler (11 km one way)}
+\nopagebreak
 \begin{itemize}
     \item A Student Driver picks up Student Passenger A 11 km away from USC-TC.
     \item Their vehicle consumes 11/12 $\approx$ 0.92 L of fuel for the 11 km.
@@ -892,7 +916,9 @@ To better understand the scheme, the following example scenarios are provided. T
 \vspace{1em}
 
 \noindent\textit{Scenario C: Multi-Passenger Pickup Distribution}
+\Needspace{5\baselineskip}
 To prevent over-rewarding for multiple pickups, tokens are distributed proportionally based on distance, following Equation~(\ref{eq:extra}) exactly as proposed:
+\nopagebreak
 
 \begin{itemize}
     \item \textbf{A} (11 km): full trip value — 12.50 Tokens
@@ -976,7 +1002,9 @@ The award follows the fuel the vehicle burns, so the same shared trip earns less
 \noindent\textit{Scenario H: The First Passenger of an Outbound Trip Leaves Early.} 7.59 Ride Tokens in total, of which 6.59 is for the first passenger, measured to where that passenger got off. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
+\Needspace{5\baselineskip}
 \noindent\textit{Scenario I: A Trip That Passes the Semester Ceiling}
+\nopagebreak
 \begin{itemize}
     \item A driver has 295 Ride Tokens in the current semester, 5 below the ceiling of 300.
     \item The driver completes the trip of Scenario A, which is worth 12.50 Ride Tokens.
@@ -986,7 +1014,9 @@ The award follows the fuel the vehicle burns, so the same shared trip earns less
 \end{itemize}
 
 \vspace{1em}
+\Needspace{5\baselineskip}
 \noindent\textit{Scenario J: A Campus-Length Trip (0.65 km)}\\\textit{[Controlled setting, demonstration only]}
+\nopagebreak
 \begin{itemize}
     \item A Student Driver takes Student Passenger A on an inbound trip of 0.65 km from the RH Building to the Bunzel building.
     \item Fuel consumption: 0.65/12 $\approx$ 0.054 L.
@@ -1010,7 +1040,9 @@ The award follows the fuel the vehicle burns, so the same shared trip earns less
 
 \vspace{1em}
 \noindent\textit{Scenario M: Several Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
+\Needspace{5\baselineskip}
 The scheme was designed for real commutes, where distances are in kilometers and the pickup points are far apart. This scenario shows why the calculation can look off on a campus-length trip.
+\nopagebreak
 \begin{itemize}
     \item An inbound trip starts at the RH Building, 0.65~km from the Bunzel building. Two passengers board at the RH Building, one at SMED/Dorm, 0.45~km from the Bunzel building, and one at USC TC Portal, 0.14~km away.
     \item \textbf{The two RH passengers} (0.65 km, the whole shared distance): the full trip value, $\frac{68.16 \times (0.65/12)}{5} \approx 0.74$ Ride Tokens, is shared equally (Scenario K), 0.37 Ride Tokens each.
@@ -1190,7 +1222,9 @@ Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens w
 
 \subsection{Admin}
 \label{sec:flow-admin}
+\Needspace{5\baselineskip}
 Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in with secure credentials, and the dashboard shows how many items are waiting for a decision. From the dashboard, the administrator has access to the following sections:
+\nopagebreak
 \begin{itemize}
     \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying. Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
     \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised.
@@ -1239,40 +1273,48 @@ A pending passenger moves away from the pickup point & The pending request is ca
 A request stays pending for five minutes & The request expires and is cancelled, and the passenger sees a notice. & The request leaves the queue, and the passenger can request again. & Checked by the proponents \\ \hline
 \end{longtable}}
 
+\Needspace{18\baselineskip}
 \section{Safety Measures}\label{sec:safety}
 \subsection{Registration}\label{sec:registration}
-To ensure the security and accountability of all users within the platform, especially since this service involves ridesharing among students, the following safety measures and verification steps were strictly implemented during registration and ongoing use:
-
+To ensure the security and accountability of all users within the platform, especially since this service involves ridesharing among students, the following safety measures and verification steps will be strictly implemented during registration and ongoing use:\par\nopagebreak[4]
 \vspace{1em}
-\indent Document Verification Requirements (for Drivers)
+\Needspace{12\baselineskip}
+\noindent\textbf{Document Verification Requirements (for Drivers)}\par
+\nopagebreak
 \begin{enumerate}
     \item USC School ID
+\nopagebreak
     \begin{itemize}
         \item Confirms the applicant's identity as a USC student
     \end{itemize}
 
     \item Study Load
+\nopagebreak
     \begin{itemize}
         \item Confirms the driver is a currently enrolled student at USC
     \end{itemize}
         
 
     \item Valid Driver’s License  
+\nopagebreak
     \begin{itemize}
         \item Ensures the driver is legally allowed to operate a vehicle
     \end{itemize}
         
     \item OR/CR (Official Receipt and Certificate of Registration)  
+\nopagebreak
     \begin{itemize}
         \item Verifies ownership and legality of the vehicle used
     \end{itemize}
         
     \item Proof of USC-TC Self-Driven Motor Vehicle Pass (MVP)   
+\nopagebreak
     \begin{itemize}
         \item Confirms the driver’s eligibility to bring and park a vehicle on campus
     \end{itemize}
 
     \item Proof of Second Helmet (for Motorcycle Drivers)   
+\nopagebreak
     \begin{itemize}
         \item Ensures compliance with safety laws and readiness to accommodate a passenger responsibly.
     \end{itemize}
@@ -1280,15 +1322,21 @@ To ensure the security and accountability of all users within the platform, espe
 \end{enumerate}
 
 \vspace{1em}
-\indent Document Verification Requirements (for Students)
-The Parent's Permit is not a requirement of this study, because all testing was inside the campus, in the controlled setting, and every participant is an adult who gives his or her own informed consent. The application itself still lists it among the required documents, because it was built for the design setting, in which students would go in and out of the campus.
+\Needspace{8\baselineskip}
+\noindent\textbf{Document Verification Requirements (for Students)}\par
+\nopagebreak
+The Parent's Permit is not a requirement of this study, because all testing is inside the campus, in the controlled setting, and every participant is an adult who gives his or her own informed consent. The application itself still lists it among the required documents, because it is built for the design setting, in which students would go in and out of the campus.
+
+\Needspace{8\baselineskip}
 \begin{enumerate}
     \item USC School ID
+\nopagebreak
     \begin{itemize}
         \item Confirms the applicant's identity as a USC student
     \end{itemize}
 
     \item Study Load
+\nopagebreak
     \begin{itemize}
         \item Confirms the passenger is a currently enrolled student at USC
     \end{itemize}
@@ -1296,19 +1344,24 @@ The Parent's Permit is not a requirement of this study, because all testing was 
 \end{enumerate}
 
 \vspace{1em}
-\indent Terms of Use and Behavioral Guidelines:
+\Needspace{8\baselineskip}
+\noindent\textbf{Terms of Use and Behavioral Guidelines}\par
+\nopagebreak
 \begin{enumerate}
     \item Agreement to Terms and Conditions 
+\nopagebreak
     \begin{itemize}
         \item All users must agree to the platform’s policies regarding conduct, usage, and responsibilities.
     \end{itemize}
         
     \item Rules and Regulations 
+\nopagebreak
     \begin{itemize}
-        \item Clear guidelines were provided on acceptable behavior, penalties for misconduct, and operational procedures.
+        \item Clear guidelines are provided on acceptable behavior, penalties for misconduct, and operational procedures.
     \end{itemize}
 
     \item Waiver of No Liability  
+\nopagebreak
     \begin{itemize}
         \item A signed agreement acknowledging that USC and the platform are not liable for personal incidents outside their direct control.
     \end{itemize}
@@ -1316,10 +1369,10 @@ The Parent's Permit is not a requirement of this study, because all testing was 
 
 The documents are uploaded to Cloud Storage, where each file is limited to 5~MB and to PDF, JPEG, or PNG format, and can be read only by the applicant and the administrators. An application cannot be changed after it is submitted, and no ride feature can be used until an administrator approves it.
 
-These requirements aim to create a trusted, school-exclusive ridesharing environment, where safety, transparency, and accountability are prioritized. Additional in-application features like user ratings, ride tracking, and authenticated logins further supported secure ride experiences for both passengers and drivers.
+These requirements aim to create a trusted, school-exclusive ridesharing environment, where safety, transparency, and accountability are prioritized. Additional in-application features like user ratings, ride tracking, and authenticated logins further support secure ride experiences for both passengers and drivers.
 
 \vspace{1em}
-A former LTFRB employee who reviewed the thesis proposal recommended limiting drivers and passengers to a controlled group of well-acquainted individuals, to lessen the burden on a student-driver in case of an accident. This was a recommendation only. Because the study later moved to a controlled setting inside the campus (Section~\ref{sec:rec-changes}), it was not applied in that form. During deployment, passengers were shown detailed profiles of student-drivers to build mutual trust.
+A former LTFRB employee who reviewed the thesis proposal recommended limiting drivers and passengers to a controlled group of well-acquainted individuals, to lessen the burden on a student-driver in case of an accident. This is a recommendation only. Because the study moves to a controlled setting inside the campus (Section~\ref{sec:rec-changes}), it is not applied in that form. During deployment, passengers will be shown detailed profiles of student-drivers to build mutual trust.
 
 \subsection{Ethical Considerations and Data Management}
 \paragraph{Application data security and retention.}
@@ -1343,7 +1396,7 @@ Account withdrawal & An authenticated function deletes specified records subject
 
 Firebase Authentication identifies signed-in users. Firestore Security Rules restrict client access according to the user’s authentication, approval, role, and the record involved. Server-side Cloud Functions handle sensitive operations such as request creation and ride acceptance.
 
-\label{sec:privacy-controls}Firebase App Check, which verifies that requests come from the genuine application, is included in the project but was not enabled. The study was a campus-only demonstration with a small group of approved testers, so the main protections were sign-in with USC email verification, administrator approval, Security Rules, and server-side checks, which hold whatever client makes a request. Enabling App Check would have needed extra setup for each test device, particularly the iPhones installed with free Apple IDs, and a mistake in that setup could have locked testers out. It is recommended before any wider release.
+\label{sec:privacy-controls}Firebase App Check, which verifies that requests come from the genuine application, is included in the project but is not enabled. The study is a campus-only demonstration with a small group of approved testers, so the main protections are sign-in with USC email verification, administrator approval, Security Rules, and server-side checks, which hold whatever client makes a request. Enabling App Check needs extra setup for each test device, particularly the iPhones installed with free Apple IDs, and a mistake in that setup could lock testers out. It is recommended before any wider release.
 
 Registration documents are stored in Cloud Storage under the applicant’s identifier. The source rules allow the applicant and approved administrators to read them and restrict uploads to files with a declared PDF, JPEG, or PNG content type and a size of no more than 5~MB. Replacement and deletion are restricted according to the registration state.
 
@@ -1352,33 +1405,33 @@ A scheduled function processes selected operational records after twelve months,
 Account withdrawal requires authentication and is refused while the user has a pending, accepted, or active ride. The implemented withdrawal function removes the authentication account, uploaded registration documents, profile, and specified associated records. It retains selected aggregate fields without a direct user identifier; this alone does not establish that the retained data cannot be re-identified. These descriptions reflect the source code; the deployed configuration, deletion behavior, backups, and access controls should be verified through testing before being reported as confirmed outcomes.
 
 \begin{enumerate}
-    \item \textbf{Minimizing the Risk of Harm for the Preliminary Survey}: For the preliminary Google Forms survey aimed at understanding participants' residential locations and commuting preferences, the primary risk involves the sensitivity of location-related data. To minimize this, data collection was strictly limited to what is essential for focusing the app's geographical development. Participation was voluntary, and respondents were assured that their specific location data would be handled with care, potentially aggregated or pseudonymized early in the analysis to prevent individual identification and used solely for the purpose of tailoring the application's scope. No adverse consequences would arise from choosing not to participate or from any specific responses provided.
+    \item \textbf{Minimizing the Risk of Harm for the Preliminary Survey}: For the preliminary Google Forms survey aimed at understanding participants' residential locations and commuting preferences, the primary risk involves the sensitivity of location-related data. To minimize this, data collection is strictly limited to what is essential for focusing the app's geographical development. Participation is voluntary, and respondents are assured that their specific location data will be handled with care, potentially aggregated or pseudonymized early in the analysis to prevent individual identification and used solely for the purpose of tailoring the application's scope. No adverse consequences will arise from choosing not to participate or from any specific responses provided.
 
-    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety was paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT was held inside the campus only and was planned to last two weeks; drivers were verified before they could offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers could decline or stop any ride; a rating system fostered accountability; an emergency button let any user raise an alert to the administrators (Section~\ref{sec:uat-safety}); and a designated safety monitor followed an escalation procedure.
+    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety is paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT is held inside the campus only and is planned to last two weeks; drivers are verified before they can offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers can decline or stop any ride; a rating system fosters accountability; an emergency button lets any user raise an alert to the administrators (Section~\ref{sec:uat-safety}); and a designated safety monitor follows an escalation procedure.
 
-    \item \textbf{Obtaining Informed Consent}: A robust informed consent process was implemented for both the preliminary survey and the application testing phases. For the Google Forms survey, participants received a clear explanation of its purpose, which was to gather data on location and commuting preferences for app development, how their data would be used, and an assurance of voluntary participation. For the application prototype, this process was integrated into the onboarding interface, and the microphone is used only after a plain-language consent dialog appears before the operating system's own permission prompt. Users (both drivers and passengers) received plain-language information about the app’s purpose, functionality, specific data usage, including location tracking and ride history, potential risks associated with ridesharing, and their right to withdraw at any time without penalty, requiring their active acknowledgement and agreement before participation.
+    \item \textbf{Obtaining Informed Consent}: A robust informed consent process is implemented for both the preliminary survey and the application testing phases. For the Google Forms survey, participants receive a clear explanation of its purpose, which is to gather data on location and commuting preferences for app development, how their data will be used, and an assurance of voluntary participation. For the application prototype, this process is integrated into the onboarding interface, and the microphone is used only after a plain-language consent dialog appears before the operating system's own permission prompt. Users (both drivers and passengers) receive plain-language information about the app’s purpose, functionality, specific data usage, including location tracking and ride history, potential risks associated with ridesharing, and their right to withdraw at any time without penalty, requiring their active acknowledgement and agreement before participation.
 
-    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected: user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions. A driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check a request and is not saved. No continuous track of a trip is kept, and the researchers did not collect or analyze location tracks. The position where an early drop-off was requested is kept with the request and the ride record for the twelve-month period below. The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. In a study of the mobile phone records of 1.5 million people, four known places and times were enough to identify 95\% of them~\cite{demontjoye2013unique}. Pseudonymized data are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data with AES-256 at rest and TLS 1.3 in transit, and Firebase Security Rules control access. Retention and deletion are set out in Table~\ref{tab:data} and Section~\ref{sec:retention}, and the application controls in Table~\ref{tab:privacy-controls}. A user can also ask for deletion at any time before the data are anonymized or combined into results.
+    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected: user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions. A driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check a request and is not saved. No continuous track of a trip is kept, and the researchers do not collect or analyze location tracks. The position where an early drop-off is requested is kept with the request and the ride record for the twelve-month period below. The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. In a study of the mobile phone records of 1.5 million people, four known places and times were enough to identify 95\% of them~\cite{demontjoye2013unique}. Pseudonymized data are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data with AES-256 at rest and TLS 1.3 in transit, and Firebase Security Rules control access. Retention and deletion are set out in Table~\ref{tab:data} and Section~\ref{sec:retention}, and the application controls in Table~\ref{tab:privacy-controls}. A user can also ask for deletion at any time before the data are anonymized or combined into results.
 
 \end{enumerate}
 
 \subsection[Safety Protocol for the User Acceptance Testing]{Safety Protocol for the User Acceptance Testing}\label{sec:uat-safety}
-\textit{Setting and approved points.} All UAT rides are made inside the USC-TC campus, in a controlled setting, with no off-campus activity, so the off-campus documentation under CMO No. 63, s. 2017 did not apply. The approved pickup and drop-off points were other campus buildings, such as SAFAD and SAS, approved by the administrators before the testing, and outbound rides started at the Bunzel building (Section~\ref{sec:routing}). Testing was done within the campus roads only, at campus speed limits.
+\textit{Setting and approved points.} All UAT rides are made inside the USC-TC campus, in a controlled setting, with no off-campus activity, so the off-campus documentation under CMO No. 63, s. 2017 does not apply. The approved pickup and drop-off points are other campus buildings, such as SAFAD and SAS, approved by the administrators before the testing, and outbound rides start at the Bunzel building (Section~\ref{sec:routing}). Testing is done within the campus roads only, at campus speed limits.
 
-\textit{Eligibility and vehicles.} Only drivers whose required documents (Section~\ref{sec:registration}) were verified by an administrator could offer rides. Each driver used one registered vehicle and could not carry more passengers than its capacity, which the application checked. Verification did not depend on the willingness of a student to drive.
+\textit{Eligibility and vehicles.} Only drivers whose required documents (Section~\ref{sec:registration}) are verified by an administrator can offer rides. Each driver uses one registered vehicle and cannot carry more passengers than its capacity, which the application checks. Verification does not depend on the willingness of a student to drive.
 
-\textit{Conditions.} Rides were not made during heavy rain, flooding, or other unsafe weather or traffic conditions. Drivers did not handle the phone while the vehicle was moving; the application was used only while the vehicle was stopped.
+\textit{Conditions.} Rides will not be made during heavy rain, flooding, or other unsafe weather or traffic conditions. Drivers will not handle the phone while the vehicle is moving; the application is used only while the vehicle is stopped.
 
-\textit{Safety briefing.} At the one-day onboarding, every participant was briefed on the approved points, the rules above, how to cancel or stop a ride, how to use the emergency button and what it does not do, and whom to contact. The ICF was also read and signed at this session.
+\textit{Safety briefing.} At the one-day onboarding, every participant will be briefed on the approved points, the rules above, how to cancel or stop a ride, how to use the emergency button and what it does not do, and whom to contact. The ICF will also be read and signed at this session.
 
-\textit{Safety monitor and escalation.} Elisha Isabelle B. Tepait, one of the researchers, was the safety monitor during testing hours and kept contact with the other researchers. A participant first stopped the ride and reported to the safety monitor or through the application. The safety monitor then informed the other researchers and the adviser, and, in case of an injury or a threat, was to call the campus security or the emergency hotline 911 and bring the participant to the University Clinic. The emergency button only alerted the administrators and recorded the event; it did not call anyone.
+\textit{Safety monitor and escalation.} Elisha Isabelle B. Tepait, one of the researchers, is the safety monitor during testing hours and keeps contact with the other researchers. A participant first stops the ride and reports to the safety monitor or through the application. The safety monitor then informs the other researchers and the adviser, and, in case of an injury or a threat, is to call the campus security or the emergency hotline 911 and bring the participant to the University Clinic. The emergency button only alerts the administrators and records the event; it does not call anyone.
 
-\textit{Stopping or suspending the testing.} A participant could decline, cancel, or stop any ride at any time, without penalty. The researchers were to suspend all rides in case of an injury, a harassment report, an unsafe-driving report, or a missing safeguard of this section, until the researchers and the adviser had reviewed the event. These safety arrangements were written in response to the review of the protocol by the Research Ethics Committee (REC). If the safeguards could not be provided, the rides were to be replaced by simulated or controlled testing, as in the beta testing.
+\textit{Stopping or suspending the testing.} A participant can decline, cancel, or stop any ride at any time, without penalty. The researchers are to suspend all rides in case of an injury, a harassment report, an unsafe-driving report, or a missing safeguard of this section, until the researchers and the adviser have reviewed the event. These safety arrangements are written in response to the review of the protocol by the Research Ethics Committee (REC). If the safeguards cannot be provided, the rides are to be replaced by simulated or controlled testing, as in the beta testing.
 
-\textit{Insurance and liability.} As advised by Mr. Alvin Salazar of the Vice President for Finance Office, the University provided accident insurance to all enrolled students, with 24-hour coverage of accidents, a maximum of \textpeso 25,000 per accident, and claims processed at the University Clinic. The researchers and the platform gave immediate assistance but did not provide other insurance or compensation, and the participants signed the liability waiver of Section~\ref{sec:registration}.
+\textit{Insurance and liability.} As advised by Mr. Alvin Salazar of the Vice President for Finance Office, the University provides accident insurance to all enrolled students, with 24-hour coverage of accidents, a maximum of \textpeso 25,000 per accident, and claims processed at the University Clinic. The researchers and the platform give immediate assistance but do not provide other insurance or compensation, and the participants sign the liability waiver of Section~\ref{sec:registration}.
 
 \subsection[Risk Assessment]{Risk Assessment}\label{sec:risk}
-Table~\ref{tab:risk} lists the foreseeable risks of the UAT to drivers, passengers, and other road users, the circumstances in which each could occur, its likelihood and potential severity, and how it was reduced. Likelihood and severity were the proponents' judgment (low, moderate, or high) for a test of one to two weeks inside the campus, and were not measured values.
+Table~\ref{tab:risk} lists the foreseeable risks of the UAT to drivers, passengers, and other road users, the circumstances in which each could occur, its likelihood and potential severity, and how it is reduced. Likelihood and severity are the proponents' judgment (low, moderate, or high) for a test of one to two weeks inside the campus, and are not measured values.
 
 \begin{footnotesize}
 \begin{longtable}{p{0.12\textwidth}p{0.12\textwidth}p{0.16\textwidth}p{0.09\textwidth}p{0.08\textwidth}p{0.23\textwidth}}
@@ -1390,13 +1443,13 @@ Table~\ref{tab:risk} lists the foreseeable risks of the UAT to drivers, passenge
 \textbf{Risk} & \textbf{Who} & \textbf{Circumstance} & \textbf{Likelihood} & \textbf{Severity} & \textbf{Mitigation} \\ \hline
 \endhead
 Physical: collision or injury (physical) & Drivers, passengers, pedestrians, other road users & Moving vehicle on campus roads, wet roads, busy hours & Low & High & Campus-only rides; campus speed limits; no testing in unsafe weather or traffic; verified drivers and vehicles; helmets; safety briefing; insurance \\ \hline
-Driver distraction (physical) & Drivers, passengers, other road users & Handling the phone, prompts while moving & Low to moderate & High & The phone was not handled while the vehicle moved; requests were shown only when eligible (Section~\ref{sec:matching}); trip steps were done while stopped \\ \hline
-Motorcycle passenger injury (physical) & Passengers & Riding as a passenger on a motorcycle & Low & High & Second helmet required and checked at registration; the passenger could decline \\ \hline
+Driver distraction (physical) & Drivers, passengers, other road users & Handling the phone, prompts while moving & Low to moderate & High & The phone is not handled while the vehicle moves; requests are shown only when eligible (Section~\ref{sec:matching}); trip steps are done while stopped \\ \hline
+Motorcycle passenger injury (physical) & Passengers & Riding as a passenger on a motorcycle & Low & High & Second helmet required and checked at registration; the passenger can decline \\ \hline
 Harassment or conflict (psychological, social) & Drivers, passengers & Riding with a student not known before & Low & Moderate & Right to decline or stop; reporting in the application or to the safety monitor; rating system; removal from the study \\ \hline
 Discomfort or loss of privacy in the vehicle (psychological) & Drivers, passengers & Conversations heard by the microphone & Low & Low & Driver-only microphone; the user can refuse the permission; short samples analyzed on the phone; no audio stored \\ \hline
-Disclosure of travel patterns (privacy, social) & All participants & Pickup and drop-off points and times can identify a person & Low & Moderate & No continuous location track is kept; a driver's latest position is held only while the driver is available, and the position of an early drop-off is kept with the ride record for 12 months; researchers did not collect or analyze location tracks; pseudonymized identifiers; contact data kept separate; access limited to researchers; combined results only \\ \hline
+Disclosure of travel patterns (privacy, social) & All participants & Pickup and drop-off points and times can identify a person & Low & Moderate & No continuous location track is kept; a driver's latest position is held only while the driver is available, and the position of an early drop-off is kept with the ride record for 12 months; researchers do not collect or analyze location tracks; pseudonymized identifiers; contact data kept separate; access limited to researchers; combined results only \\ \hline
 Vehicle damage or cost (economic) & Drivers & Accident or fuel used during testing & Low & Moderate & Insurance for enrolled students; fuel cost is small inside the campus; no obligation to offer rides \\ \hline
-Traffic violations or liability (legal) & Drivers & Breaking campus or traffic rules & Low & Moderate & Rules briefed; the liability waiver explained; the participant could withdraw at any time \\ \hline
+Traffic violations or liability (legal) & Drivers & Breaking campus or traffic rules & Low & Moderate & Rules briefed; the liability waiver explained; the participant can withdraw at any time \\ \hline
 Unequal pressure to join (social, academic) & CpE students & Researchers and advisers belong to the same department & Low & Moderate & Voluntary and no effect on grades; advisers do not select participants; open invitation to the department \\ \hline
 \end{longtable}
 \end{footnotesize}
@@ -1417,7 +1470,7 @@ Name, USC email, year level, city, phone details, landmark, role, vehicle detail
 Consent: online tick box, and signed paper form (UAT participants) & All participants; UAT participants & Proof of consent & Google Forms; signed forms scanned to PDF and kept in a closed folder; the paper copy is kept with it & 3 years after the study, then deleted and shredded \\ \hline
 USC ID, study load; driver's license, OR/CR, MVP, helmet proof & UAT participants & Verification of eligibility & Firebase Cloud Storage; readable only by the participant and administrators; PDF, JPEG, or PNG up to 5 MB & Until the user deletes the account \\ \hline
 Account profile and vehicle details & UAT participants & Operating the application & Firebase Firestore, pseudonymous ID, Security Rules, AES-256 at rest, TLS 1.3 in transit & Until the user deletes the account \\ \hline
-Precise location (GPS) during an active ride & UAT participants & Ride matching and live tracking & A driver's latest position and planned route are held in the driver's availability record in Firestore while the driver is available, and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check the request and is not saved. No continuous track of a trip is kept, and the researchers did not collect or analyze location tracks. The position where an early drop-off was requested is kept with the request and the ride record. & Availability record: until the driver goes offline or finishes the trip. Early drop-off position: 12 months with the ride record. \\ \hline
+Precise location (GPS) during an active ride & UAT participants & Ride matching and live tracking & A driver's latest position and planned route are held in the driver's availability record in Firestore while the driver is available, and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check the request and is not saved. No continuous track of a trip is kept, and the researchers do not collect or analyze location tracks. The position where an early drop-off is requested is kept with the request and the ride record. & Availability record: until the driver goes offline or finishes the trip. Early drop-off position: 12 months with the ride record. \\ \hline
 Ride history: labels of the pickup and drop-off points, timestamps, Ride Token records & UAT participants & Token computation and evaluation & Firebase Firestore, pseudonymous ID; names and vehicle details removed from the ride record 10 days after completion; the anonymous token record (amount, status, dates) is kept for the results & 12 months after the ride, then deleted \\ \hline
 Microphone audio sample (drivers) & Student-drivers & Mood classification & Processed in the phone and not stored or sent; only the mood label is used & Not retained \\ \hline
 Feedback responses (tester code for beta testers only) & Beta testers; UAT participants & Evaluation of the application & Google Forms, no names or emails; exported to a password-protected file & 3 years after the study, then deleted \\ \hline
@@ -1426,7 +1479,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 \end{footnotesize}
 
 \subsection[Data Flow, Storage, and Access]{Data Flow, Storage, and Access}\label{sec:dataflow}
-\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase, which provides Authentication, Firestore, Cloud Storage, and Cloud Functions, the Google Maps Platform for route and place requests, and Google Forms for the surveys, and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the researchers planned to review the access logs every week during the testing. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
+\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase, which provides Authentication, Firestore, Cloud Storage, and Cloud Functions, the Google Maps Platform for route and place requests, and Google Forms for the surveys, and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the researchers will review the access logs every week during the testing. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
 
 \begin{figure}[htbp]
 \centering
@@ -1436,7 +1489,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 
 \textit{Storage.} Digital research data are stored in Firebase (Google Cloud) and in the researchers' Google accounts, and downloaded files are kept only in a closed, password-protected folder on the researchers' laptops, which are locked with a password and are not shared. No identifiable research data are kept on removable media such as memory sticks. Backups are made only inside the same accounts. Credentials and encryption keys are kept out of the source code and are restricted to the researchers. Local copies in the phones of the participants (the application cache) are cleared at the end of the testing. Signed paper forms are scanned and kept in a closed folder.
 
-\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs were to be reviewed as stated above. Multi-factor sign-in for administrator accounts was not enabled, and it is recommended before wider release.
+\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs are to be reviewed as stated above. Multi-factor sign-in for administrator accounts is not enabled, and it is recommended before wider release.
 
 \begin{footnotesize}
 \begin{longtable}{p{0.22\textwidth}p{0.62\textwidth}}
@@ -1456,22 +1509,22 @@ Others & No access \\ \hline
 \end{footnotesize}
 
 \subsection[Incidental Findings and Safety Incidents]{Incidental Findings and Safety Incidents}\label{sec:incidental}
-An incidental finding is information that appears during the testing without being a purpose of the study, such as a report of unsafe driving, harassment, an accident, or an accidental disclosure of sensitive information. The safety monitor assessed it first, and escalated it to the other researchers and the adviser in case of an injury, a threat, harassment, or a legal issue. Each incident was written in an incident log with only the participant code, the date, and a short description, and no unrelated personal information was collected. Participants were told about this in the informed consent form.
+An incidental finding is information that appears during the testing without being a purpose of the study, such as a report of unsafe driving, harassment, an accident, or an accidental disclosure of sensitive information. The safety monitor assesses it first, and escalates it to the other researchers and the adviser in case of an injury, a threat, harassment, or a legal issue. Each incident is written in an incident log with only the participant code, the date, and a short description, and no unrelated personal information is collected. Participants are told about this in the informed consent form.
 
 \subsection[Retention and Destruction]{Retention and Destruction}\label{sec:retention}
-Retention follows one schedule for each category of data (Table~\ref{tab:data}), and the retention of the application's own data is also described in Table~\ref{tab:privacy-controls}. Consent forms, survey responses (preliminary and feedback), and the incident log are kept for three (3) years after the completion of the study as proof of consent and for the study records, and are then deleted. The combined results are part of the thesis and contain no names. At each deletion date, the responsible researcher deletes the Firebase data, the Google Forms responses, the downloaded files, the local copies, and the backups of that category, and shreds the paper copies; a second researcher checks the deletion and signs a destruction log. When a participant withdraws, his or her data are deleted on request, including the copies above, except for data that were already irreversibly anonymized or combined into results, which can no longer be taken out. This limit is stated in the informed consent form.
+Retention follows one schedule for each category of data (Table~\ref{tab:data}), and the retention of the application's own data is also described in Table~\ref{tab:privacy-controls}. Consent forms, survey responses (preliminary and feedback), and the incident log are kept for three (3) years after the completion of the study as proof of consent and for the study records, and are then deleted. The combined results are part of the thesis and contain no names. At each deletion date, the responsible researcher deletes the Firebase data, the Google Forms responses, the downloaded files, the local copies, and the backups of that category, and shreds the paper copies; a second researcher checks the deletion and signs a destruction log. When a participant withdraws, his or her data are deleted on request, including the copies above, except for data that are already irreversibly anonymized or combined into results, which can no longer be taken out. This limit is stated in the informed consent form.
 
 \subsection[Changes from the Proposal on the Advice of the REC]{Changes from the Proposal on the Advice of the REC}\label{sec:rec-changes}
-The proposal described the system and the study for a wider setting, with pickup and drop-off points along public roads outside the campus. The design of the system did not change: the application, the routing and matching rules, the mood classifier, and the Ride Token scheme are as described in Sections~\ref{sec:conceptual} to~\ref{sec:tokens}, and they can support routes beyond USC-TC. On the advice of the Research Ethics Committee (REC), which recommended that the research be conducted within the USC-TC campus as a controlled setting, the study was adjusted as follows. The changes concern how the system was tested, and each is described where it applies.
+The proposal described the system and the study for a wider setting, with pickup and drop-off points along public roads outside the campus. The design of the system does not change: the application, the routing and matching rules, the mood classifier, and the Ride Token scheme are as described in Sections~\ref{sec:conceptual} to~\ref{sec:tokens}, and they can support routes beyond USC-TC. On the advice of the Research Ethics Committee (REC), which recommended that the research be conducted within the USC-TC campus as a controlled setting, the study is adjusted as follows. The changes concern how the system is tested, and each is described where it applies.
 \begin{itemize}
-    \item \textbf{Setting.} Testing and demonstration are limited to the USC-TC campus, with no rides on public roads. The Bunzel geofence classifies the direction of a trip, the Bunzel Point is the fixed terminal, and the other pickup and drop-off points were approved campus buildings, such as SAFAD and SAS (Sections~\ref{sec:routing} and~\ref{sec:uat-safety}).
-    \item \textbf{Duration.} The user acceptance testing was planned for two weeks.
-    \item \textbf{Safety.} A safety protocol and a risk assessment for the rides were added (Sections~\ref{sec:uat-safety} and~\ref{sec:risk}).
-    \item \textbf{Data.} The categories of personal data, their legal basis, the data flow, the storage and access, and one retention schedule were stated (Sections~\ref{sec:legal} to~\ref{sec:retention}).
-    \item \textbf{Participants.} Eligibility and exclusion criteria were added for both roles, and the parent's permit was removed from the documents required of the participants, because the testing was held inside the campus only and every participant is an adult who gives his or her own consent. The application still lists the permit among its required documents, because it was built for the design setting, in which students would go in and out of the campus (Sections~\ref{sec:phases} and~\ref{sec:registration}).
-    \item \textbf{Consent and benefits.} The Informed Consent Form was revised to describe the actual rides, the risks, the emergency procedures, the insurance, and the benefits to the participants (Appendix~\ref{app:icf}).
+    \item \textbf{Setting.} Testing and demonstration are limited to the USC-TC campus, with no rides on public roads. The Bunzel geofence classifies the direction of a trip, the Bunzel Point is the fixed terminal, and the other pickup and drop-off points are approved campus buildings, such as SAFAD and SAS (Sections~\ref{sec:routing} and~\ref{sec:uat-safety}).
+    \item \textbf{Duration.} The user acceptance testing is planned for two weeks.
+    \item \textbf{Safety.} A safety protocol and a risk assessment for the rides are added (Sections~\ref{sec:uat-safety} and~\ref{sec:risk}).
+    \item \textbf{Data.} The categories of personal data, their legal basis, the data flow, the storage and access, and one retention schedule are stated (Sections~\ref{sec:legal} to~\ref{sec:retention}).
+    \item \textbf{Participants.} Eligibility and exclusion criteria are added for both roles, and the parent's permit is removed from the documents required of the participants, because the testing is held inside the campus only and every participant is an adult who gives his or her own consent. The application still lists the permit among its required documents, because it is built for the design setting, in which students would go in and out of the campus (Sections~\ref{sec:phases} and~\ref{sec:registration}).
+    \item \textbf{Consent and benefits.} The Informed Consent Form is revised to describe the actual rides, the risks, the emergency procedures, the insurance, and the benefits to the participants (Appendix~\ref{app:icf}).
 \end{itemize}
-The same practice was followed for the mood design, whose changes from the proposal are stated in Section~\ref{sec:ai}.
+The same practice is followed for the mood design, whose changes from the proposal are stated in Section~\ref{sec:ai}.
 
 \section{Testing Plan} 
 \subsection{Testing Phases}
@@ -1670,7 +1723,9 @@ DEAM supplies music that people rated for arousal, and RAVDESS supplies speech b
 
 \paragraph{AI-4: Mixed audio.} The decision rule rates the speech first when a window holds both sources. The rule is checked on 150 pairs of a speech clip and a music clip from the clip kit. The kit holds 200 clips of speech, 100 from librivox and 100 from us-gov, and 250 clips of music, 50 each from fma, fma-western-art, hd-classical, jamendo, and rfm. Each clip is 10 seconds long, taken from a random point with a fixed random seed and an RMS above 0.01. The music is mixed at eight levels, from 12~LU above the speech down to 36.4~dB below it, and the test is repeated with RMS in place of LU to check that the finding does not depend on the measure of loudness. Three things are measured: how often the sound-type step hears each source, how often adding one source changes the label of the head of the other and how far it moves the reading, and how often the two orders give different labels and how often each order keeps the label of the clean source that it names. The music head is read as in the application, on the first and the last window of 5.295 seconds of each clip and averaged.
 
+\Needspace{5\baselineskip}
 \paragraph{AI-5: Confirm rule and update interval.} The confirm rule and the update interval are chosen with a simulation, in the manner of the trade-off method of Janko and Lu{\v{s}}trek~\cite{janko2021energy}, with accuracy and lag in place of energy because no energy is measured. The simulation works as follows.
+\nopagebreak
 \begin{itemize}
     \item \textbf{Timelines.} Each timeline lasts 1,200 seconds and is built from scenes of five kinds of sound: Lively speech, Calm speech, Lively music, Calm music, and Quiet. A scene lasts at least 10 seconds, with a length that follows a gamma distribution and averages 25, 60, or 120 seconds. 300 timelines are averaged for each setting.
     \item \textbf{Labels.} The raw labels are drawn from a saved pool of real window labels of the pipeline and passed through the confirm rule for $N$ from 1 to 6, with an update every 5.295 or 10 seconds. The truth of a scene is the reading of the pipeline on the clean clip and not a human rating.
@@ -1684,7 +1739,9 @@ The target of 0.10 (one false flip in ten minutes), the reversal window of 60 se
 
 \paragraph{AI-6: Models on the phones.} The test checks that the models that run on the phones give the same answers as the originals. The converted models, which are YAMNet as a TensorFlow Lite file and the x-vector as an ONNX file, are compared with the original models on 10 golden clips, which exercise every branch of the pipeline: lively and calm speech, lively and calm music, speech over music, and quiet noise. The golden clips are then run through the application on one Android phone and one iPhone and compared with the notebook, with a tolerance of 0.001, and the time for each window is recorded. The application is also used live in a quiet room, with music, and with speech, and the mood lock and the pause of the music on the iPhone are checked. The measures are the largest differences in scores, embeddings, and readings and the time for each window. The timings are of debug builds and are not benchmarks.
 
+\Needspace{5\baselineskip}
 \paragraph{AI-7: Researcher rating check.} The final check compares the labels of the AI with the labels of people on recordings made inside a car. It is a sanity check and not ground truth: the researchers built the system, three raters are few, and no student ratings are part of the plan.
+\nopagebreak
 \begin{itemize}
     \item \textbf{Clips.} Thirty clips of 10 seconds are recorded: 16 of music, 11 of speech, and 3 of quiet. The music and the speech are drawn at random, with a fixed seed of 2026, from lists of popular songs and of podcasts, and each excerpt is taken from 1:00 of the song or 5:00 of the episode, so that it does not start on an intro. The quiet clips are recorded with the engine idling, the air conditioning on, and the road noise.
     \item \textbf{Recording.} The clips are played through the car stereo of the researcher over Bluetooth, and an iPhone 16 records them inside the car, in a cup holder behind the gear selector.
@@ -1732,7 +1789,9 @@ System testing will run 32 cases that exercise the application as a whole throug
 
 \paragraph{Limit on iOS notifications.} The iOS devices use free Apple IDs and not paid Apple Developer accounts, and an application installed with a free Apple ID cannot receive push notifications (Section~\ref{sec:scope}). The notification cases (S-E1 to S-E4) are therefore planned for the emulator and the Android phone only, and are marked N/A on the iPhones.
 
+\Needspace{5\baselineskip}
 Defects are recorded in a defect log. Each entry records the date, the defect, who found and who fixed it, a severity, a status, and the retest. Severity follows four levels, set by the proponents when the defect is entered:
+\nopagebreak
 \begin{itemize}
     \item \textbf{Critical:} data loss, a safety or security problem, or a core flow that cannot be completed.
     \item \textbf{Major:} a feature does not do its job in normal use. A workaround may exist, but the user cannot use the feature as designed. Example: a passenger's mood or vehicle choice snapping back before the request is sent.
@@ -1899,9 +1958,12 @@ where $x_i$ is the answer to statement $i$. The scores will be averaged
 After each survey closes, the proponents will read the comments, which are every Fail comment in the beta survey and the open responses in both surveys, group the repeated ones, and give each real problem a severity of Critical, Major, Minor, or Cosmetic, as defined in Section~\ref{sec:phases}.
 
 \subsection{Test Cases for Key Features}\label{sec:keycases} %\\
+\Needspace{5\baselineskip}
 \indent Each feature will undergo specific test scenarios to confirm that it performs as expected. Below is a breakdown of the major features and their corresponding validation methods:
+\nopagebreak
 \begin{enumerate}
     \item Authentication and Sign-Up
+\nopagebreak
         \begin{itemize}
             \item Test Scenario: A user registers using their USC email.
             \item Expected Outcome: 
@@ -1910,6 +1972,7 @@ After each survey closes, the proponents will read the comments, which are every
         \end{itemize}
 
     \item Ride Request and Matching
+\nopagebreak
         \begin{itemize}
             \item Test Scenario: A passenger requests a ride from their location to USC.
             \item Expected Outcome: The system offers the request to a nearby available driver, who receives a notification to accept or decline it.
@@ -1917,6 +1980,7 @@ After each survey closes, the proponents will read the comments, which are every
         \end{itemize}
 
     \item Live Tracking and Navigation
+\nopagebreak
         \begin{itemize}
             \item Test Scenario: A passenger tracks their assigned driver in real time.
             \item Expected Outcome: The application continuously updates the driver’s location on the map.
@@ -1929,6 +1993,7 @@ Expected Outcome: The correct amount of tokens is credited to the driver’s acc
 Testing Method: Simulated rides with pre-defined token calculations to check accuracy.
 
     \item CES Point Conversion (planned)
+\nopagebreak
         \begin{itemize}
             \item Test Scenario: A driver with 100 approved Ride Tokens is credited 1 CES point by the CES Office.
             \item Expected Outcome: The CES Office records the point, and the profile of the driver in the application shows the same CES point equivalent of the approved tokens.
@@ -1937,6 +2002,7 @@ Testing Method: Simulated rides with pre-defined token calculations to check acc
         \end{itemize}
         
     \item Admin Controls
+\nopagebreak
         \begin{itemize}
             \item Test Scenario: An admin suspends a user who has violated the rules.
             \item Expected Outcome: The user’s account is disabled, preventing further ride requests.

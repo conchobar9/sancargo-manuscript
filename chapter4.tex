@@ -271,7 +271,9 @@ The Spearman differences all have intervals that include zero: $-0.006$ [$-0.020
 \label{sec:ai-mixedres}
 \textbf{What was tested.} The rule that rates the speech first was checked on 150 pairs of a speech clip and a music clip, with the music mixed from 12~LU above the speech down to 36.4~dB below it. It measured how often each source is heard, how often adding one source changes the label of the head of the other, and how often the two orders give different labels.
 
+\Needspace{5\baselineskip}
 \textbf{Results.}
+\nopagebreak
 \begin{itemize}
     \item \textbf{What the sound-type step hears.} It hears no music at 36.4~dB below the speech, hears it in 24\% of the windows at 22.7~dB below, and reports both sources in 50\% to 77\% of the windows between 18 and 7~LU below.
     \item \textbf{How one source changes the label of the other.} Adding music changes the label of the speech head in 9\% to 25\% of the cases between 22.7~LU below and an equal level. Adding speech changes the label of the music head in 29\% to 42\% of the cases between 22.7 and 7~LU below, and it lowers the reading by about half a rating point.
@@ -901,7 +903,9 @@ This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{
 
 \textbf{Limitations of the mood AI results.} \label{sec:ai-limits}Each limitation below is a fact about what was and was not tested.
 
+\Needspace{5\baselineskip}
 \textbf{Validity of the labels}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Not validated against ratings in a car.} The tests do not show that the labels match how students rate the sound in a car, or that the cutoffs suit podcasts in particular. The rating check did not support the Lively and Calm labels (Section~\ref{sec:ai-rating}). It used two blind research-team members and the recorder, who was not blind, which is few. All clips were played through one car stereo and recorded in one car, with one iPhone 16 in one position, so the results say nothing about other cars, phones, or positions. The cutoffs are working values.
     \item \textbf{Disagreement among raters caps the accuracy.} Human raters agree only moderately on arousal, with an alpha of 0.28 to 0.66 in DEAM~\cite{aljanaki2017deam}, so no accuracy above that ceiling is claimed.
@@ -909,7 +913,9 @@ This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{
     \item \textbf{The passenger needs behind the three moods are assumptions.} No survey of music preferences was conducted, and whether mood matching improves rides was not measured.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \textbf{Data and training}
+\nopagebreak
 \begin{itemize}
     \item \textbf{The speech head was trained on acted speech.} RAVDESS has two fixed sentences read by actors, not podcasts. Soft talking can still read Lively (Section~\ref{sec:ai-speechhead}). The calm clips of RAVDESS were left out because no published anchor exists for them.
     \item \textbf{Quiet was tested on synthetic noise.} MUSAN noise and added noise are not the noise of a car engine, and a very noisy car can read as Quiet, because the errors under heavy noise fall to Quiet. The test of Quiet is a single source (Section~\ref{sec:ai-soundtype}).
@@ -917,7 +923,9 @@ This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{
     \item \textbf{The rule for mixed audio is the proponents' own.} Speech first has indirect support only. Between 22.7 and 7~LU below the speech, 71\% to 75\% of the mixtures receive a different label under music first.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \textbf{Behavior of the label}
+\nopagebreak
 \begin{itemize}
     \item \textbf{The first label can be wrong.} It is taken from one window, so one odd window at the start can set it. It corrects after two agreeing windows, but in the worst case of the simulation a persistent error is not corrected by the confirm rule.
     \item \textbf{The microphone hears conversation in the car.} Only the mood word leaves the phone, but the talk of the passengers and the driver is analyzed as speech. No rule separates media from conversation, and both are rated as speech. Separating them is left for future work, and no method has been named.
@@ -927,7 +935,9 @@ This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{
     \item \textbf{The label belongs to the account and not to the phone.} Availability belongs to the account of the driver, so two phones that are signed in to one account both start the microphone.
 \end{itemize}
 
+\Needspace{5\baselineskip}
 \textbf{Platform and measurement}
+\nopagebreak
 \begin{itemize}
     \item \textbf{Battery and energy were not measured.} The team makes no energy claim. The update interval was chosen from accuracy and lag only.
     \item \textbf{The timings are from debug builds} on one Android phone and one iPhone.
