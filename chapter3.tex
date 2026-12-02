@@ -1510,8 +1510,6 @@ For alpha and beta testing, the proponents signed in with their own Apple IDs an
 TestFlight and the App Store require a paid Apple Developer Program membership of about USD~99 per year, which the proponents judged not justified for a short testing period. Apple also does not publish how many devices one Apple ID can register. Participants had to turn on Developer Mode, which lowers some device protections, so they were informed of this and consented before installation.
 
 \subsubsection{Phase 1: Unit Testing}
-Phase 1 tests the smallest parts of the application one at a time, before Phase 2 tests them together.
-
 \paragraph{What the unit tests are and how they were run.} A unit test runs one small piece of the code with a fixed input and compares the result with an answer written beforehand from the rules of this manuscript, and a widget test does the same for a part of a screen that Flutter builds in memory, without a phone. The tests use no real Firebase, GPS, or network, so they can be repeated at any time, and they are white box tests, because each one checks a rule that the code contains. The command \texttt{flutter test} runs the Flutter tests and prints a pass or a fail for each, \texttt{flutter analyze} checks all of the code without running it, and \texttt{npm run test:functions}, \texttt{npm run test:rules}, and \texttt{npm run test:notification-route} run the server scripts, with the rules tested in the Firebase emulator. The Flutter tests are grouped into six areas, which Table~\ref{tab:unit-checks} describes with a rule that one test of each area states.
 
 \begin{table}[htbp]
