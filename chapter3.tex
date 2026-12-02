@@ -127,7 +127,7 @@ User Registration and Login  & \cmark & \cmark & -- \\
         Approve/Deny Registrations & \xmark & \xmark & \cmark \\ 
         Manage Rides and Users & \xmark & \xmark & \cmark \\ 
         Review Ride Token Claims & \xmark & \xmark & \cmark \\ 
-        Manage Ride Points, Fuel Price, and Semester Period & \xmark & \xmark & \cmark \\
+        Manage Ride Points, Fuel Price, Semester Period, and App Settings & \xmark & \xmark & \cmark \\
         View Ride Records (subject to access rules) & \cmark & \cmark & \cmark \\
         Suspend/Remove Users & \xmark & \xmark & \cmark \\ 
         Generate User Reports & \xmark & \xmark & \cmark \\
@@ -135,6 +135,9 @@ User Registration and Login  & \cmark & \cmark & -- \\
 }
 
 The dash indicates that administrators do not use the registration and USC email verification flow of the application. The researchers create an administrator account themselves. They create the login in Firebase Authentication and then create the matching user document in Firestore with the role of administrator and the approved status, and the Firestore Security Rules treat an account as an administrator only when the document has both. The application has no screen or function that makes an account an administrator, so a passenger or a driver cannot promote an account.
+
+\paragraph{App Settings.}\label{sec:admin-settings}
+Seven values can be edited by an administrator on the App Settings screen, each within an allowed range and each with a default equal to the value that this paper describes: the waiting time before a passenger may widen the preferences (two minutes, from 1 to 15), the number of ride point requests that a user may have pending (three, from 1 to 10), the idle time before a student is signed out (seven days, from 1 to 30), the Ride Token regulator (five, from 1 to 20), the flat token of an early drop-off (one, from 0 to 5), the semester ceiling (300 Ride Tokens, from 50 to 1,000), and the programme ceiling (1,800 Ride Tokens, from 300 to 6,000). A missing or out-of-range value behaves as the default. The security rules check the type and the range of every value, and the server reads the Ride Token values itself. The efficiency of the vehicle categories, the retention periods, the geofence, and the matching distances cannot be edited.
 
 \begin{figure}[htbp]
     \centering
@@ -629,7 +632,7 @@ Destination & For an outbound trip, the driver has chosen a final destination. &
 \end{longtable}
 }
 
-Requests are served first-in, first-out. A passenger's place in the queue is fixed by the time the passenger first joined and never resets when the passenger edits their preferences. Passengers cannot widen their own mood selection, because free multi-selection weakens match quality. Instead, if no match is found after roughly two minutes, the system prompts the passenger to accept additional moods, and the search continues with the wider set. A request that is not accepted within five minutes of its creation expires: the server stops matching it and cancels it, and the passenger sees a notice and can request again. A request that has been accepted does not expire.
+Requests are served first-in, first-out. A passenger's place in the queue is fixed by the time the passenger first joined and never resets when the passenger edits their preferences. Passengers cannot widen their own mood selection, because free multi-selection weakens match quality. Instead, if no match is found after about two minutes, a time that an administrator can set from 1 to 15 minutes, the system prompts the passenger to accept additional moods, and the search continues with the wider set. A request that is not accepted within five minutes of its creation expires: the server stops matching it and cancels it, and the passenger sees a notice and can request again. A function that runs every minute also cancels abandoned requests when the application is closed. A request that has been accepted does not expire.
 
 \subsection{Design Decisions and Refinements}
 \label{sec:ai-choices}
@@ -706,6 +709,8 @@ Passengers who travel the whole shared distance split this value equally. Passen
     \item 300 Ride Tokens (3 CES points) per semester
     \item 1,800 Ride Tokens (18 CES points) in total over three academic years (six semesters). This span reflects the proponents' expectation that students from fourth year onward drive to campus less often.
 \end{itemize}
+
+The regulator of five, the flat token of an early drop-off, and the two ceilings are the default values of settings that an administrator can edit (Section~\ref{sec:admin-settings}). A claim records the values with which it was priced, so a change applies from the next completed ride and never re-prices an earlier claim, and a lower ceiling does not take back tokens already earned.
 
 \Needspace{5\baselineskip}
 Each driver earns tokens based on:
@@ -818,7 +823,7 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price. Where the price comes from is described after these steps (Figures~\ref{fig:fuel-doe-page} to~\ref{fig:fuel-config-doc}).
     \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip. The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
     \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
-    \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared. There are eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, as Table~\ref{tab:efficiency} shows. The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator of 5 gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
+    \item \textbf{Allocate the tokens.} The longest distance is the total shared distance~$D$. The fuel efficiency comes from the vehicle category that the driver declared. There are eleven categories, from 50~km/L for a standard motorcycle to 12~km/L for a mid-size SUV, as Table~\ref{tab:efficiency} shows. The fuel cost is the price multiplied by $D$ divided by the efficiency, and dividing it by the regulator, which is 5 by default, gives the full-trip value (Equations~(\ref{eq:token-base}) to~(\ref{eq:fuel-cost})). The riders who travel all of $D$ split the full-trip value equally, and the riders who join partway receive the value of Equation~(\ref{eq:extra}). Each flat early drop-off adds 1. The sum is rounded up to the nearest hundredth once, at the end.
     \item \textbf{Apply the ceilings.} The function adds up the earlier claims of the driver that were not dismissed. The semester window comes from the dates that the administrator sets on the Semester Period screen (\texttt{config/ces\_period}, Figure~\ref{fig:ui-token}d), and until they are set only the 1,800 ceiling applies. If the award would pass 300 Ride Tokens in the semester or 1,800 overall, it is cut to the amount that fits and the excess is forfeited. The ride still completes. The ledger keeps the uncapped value, a flag that the award was capped, and the reason.
     \item \textbf{Write the claim.} The function writes one ledger document with the status \texttt{pending\_review}. It holds the amount, the uncapped amount, the distance, the fuel price and the efficiency that were used, the vehicle category, the source of the distance (\texttt{google\_routes\_api}), the number of passengers and of early drop-offs, and a breakdown per passenger with the distance, the way it was priced, and the tokens.
     \item \textbf{Administrator review.} The Token Claims screen shows each claim with its inputs and its breakdown. The screen re-derives the award from the recorded distances and flags the claim only if the figures do not match. The administrator approves or dismisses the claim, and a dismissed claim stops counting toward the ceilings. Approving records the amount that was stored. The driver is notified of the decision and sees it in the Token History (Figure~\ref{fig:ui-token}b).
@@ -1591,11 +1596,11 @@ TestFlight and the App Store require a paid Apple Developer Program membership o
 
 For example, a test in the tokens area gives the Ride Token formula an 11 km trip, a car at 10 km per liter, and a fuel price of PHP 52 per liter, and it passes only if the result is 11.44.
 
-\paragraph{What the Cloud Functions scripts check.} The scripts test the code that runs on the server, where the rules that decide matching and the Ride Tokens live. Each script calls the real function code with fixed inputs, and it compares the output with the expected output, in the same way as the Flutter tests. Table~\ref{tab:unit-scripts} lists the nine scripts.
+\paragraph{What the Cloud Functions scripts check.} The scripts test the code that runs on the server, where the rules that decide matching and the Ride Tokens live. Each script calls the real function code with fixed inputs, and it compares the output with the expected output, in the same way as the Flutter tests. Table~\ref{tab:unit-scripts} lists the eleven scripts.
 
 \begin{table}[htbp]
     \centering
-    \caption{What the nine Cloud Functions verification scripts check}\label{tab:unit-scripts}
+    \caption{What the eleven Cloud Functions verification scripts check}\label{tab:unit-scripts}
     \small
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{|p{3.2cm}|p{9.6cm}|}
@@ -1615,6 +1620,10 @@ For example, a test in the tokens area gives the Ride Token formula an 11 km tri
         Alternative drop-off ranking & That the other approved drop-off points are ranked by the number of available drivers whose remaining route passes within 30 m of each point, and that the ranking only reads and never writes. \\
         \hline
         Notification route & That each type of push notification opens the intended screen, and that a notification that does not belong to the person who taps it opens nothing. \\
+        \hline
+        Request expiry & That a pending request is expired at exactly five minutes and not before, in either direction; that an expired request is refused for matching and does not block the first-in-first-out order; that the cancelled record states the timeout as its reason; and that a retry does not write twice and an accepted request is left alone. \\
+        \hline
+        App settings & That a missing document behaves as the original values, that out-of-range or wrong-typed values fall back to their defaults one by one, that a semester ceiling above the programme ceiling resets both, and that the regulator, the early drop-off token and the ceilings are read from the settings and priced into the award as set. \\
         \hline
         Firestore rules & In the Firebase emulator, which actions each role may do on each collection and which are refused, for example that a client cannot create a ride request directly. \\
         \hline
@@ -1811,7 +1820,7 @@ To tell Major from Minor, the proponents ask whether the feature still gives the
         \textbf{Measure} & \textbf{Target} \\
         \hline
         Flutter unit tests passing & 100\% \\
-        Cloud Functions and rules checks passing & All nine verification scripts \\
+        Cloud Functions and rules checks passing & All eleven verification scripts \\
         System test cases passing & 90\% or more of the 32 cases \\
         Open Critical defects & 0 \\
         Open Major defects & 0, or each has a documented workaround \\
