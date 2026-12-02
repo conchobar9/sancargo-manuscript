@@ -61,11 +61,9 @@ Table~\ref{tab: tools} lists the tools and technologies used.
 
 Firebase Security Rules govern requests from client applications, whereas the Admin SDK used by Cloud Functions bypasses them~\cite{firebaseInsecureRules,firebaseRulesAdminTips}, so the Cloud Functions of SanCarGo that make sensitive writes check authorization themselves.
 
-Android builds for user acceptance testing are delivered through Firebase App Distribution (Section~\ref{sec:distribution}), and other builds are installed directly from Android Studio and Xcode (Section~\ref{sec:install}).
 
 The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
 
-The exact availability of platform services and notifications should be reported according to the devices and configurations used during testing.
 
 
 \section{System Features}
@@ -143,11 +141,11 @@ The dash indicates that administrators do not use the registration and USC email
     \label{fig:pdf-user-roles}
 \end{figure}
 
-Passenger. A passenger can submit a ride request, select an available ride point, the moods they accept, and a vehicle preference, monitor the request, view the matched driver’s location during the trip, communicate with the driver, and provide feedback or submit a report.
+Passenger. Only a passenger selects the moods and the vehicle type to accept, and requests a pickup.
 
-Driver. An approved driver can specify availability and passenger capacity, select an outbound destination when applicable, view eligible requests, accept requests, pause new requests during a trip, and manage pickup and trip completion. A driver can earn Ride Tokens for completed rides and can also communicate with matched passengers and submit feedback or reports.
+Driver. Only a driver sets availability and capacity, accepts requests, and earns Ride Tokens.
 
-Administrator. An administrator reviews registration submissions and supporting documents, manages users and approved ride points, and reviews operational records and reports. Administrative permissions allow access to information needed for these tasks and should be restricted to authorized accounts.
+Administrator. Only an administrator reviews registrations and documents, manages users and ride points, and reviews reports.
 
 A role-based design limits access according to the operation and record involved; it does not eliminate the need to test the rules and review their deployed configuration.
 
@@ -180,7 +178,7 @@ An inbound trip ends at the Bunzel Lobby. The driver starts outside the geofence
     \label{fig:pdf-inbound-route}
 \end{figure}
 
-Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig:routing}, \ref{fig: generated route}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
+Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig: generated route}, \ref{fig:routing}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
@@ -252,7 +250,7 @@ Dynamic ridesharing has been studied as an approach to coordinating drivers and 
 
 \subsection{Distance and Area Rules by Setting}
 \label{sec:rules}
-The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. The values of the design setting were used mostly in the alpha testing, the beta testing, and the dry run before the UAT, and the values of the controlled setting were used in the UAT, in the controlled-setting test run of the alpha testing (Section~\ref{sec:alpha-controlled}), and in the project checking (Appendix~\ref{app:checking}). The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line. The distance values in this section (20, 30, 100, 150, and 400~m) are design choices of the proponents and not values taken from a study, and Section~\ref{sec:settings-compared} gives the reasons for the difference between the two settings. In an urban test of one smartphone, the horizontal position was accurate to only about 7 to 13~m, with larger errors near buildings~\cite{merry2019gps}, so the shortest limits of the controlled setting (20 and 30~m) are not much larger than the error in the position of a phone. For comparison, the guidance of Android for geofences recommends a radius of at least 100~m to offset the positioning error of typical Wi-Fi networks~\cite{androidGeofencing}, which is the request and route-match distance of the design setting.
+The distances of these checks depend on the setting. The design setting is real-life commuting, which is what the system was designed for. The controlled setting was used only for testing and demonstration, and it uses a smaller geofence and shorter distances. Section~\ref{sec:settings-compared} explains why there are two settings and which phases used each. The values of the controlled setting are those of the implementation that was reviewed, and the rows that do not differ between the settings are stated once for both. Distances between a driver and a point are measured in a straight line. The distance values in this section (20, 30, 100, 150, and 400~m) are design choices of the proponents and not values taken from a study, In an urban test of one smartphone, the horizontal position was accurate to only about 7 to 13~m, with larger errors near buildings~\cite{merry2019gps}, so the shortest limits of the controlled setting (20 and 30~m) are not much larger than the error in the position of a phone. For comparison, the guidance of Android for geofences recommends a radius of at least 100~m to offset the positioning error of typical Wi-Fi networks~\cite{androidGeofencing}, which is the request and route-match distance of the design setting.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|}
@@ -314,7 +312,7 @@ Once a passenger has been accepted, switching the driver's Available switch off 
     \label{fig:ui-inbound-states}
 \end{figure}
 
-A passenger may choose acceptable ride moods or any mood. For a car with microphone access, the driver's app labels the in-cabin sound as Calm, Lively, or Quiet, and the label is compared with the passenger's preference as one of the matching checks. A passenger who chose specific moods is matched only with a driver whose known label is among them, and a driver who has no label, for example because microphone access was not allowed, is matched only with passengers who accept any mood. Motorcycles do not use the sensing, and the label is a sound-based classification, not a measured emotional state.
+A passenger may choose acceptable ride moods or any mood. For a car with microphone access, the driver's app labels the in-cabin sound as Calm, Lively, or Quiet, and the label is compared with the passenger's preference as one of the matching checks. How a missing label is treated is set out in Section~\ref{sec:moodmatch}. Motorcycles do not use the sensing, and the label is a sound-based classification, not a measured emotional state.
 
 Showing a driver only requests that are on the route, close enough to accept, and within capacity, and notifying only when a request becomes eligible, follows ride-hailing practice that balances user fairness and route efficiency \cite{cao2021optimization} and limits the distracting prompts that affect young drivers \cite{xing2024understanding,oviedo2018young}.
 
@@ -350,7 +348,7 @@ Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the dri
     \label{fig:ui-confirm}
 \end{figure}
 
-Outbound requests use the same mood-preference check as inbound requests. A passenger may accept any mood or choose one or more labels, and the driver's label is compared with that preference alongside the other matching conditions. A driver with no label is matched only with passengers who accept any mood. The driver app stops sensing when an acceptance is attempted and retains the current label while the accepted ride is active; if the acceptance fails, sensing may resume. Motorcycles do not use in-cabin mood sensing.
+Outbound requests use the same mood-preference check as inbound requests (Section~\ref{sec:moodmatch}). A passenger may accept any mood or choose one or more labels, and the driver's label is compared with that preference alongside the other matching conditions. The driver app stops sensing when an acceptance is attempted and retains the current label while the accepted ride is active; if the acceptance fails, sensing may resume. Motorcycles do not use in-cabin mood sensing.
 
 If a request remains pending, the passenger may choose another approved drop-off point. The server-side \texttt{suggestAlternativeDropOffs} function ranks alternatives by the number of currently available outbound drivers whose remaining route passes within 30~m of each point, so that the passenger can see, for example, ``2 drivers heading this way''. The function only reads data; it never decides whether a request can be accepted, which remains the job of \texttt{matchRide}, and a suggestion does not guarantee acceptance. Changing the point cancels the original request and creates a new one, so the previous queue position does not carry over.
 
@@ -396,7 +394,7 @@ The matching logic is the same in both settings. What changes is the size of the
 
 \section{Mood-based AI Matching System}
 \label{sec:ai}
-A mood-based artificial intelligence (AI) is integrated into ride matching. It listens to the sound inside the driver's vehicle on the driver's phone, reports one label at a time, and the label is matched with the moods that the passenger accepts. This section presents the AI as it was built: the requirements and the theoretical design, the data, and the comparisons that settled the window, the two heads, the order for mixed audio, the confirm rule, and the update interval. It then describes how the application runs the AI and the plan for evaluating the final build, whose results are in Section~\ref{sec:ai-results}. The backend and device architecture are in Section~\ref{sec:tools}.
+A mood-based artificial intelligence (AI) is integrated into ride matching. It listens to the sound inside the driver's vehicle on the driver's phone, reports one label at a time, and the label is matched with the moods that the passenger accepts. This section presents the AI as it was built: the requirements and the theoretical design, the data, and the comparisons that settled the window, the two heads, the order for mixed audio, the confirm rule, and the update interval. It then describes how the application runs the AI and the plan for evaluating the final build, whose results are in Sections~\ref{sec:ai-soundtype} to~\ref{sec:ai-matchtests}. The backend and device architecture are in Section~\ref{sec:tools}.
 
 \subsection{Purpose and Requirements}
 \label{sec:ai-purpose}
@@ -535,9 +533,9 @@ The label of each window is the raw label. The stored label changes only after $
 \label{sec:ai-runtime}
 \textbf{Pipeline.} The whole classifier runs on the driver's phone, in Flutter, and only a mood word is sent to the server. The application cuts the audio stream into windows, converts each to numbers in memory, runs YAMNet and, when speech is present, the x-vector model, and applies the heads and the decision rule. If the previous window is still being analyzed, the next one is skipped. After an error in the stream, the application tries again after 5 seconds. If the driver does not allow the microphone, no label is produced, but the driver can still go available (see below).
 
-\textbf{Confirm rule.} The label of each window is the raw label. The stored label changes only after two identical new raw labels in a row. The first raw label is taken as it is, so the screen shows ``Sensing mood'' until the first window is finished. The value of two comes from a simulation (Section~\ref{sec:ai-confirm}) with a target that the proponents set, and not from a study.
+\textbf{Confirm rule.} The label of each window is the raw label. The stored label follows the rule of Section~\ref{sec:ai-confirm}. The first raw label is taken as it is, so the screen shows ``Sensing mood'' until the first window is finished.
 
-\textbf{When the microphone is on.} The microphone is used only while the driver is marked available, started and stopped by the Available switch. Mood sensing is optional for drivers of cars. When microphone access has not been granted, the driver can still become Available and offer rides, no label is produced, and the driver's screen shows ``Mood sensing off --- microphone permission not allowed'' (Figure~\ref{fig:ui-mood}b). The explanation that comes before the system prompt is shown only once, and the application does not repeat it. When the driver returns to the application, for example from the phone's Settings, the permission is checked again without a prompt, and sensing starts if the microphone has been allowed. A driver without a label is matched only with passengers who accept any mood (Section~\ref{sec:moodmatch}). The microphone is never used for motorcycle drivers, because a motorcycle has no cabin to sample: no permission prompt appears and no label is written. A passenger who prefers motorcycles sees a short note in place of the mood selector, and the preference is stored as Any.
+\textbf{When the microphone is on.} The microphone is used only while the driver is marked available, started and stopped by the Available switch. Mood sensing is optional for drivers of cars. When microphone access has not been granted, the driver can still become Available and offer rides, no label is produced, and the driver's screen shows ``Mood sensing off --- microphone permission not allowed'' (Figure~\ref{fig:ui-mood}b). The explanation that comes before the system prompt is shown only once, and the application does not repeat it. When the driver returns to the application, for example from the phone's Settings, the permission is checked again without a prompt, and sensing starts if the microphone has been allowed. How this affects matching is set out in Section~\ref{sec:moodmatch}. The microphone is never used for motorcycle drivers, because a motorcycle has no cabin to sample: no permission prompt appears and no label is written. A passenger who prefers motorcycles sees a short note in place of the mood selector, and the preference is stored as Any.
 
 \textbf{Accept lock.} The group decided that the driver is locked to one mood, so that every passenger in the car shares the same mood preference. The lock starts when the driver accepts a request and not at pickup, so the mood that matched the first passenger cannot drift before pickup and hide the next passenger who wanted the same mood. When the lock starts, the microphone stops and the stored label stays as it was for the rest of the trip. If the driver cancels every accepted request before confirming a pickup, the lock is lifted and the microphone senses a mood afresh. Cancelling one of two accepted passengers keeps the lock, and if an accept fails, the microphone resumes. When the driver goes offline, the availability record is deleted, and a new session starts at ``Sensing mood''.
 
@@ -678,7 +676,7 @@ Timing of the mood & Locked when the driver accepts. Proposal: the mood may chan
 \hline
 Passenger's preference & Any set of moods; an empty set means Any. Proposal: one preferred mood, matched when the driver's tag equals it. & --- & Matching design of the group. \\
 \hline
-Use in matching & A specific preference needs a known label on the list; Any matches every driver & Fail open for an unknown label, rank drivers & A driver without a label can still offer rides to passengers who accept any mood. Decision of the group. \\
+Use in matching & A specific preference needs a known label on the list; Any matches every driver & Match a driver with an unknown label to every passenger, or rank drivers & A driver without a label can still offer rides to passengers who accept any mood. Decision of the group. \\
 \hline
 Motorcycles & Never run the microphone. Proposal: treated like cars. & Treat like cars & No cabin to sample. Design reason. \\
 \hline
@@ -696,7 +694,7 @@ Passengers who travel the whole shared distance split this value equally. Passen
 \begin{itemize}
     \item 100 Ride Tokens = 1 CES point
     \item 300 Ride Tokens (3 CES points) per semester
-    \item 1,800 Ride Tokens (18 CES points) in total over three academic years (six semesters). This span reflects the proponents' expectation that students from fourth year onward drive to campus less often
+    \item 1,800 Ride Tokens (18 CES points) in total over three academic years (six semesters). This span reflects the proponents' expectation that students from fourth year onward drive to campus less often.
 \end{itemize}
 
 Each driver earns tokens based on:
@@ -706,7 +704,7 @@ Each driver earns tokens based on:
     \item Ride Distribution Factor: A weighting system that accounts for multiple pickups in a single trip.
 \end{itemize}
 
-To calculate the Ride Tokens, two inputs are needed: the fuel price and the vehicle's fuel efficiency. Fuel prices are taken from the DOE's weekly Cebu City ``Common Price'' report for gasoline and diesel. When a weekly value is missing, the median of the reported retailer prices is used instead; the median was preferred over the mean because it is less affected by outlier station prices. The fuel price is not typed in by anyone: a scheduled Cloud Function checks the DOE Visayas pump-price page every day, downloads the newest weekly report, reads the Cebu City rows for gasoline (RON 91) and diesel, and stores the result in Firestore only when it is newer than what is already there. There is no built-in default price: if the page cannot be read, the last price that was read successfully is kept, the failure is recorded, and the administrators are notified so that a stale price is noticed. Administrators can also refresh the price manually. Fuel efficiency is standardized by the vehicle category the driver declares at registration (Table~\ref{tab:efficiency}), taken from published specifications. Drivers choose one of eleven categories, and an ambiguous case is resolved by checking the make and model against the OR/CR that was already collected. A conservative figure per category is used, so that drivers are not rewarded for fuel consumption they did not actually incur.
+To calculate the Ride Tokens, two inputs are needed: the fuel price and the vehicle's fuel efficiency. Fuel prices are taken from the DOE's weekly Cebu City ``Common Price'' report for gasoline and diesel. When a weekly value is missing, the median of the reported retailer prices is used instead; the median was preferred over the mean because it is less affected by outlier station prices. The weekly Cebu City price is read from the DOE report by a scheduled function (Section~\ref{sec:token-server}). Fuel efficiency is standardized by the vehicle category the driver declares at registration (Table~\ref{tab:efficiency}), taken from published specifications. Drivers choose one of eleven categories, and an ambiguous case is resolved by checking the make and model against the OR/CR that was already collected. A conservative figure per category is used, so that drivers are not rewarded for fuel consumption they did not actually incur.
 
 \begin{table}[htbp]
     \centering
@@ -728,7 +726,7 @@ To calculate the Ride Tokens, two inputs are needed: the fuel price and the vehi
     \end{tabular}
 \end{table}
 
-The calculation is done entirely on the server. After the trip, the \texttt{calculateRideTokens} Cloud Function reads the trip's rides, measures the route itself through the Google Routes API, reads the stored fuel price, and writes the award with a per-passenger breakdown; the app sends only a trip identifier. The distance is that of the optimal ordering of the trip's stops, not the path the driver actually took. This is deliberate: the driven path is not stored on the server, a driver cannot earn more by taking a longer way round, and the award can be reproduced later from the same stops. Each leg is rounded to the nearest 10~m before the tokens are allocated, so that the figures printed on the admin review screen can be checked by hand. The function is idempotent, so a retry returns the existing award instead of paying twice.
+The calculation runs on the server (Section~\ref{sec:token-server}).
 
 Each driver earns Ride Tokens based on the distance traveled and the number of passengers. The base formula divides the estimated fuel cost of the trip by the Ride Token Regulator.
 
@@ -777,7 +775,7 @@ Where:
 
 Only drivers receive Ride Tokens; passengers do not earn tokens. When passengers share the same pick-up point and the same destination, their contributions are split equally, which also avoids a zero denominator in the distance ratio above. Values are rounded up to the nearest hundredth, as stated earlier.
 
-An early drop-off, in which a passenger leaves the vehicle before the final drop-off, earns a flat 1 Ride Token for each such passenger, whatever its length or location. The exception is the first passenger of an outbound trip: if that passenger leaves early, for example because the driver stopped just outside the confirmation radius of the drop-off point and the ride had to be ended as an early drop-off, the passenger is priced like a regular rider and the award is calculated from the distance actually driven to where the passenger got off. The distance is measured to the actual exit point and not to the requested drop-off point, so a driver cannot claim a full trip by ending a ride shortly after pickup. The first passenger is the one picked up earliest. On inbound trips every early drop-off earns the flat rate. An early passenger paid at the flat rate does not take part in the distance calculation above and does not change anyone else's share. This was chosen because an early passenger's exit point can be any GPS position: when it fell a few metres from another passenger's pick-up, the ratio in Equation~(\ref{eq:extra}) divided by a near-zero gap and produced values of 67 to 101 Ride Tokens for rides that burned only a few tokens' worth of fuel. A trip made only of early drop-offs needs no fuel price or vehicle efficiency. The flat rate is not tied to fuel, so very short early rides are paid more than the fuel formula would give, and long ones less; this trade-off is accepted.
+An early drop-off, in which a passenger leaves the vehicle before the final drop-off, earns a flat 1 Ride Token for each such passenger, whatever its length or location. The exception is the first passenger of an outbound trip: if that passenger leaves early, for example because the driver stopped just outside the confirmation radius of the drop-off point and the ride had to be ended as an early drop-off, the passenger is priced like a regular rider and the award is calculated from the distance actually driven to where the passenger got off. The distance is measured to the actual exit point and not to the requested drop-off point, so a driver cannot claim a full trip by ending a ride shortly after pickup. The first passenger is the one picked up earliest. On inbound trips every early drop-off earns the flat rate. An early passenger paid at the flat rate does not take part in the distance calculation above and does not change anyone else's share. This was chosen because an early passenger's exit point can be any GPS position: when it fell a few metres from another passenger's pick-up, the ratio in Equation~(\ref{eq:extra}) divided by a near-zero gap and produced values of 67 to 101 Ride Tokens for rides that burned only a few tokens' worth of fuel. A trip made only of early drop-offs needs no fuel price or vehicle efficiency.
 
 The ceilings above are enforced on the server. The driver's running total cannot exceed 300 Ride Tokens in the current semester or 1,800 across the programme. A ride that would pass a ceiling still completes, but the award is cut to the amount that fits and the excess is forfeited, not carried over; the ledger keeps both the uncapped value and the reason for the cut so that the administrator can see what the trip was really worth. The semester is defined by the dates that the administrator sets on the Semester Period screen. Until those dates are set, only the 1,800 ceiling applies.
 
@@ -798,7 +796,7 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
     \item \textbf{Trigger.} When a driver finishes a trip, the application completes the rides and then calls the function with the trip identifier only. The caller must be signed in and must be an approved driver. Figure~\ref{fig:ui-token}a shows the completion screen, which shows the award as pending administrator review.
     \item \textbf{One claim per trip.} The ledger document is named with the trip identifier and the driver's identifier. If it already exists, the function returns the stored amount and does nothing else, so a retry after a network failure can never pay twice.
     \item \textbf{Read the trip.} The function loads every ride of the trip from Firestore. Every ride must belong to the calling driver, must be completed, and must have pickup and drop-off coordinates. The function also reads whether the trip is inbound or outbound.
-    \item \textbf{Separate the early drop-offs.} A passenger who left before the final drop-off is an early drop-off. Such a passenger is not measured, earns the flat 1 Ride Token, and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees them. The first passenger of an outbound trip is priced like a regular rider if that passenger leaves early, and the distance is measured to where the passenger actually got off. The first passenger is the one with the earliest pickup time on the request. On an inbound trip every early drop-off earns the flat token.
+    \item \textbf{Separate the early drop-offs.} Each early drop-off earns the flat 1 Ride Token and takes no part in the distance calculation, so Equation~(\ref{eq:extra}) never sees it. The exception for the first passenger of an outbound trip is in Section~\ref{sec:tokens}.
     \item \textbf{Read the fuel price.} The function reads the latest weekly Cebu City price from \texttt{config/fuel\_price}, which is synced from the report of the Philippine DOE (Section~\ref{sec:tokens}). It takes the gasoline or the diesel price according to the fuel type that the driver declared at registration. There is no fallback price: if none has synced, the calculation stops with an error. A trip made only of early drop-offs needs no price. Where the price comes from is described after these steps (Figures~\ref{fig:fuel-doe-page} to~\ref{fig:fuel-config-doc}).
     \item \textbf{Measure the route.} One Google Routes API request covers the whole trip. On an inbound trip, the route starts at the farthest pickup, passes the other pickups, and ends at the Bunzel Lobby. On an outbound trip, it starts at the Bunzel Lobby and ends at the farthest drop-off, passing the other drop-offs. The API is asked to put the stops in the shortest order. The lengths of the legs are added up to give the distance of each passenger: the distance left to drive when the passenger boards on an inbound trip, and the distance already driven when the passenger is dropped off on an outbound trip. The approach of the driver before the first pickup is not counted. A leg of zero length, such as two passengers at the same point, counts as 0~m, and a total over 100~km is rejected as bad data.
     \item \textbf{Round the distances.} Each distance is rounded to the nearest 10~m, so that a person who repeats the sum by hand from the two-decimal figures on the admin screen gets the same award.
@@ -847,7 +845,7 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 \begin{itemize}
     \item The distance is the optimal route for the stops. The path that the driver actually drove is not used, because it is not stored on the server and cannot be derived again, and paying for the optimal route means that a longer way round earns nothing extra. It also lets anyone reproduce an award later from the same stops.
     \item A claim is calculated once and never updated. If a formula is changed later, the old claims keep their old amounts.
-    \item The drop-off confirmation distance (Table~\ref{tab:rules-by-setting}) matters for the first passenger of an outbound trip. A driver who stops just outside it cannot confirm the normal drop-off and must end the ride as an early drop-off. For this reason the first passenger of an outbound trip is priced by the measured distance and does not receive the flat token.
+    \item The drop-off confirmation distance (Table~\ref{tab:rules-by-setting}) is why the first passenger of an outbound trip is priced by the measured distance: a driver who stops just outside it must end the ride as an early drop-off.
 \end{itemize}
 
 \textit{Limits.} The flat early drop-off token is not tied to distance, so very short early rides are paid more than the fuel formula would give, and long ones less. The team accepted this trade-off. Inbound early drop-offs are all flat, including the first passenger. Equation~(\ref{eq:extra}) still grows without bound if two ride points that the administrator set sit almost on top of each other. This has not occurred in testing.
@@ -865,7 +863,7 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \subsection{Example Scenarios}\label{sec:token-scenarios}
 
-To better understand the scheme, the following example scenarios are provided. They use the fuel prices of PHP 68.16 per liter for gasoline and PHP 83.28 per liter for diesel, and, unless stated otherwise, a driver who declared the mid-size SUV category, which is 12~km/L in Table~\ref{tab:efficiency}, and uses gasoline. The vehicle category matters: the same 11~km trip earns about 2.73 Ride Tokens for a scooter and 12.50 for this SUV, so reaching the semester cap takes between about 24 and 110 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to N are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips, like the rides of the controlled testing, with the distances between campus buildings: about 0.65~km from the RH Building to the Bunzel building, about 0.4~km from the Bunzel building to SAFAD, and about 0.1~km from the MR Hall to the chapel. Scenario M uses the pickup points RH Building, SMED/Dorm (0.45~km), and USC TC Portal (0.14~km), and Scenario N uses the same trip in the outbound direction. These five scenarios show how the scheme behaves in the controlled testing; they are not examples of the Ride Tokens earned in real-life commuting, which is the setting the scheme was designed for and is illustrated by Scenarios A to I.
+To better understand the scheme, the following example scenarios are provided. They use the fuel prices of PHP 68.16 per liter for gasoline and PHP 83.28 per liter for diesel, and, unless stated otherwise, a driver who declared the mid-size SUV category, which is 12~km/L in Table~\ref{tab:efficiency}, and uses gasoline. The vehicle category matters: the same 11~km trip earns about 2.73 Ride Tokens for a scooter and 12.50 for this SUV, so reaching the semester cap takes between about 24 and 110 shared rides depending on the vehicle. Scenarios A to C show a single passenger and several pickups. Scenarios D to I cover the other cases of the scheme: the vehicle category, passengers who share a pickup point, early drop-offs, the first passenger of an outbound trip who leaves early, and the semester ceiling. Unless stated otherwise, they keep the same fuel price and the same SUV. The trips of about 11~km in Scenarios A to I illustrate the scheme over a longer commute, such as the routes the system can support beyond USC-TC; they were not made in the study. Scenarios J to N are \textbf{for the controlled setting and for demonstration only}. They use campus-length trips and are not typical earnings of real-life commuting, which Scenarios A to I illustrate.
 
 \vspace{1em}
 \noindent\textit{Scenario A: Long-Distance Carpooler (11 km one way)}
@@ -887,61 +885,9 @@ To better understand the scheme, the following example scenarios are provided. T
     \]
 \end{itemize}
 
-\begin{table}[htbp]
-    \centering
-    \caption{Scenario A Calculation Summary}
-    \label{tab:scenario-a}
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \renewcommand{\arraystretch}{2.0}
-    \begin{tabular}{|>{\centering\arraybackslash}p{0.09\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}p{0.34\textwidth}|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.11\textwidth}|}
-        \hline
-        \textbf{Student Rider} & \textbf{Pickup Distance (km)} & \textbf{Formula} & \textbf{Calculation} & \textbf{Tokens Earned} \\
-        \hline
-        A & 11 & $\dfrac{\text{Fuel Cost per Trip}}{\text{Ride Token Regulator}}$ & $\dfrac{68.16 \times (11/12)}{5}$ & 12.50 \\
-        \hline
-        \multicolumn{4}{|c|}{\textbf{Total Tokens Earned (One Way)}} & \textbf{12.50} \\
-        \hline
-    \end{tabular}
-    \par\smallskip{\footnotesize Fuel price PHP 68.16 per liter (gasoline); mid-size SUV, 12 km/L; Ride Token Regulator 5.}
-\end{table}
 
 \vspace{1em}
-
-\noindent\textit{Scenario B: Short-Distance Carpooler (4 km one way)}
-\begin{itemize}
-    \item A Student Driver picks up Student Passenger A 4 km away.
-    \item Fuel consumption: 4/12 $\approx$ 0.33 L for 4 km.
-    \item At PHP 68.16 per liter, fuel cost $\approx$ PHP 22.72.
-    \item Token Regulator formula:
-    \[
-    \frac{22.72}{5} \approx 4.55 \text{ Tokens per trip}
-    \]
-    \item Round trip: \( 4.55 \times 2 = 9.10 \text{ Tokens/day} \)
-    \item Rides needed to reach 300 Tokens:
-    \[
-    \frac{300}{4.55} \approx 66 \text{ shared rides}
-    \]
-\end{itemize}
-
-\begin{table}[htbp]
-    \centering
-    \caption{Scenario B Calculation Summary}
-    \label{tab:scenario-b}
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \renewcommand{\arraystretch}{2.0}
-    \begin{tabular}{|>{\centering\arraybackslash}p{0.09\textwidth}|>{\centering\arraybackslash}p{0.13\textwidth}|>{\centering\arraybackslash}p{0.34\textwidth}|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.11\textwidth}|}
-        \hline
-        \textbf{Student Rider} & \textbf{Pickup Distance (km)} & \textbf{Formula} & \textbf{Calculation} & \textbf{Tokens Earned} \\
-        \hline
-        A & 4 & $\dfrac{\text{Fuel Cost per Trip}}{\text{Ride Token Regulator}}$ & $\dfrac{68.16 \times (4/12)}{5}$ & 4.55 \\
-        \hline
-        \multicolumn{4}{|c|}{\textbf{Total Tokens Earned (One Way)}} & \textbf{4.55} \\
-        \hline
-    \end{tabular}
-    \par\smallskip{\footnotesize Fuel price PHP 68.16 per liter (gasoline); mid-size SUV, 12 km/L; Ride Token Regulator 5.}
-\end{table}
+\noindent\textit{Scenario B: Short-Distance Carpooler (4 km one way).} 4.55 Ride Tokens a trip, and 66 shared rides to reach the semester cap. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
 
@@ -1018,53 +964,16 @@ The award follows the fuel the vehicle burns, so the same shared trip earns less
 \end{table}
 
 \vspace{1em}
-\noindent\textit{Scenario E: Passengers Who Share a Pickup Point and a Destination}
-When passengers board at the same pickup point and leave at the same destination, the value of that stretch is split equally between them, and the distance ratio is not used because its denominator would be zero.
-\begin{itemize}
-    \item Passenger A and Passenger B board at the same pickup point 11 km from USC-TC and both travel to the campus.
-    \item The full value of the 11 km trip is 12.50 Ride Tokens (Scenario A).
-    \item The two passengers share it equally:
-    \[
-    \frac{12.50}{2} = 6.25 \text{ Ride Tokens each}
-    \]
-    \item The driver earns 12.50 Ride Tokens in total, the same as with one passenger, and not 25.00.
-\end{itemize}
+\noindent\textit{Scenario E: Passengers Who Share a Pickup Point and a Destination.} 6.25 Ride Tokens each, and 12.50 in total. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
-\noindent\textit{Scenario F: An Early Drop-off on an Inbound Trip}
-This is the trip of Scenario C, made inbound to USC-TC, except that Passenger D asks to get off before the campus.
-\begin{itemize}
-    \item A, B, and C are regular riders and earn 12.50, 4.5, and 1.75 Ride Tokens, as in Scenario C.
-    \item D earns the flat rate of 1 Ride Token for the early drop-off, whatever the length of the ride.
-    \item D does not take part in the distance calculation, so the shares of A, B, and C do not change.
-    \item Total Ride Tokens earned:
-    \[
-    12.4960 + 4.5 + 1.75 + 1 = 19.7460 \approx 19.75 \text{ Ride Tokens}
-    \]
-    \item If D had stayed until the end, the total would have been 19.32 (Scenario C).
-\end{itemize}
+\noindent\textit{Scenario F: An Early Drop-off on an Inbound Trip.} 19.75 Ride Tokens in total, with Passenger D at the flat 1. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
-\noindent\textit{Scenario G: A Trip of Early Drop-offs Only}
-\begin{itemize}
-    \item On an inbound trip, three passengers are picked up and all three get off before the final drop-off.
-    \item Each earns the flat rate of 1 Ride Token, so the driver earns 3 Ride Tokens.
-    \item No fuel price or vehicle efficiency is needed to calculate this award.
-\end{itemize}
+\noindent\textit{Scenario G: A Trip of Early Drop-offs Only.} 3 Ride Tokens in total, and no fuel price is needed. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
-\noindent\textit{Scenario H: The First Passenger of an Outbound Trip Leaves Early}
-The driver of the mid-size SUV starts an outbound trip from the Bunzel building with two passengers. The first passenger asked for a drop-off point 6.0~km away, but the driver stopped 200~m before that point, outside the distance within which a drop-off can be confirmed (Table~\ref{tab:rules-by-setting}), so the ride was ended as an early drop-off after 5.8~km. The second passenger also leaves early.
-\begin{itemize}
-    \item The first passenger is priced like a regular rider, on the distance actually driven to the exit point (5.8 km):
-    \[
-    \frac{68.16 \times (5.8/12)}{5} \approx 6.59 \text{ Ride Tokens}
-    \]
-    \item Measuring to the requested drop-off point (6.0 km) would have given 6.82 Ride Tokens, which is not paid, so ending a ride early does not add anything.
-    \item The second passenger leaves early and earns the flat rate of 1 Ride Token.
-    \item Total Ride Tokens earned: $6.5888 + 1 = 7.5888 \approx 7.59$.
-    \item Under the flat rate alone, the first passenger would have earned only 1 Ride Token. On an inbound trip, both would have earned 1 each.
-\end{itemize}
+\noindent\textit{Scenario H: The First Passenger of an Outbound Trip Leaves Early.} 7.59 Ride Tokens in total, of which 6.59 is for the first passenger, measured to where that passenger got off. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
 \noindent\textit{Scenario I: A Trip That Passes the Semester Ceiling}
@@ -1094,23 +1003,10 @@ The driver of the mid-size SUV starts an outbound trip from the Bunzel building 
 \end{itemize}
 
 \vspace{1em}
-\noindent\textit{Scenario K: Two Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
-\begin{itemize}
-    \item Passenger A and Passenger B board at the same campus building and travel to the same destination, 0.65 km away.
-    \item The full value of the trip is 0.74 Ride Tokens (Scenario J), shared equally:
-    \[
-    \frac{0.74}{2} = 0.37 \text{ Ride Tokens each}
-    \]
-    \item The driver earns 0.74 Ride Tokens in total.
-\end{itemize}
+\noindent\textit{Scenario K: Two Passengers on a Campus-Length Trip.} 0.37 Ride Tokens each, and 0.74 in total. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
-\noindent\textit{Scenario L: An Early Drop-off on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
-\begin{itemize}
-    \item On the inbound trip of Scenario J, the passenger asks to get off before the destination, and the driver confirms.
-    \item The early drop-off earns the flat rate of 1 Ride Token, whatever the length of the ride.
-    \item If the passenger had stayed until the destination, the award would have been 0.74 Ride Tokens. On a short ride, the flat rate pays more than the fuel formula, which is the trade-off accepted for early drop-offs.
-\end{itemize}
+\noindent\textit{Scenario L: An Early Drop-off on a Campus-Length Trip.} 1 Ride Token at the flat rate, against 0.74 if the passenger had stayed. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
 \noindent\textit{Scenario M: Several Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
@@ -1125,18 +1021,7 @@ The scheme was designed for real commutes, where distances are in kilometers and
 The ratio in Equation~(\ref{eq:extra}) depends only on how the pickup points lie along the trip and not on how long the trip is, whereas the value of the first passenger follows the fuel burned and so shrinks with the distance. On a commute of 11~km the two are of similar size (Scenario C). On a campus trip of 0.65~km, the passengers at the RH Building earn 0.74 Ride Tokens together, while the other two earn 2.25 and 0.28, so the total looks large for the short distance driven, and the passenger at SMED/Dorm earns more than the first passenger. The scheme was designed for real-life commutes. Scenarios J to N belong to the controlled setting and are shown only to demonstrate and explain this behavior; they are not a typical outcome of the scheme.
 
 \vspace{1em}
-\noindent\textit{Scenario N: The First Passenger of an Outbound Campus Trip Leaves Early}\\\textit{[Controlled setting, demonstration only]}
-The driver of the mid-size SUV starts an outbound trip from the Bunzel building with two passengers who both asked for the RH Building (0.65~km). The driver stops about 50~m before it, outside the distance within which a drop-off can be confirmed (Table~\ref{tab:rules-by-setting}), so the ride is ended as an early drop-off after 0.60~km.
-\begin{itemize}
-    \item The first passenger is priced like a regular rider, on the distance actually driven to the exit point (0.60 km):
-    \[
-    \frac{68.16 \times (0.60/12)}{5} \approx 0.69 \text{ Ride Tokens}
-    \]
-    \item Measuring to the requested drop-off point (0.65 km) would have given 0.74 Ride Tokens, which is not paid.
-    \item The second passenger leaves early and earns the flat rate of 1 Ride Token.
-    \item Total Ride Tokens earned: $0.6816 + 1 = 1.6816 \approx 1.69$.
-    \item On a campus-length trip, the rule for the first passenger pays less than the flat rate would (0.69 against 1), which is the opposite of Scenario H.
-\end{itemize}
+\noindent\textit{Scenario N: The First Passenger of an Outbound Campus Trip Leaves Early.} 1.69 Ride Tokens in total, of which 0.69 is for the first passenger. Worked in Appendix~\ref{app:scenarios}.
 
 \vspace{1em}
 Table~\ref{tab:scenario-summary} lists the example scenarios and what each one shows.
@@ -1174,7 +1059,7 @@ Table~\ref{tab:scenario-summary} lists the example scenarios and what each one s
 This section follows a user through the application. Each flow is shown twice: as a flowchart that gives the logic, and as screenshots of the actual application that show what the user sees at each step. The flowcharts use one colour per role: blue for steps shared by every user, green for drivers, yellow for passengers, and red for administrators. Circles name the screen a flow starts from or continues to.
 
 \subsection{User Registration and Login}
-A new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents are then uploaded (Figure~\ref{fig:ui-register}c): the USC School ID and Study Load for every user, plus the driver's license, OR/CR, and campus Motor Vehicle Pass for drivers, and proof of a second helmet for motorcycle drivers (Section~\ref{sec:safety}). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
+A new user first sees a short welcome carousel, shown once per device (Figure~\ref{fig:ui-register}a). Registration then takes place in the steps of Figure~\ref{fig: registration}. The user chooses Passenger or Driver and enters a name, a USC email address ending in \texttt{@usc.edu.ph}, and a password (Figure~\ref{fig:ui-register}b). Drivers also declare their vehicle class, vehicle type, fuel type, and number of seats. The required documents (Section~\ref{sec:registration}) are then uploaded (Figure~\ref{fig:ui-register}c). Before submitting, the user accepts the terms and the liability waiver. A verification link is sent to the email address, and an administrator reviews the documents before the account can be used. Until then, and if the registration is denied or the account is suspended, the user sees a status screen with the reason (Figure~\ref{fig:ui-register}d) instead of the application.
 
     \flowsplit{User Registration}{fig: registration}{Registration}
 
@@ -1287,7 +1172,7 @@ Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The
 
 \subsection{After the Ride}
 \label{sec:flow-after}
-Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-token}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-token}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}a). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}b). Either user can report a problem, and an emergency button is available during a ride; pressing it notifies the administrators and records the user's name, role, and the time (Figure~\ref{fig:ui-after}c and d).
+Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-token}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-token}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}a). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}b). Either user can report a problem, and an emergency button is available during a ride; Figure~\ref{fig:ui-after}c and d show it, and Section~\ref{sec:uat-safety} states what it does and does not do.
 
     \flowsplit{Driver After the Ride}{fig:after-driver}{Driver After}
 
@@ -1469,18 +1354,18 @@ Account withdrawal requires authentication and is refused while the user has a p
 \begin{enumerate}
     \item \textbf{Minimizing the Risk of Harm for the Preliminary Survey}: For the preliminary Google Forms survey aimed at understanding participants' residential locations and commuting preferences, the primary risk involves the sensitivity of location-related data. To minimize this, data collection was strictly limited to what is essential for focusing the app's geographical development. Participation was voluntary, and respondents were assured that their specific location data would be handled with care, potentially aggregated or pseudonymized early in the analysis to prevent individual identification and used solely for the purpose of tailoring the application's scope. No adverse consequences would arise from choosing not to participate or from any specific responses provided.
 
-    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety was paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT was held inside the campus only and was planned to last two weeks; drivers were verified before they could offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers could decline or stop any ride; a rating system fostered accountability; an emergency button let any user raise an alert, which notified the administrators and created an entry in the admin logs with the user's name, role, date and time but did not contact the authorities or share the user's live location; and a designated safety monitor followed an escalation procedure.
+    \item \textbf{Minimizing the Risk of Harm during App User Testing}: During the user testing phase, participant safety was paramount because of the physical interaction in a vehicle. The risks and their handling are set out in Section~\ref{sec:uat-safety} (safety protocol) and Section~\ref{sec:risk} (risk assessment). In summary: the UAT was held inside the campus only and was planned to last two weeks; drivers were verified before they could offer rides, through confirmation of university enrollment, a valid driver's license, and a valid USC campus vehicle sticker; passengers and drivers could decline or stop any ride; a rating system fostered accountability; an emergency button let any user raise an alert to the administrators (Section~\ref{sec:uat-safety}); and a designated safety monitor followed an escalation procedure.
 
     \item \textbf{Obtaining Informed Consent}: A robust informed consent process was implemented for both the preliminary survey and the application testing phases. For the Google Forms survey, participants received a clear explanation of its purpose, which was to gather data on location and commuting preferences for app development, how their data would be used, and an assurance of voluntary participation. For the application prototype, this process was integrated into the onboarding interface, and the microphone is used only after a plain-language consent dialog appears before the operating system's own permission prompt. Users (both drivers and passengers) received plain-language information about the app’s purpose, functionality, specific data usage, including location tracking and ride history, potential risks associated with ridesharing, and their right to withdraw at any time without penalty, requiring their active acknowledgement and agreement before participation.
 
-    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected: user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions. A driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check a request and is not saved. No continuous track of a trip is kept, and the researchers did not collect or analyze location tracks. The position where an early drop-off was requested is kept with the request and the ride record for the twelve-month period below. The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. In a study of the mobile phone records of 1.5 million people, four known places and times were enough to identify 95\% of them~\cite{demontjoye2013unique}. Pseudonymized data are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data with AES-256 at rest and TLS 1.3 in transit, and Firebase Security Rules control access. Detailed ride records, reports, ratings, emergency events, and requests gathered in the application are deleted after twelve (12) months, and accounts and uploaded verification documents are kept until the user deletes the account. Consent forms and survey responses are kept for three (3) years after the completion of the study and are then permanently deleted. A user can also ask for deletion at any time before the data are anonymized or combined into results. The details of retention, storage, access, and destruction are in Sections~\ref{sec:legal} to~\ref{sec:retention}. In the application, the twelve-month retention period is carried out by a scheduled Cloud Function. A user can also delete their own account from Account Settings, which removes the login, uploaded documents, profile, and the records tied to that user; this is refused while the user has an active ride, so that a trip partner is never left stranded. Before anything is deleted, the Ride Token history is copied into an anonymous record that holds only the amount, status, and dates, so that aggregate research data survives without identifying anyone. The names, ratings, and vehicle details that the two riders see are removed from a completed ride 10 days after it ends, while other identifiers may remain in the ride record.
+    \item \textbf{Protecting Privacy and Confidentiality}: The application's own controls and their limits are described above. Data processing follows the Data Privacy Act of 2012 (Republic Act No. 10173) and its principles of transparency, legitimate purpose, and proportionality. The legal basis of each category of data is the consent of the participant (Table~\ref{tab:data}). Data from the Google Forms survey are managed with access restricted to the research team and are used only for the stated purpose. For the application, only essential data are collected: user IDs, the labels of the pickup and drop-off points and the timestamps of the rides, and Ride Token transactions. A driver's latest position and planned route are held in the driver's availability record only while the driver is available and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check a request and is not saved. No continuous track of a trip is kept, and the researchers did not collect or analyze location tracks. The position where an early drop-off was requested is kept with the request and the ride record for the twelve-month period below. The data are pseudonymized: a unique identifier replaces the name in Firebase Firestore, and the contact details of a participant are kept in a separate file from the research data. Pseudonymized data are not anonymous, because pickup and drop-off points and timestamps can still point to a person. In a study of the mobile phone records of 1.5 million people, four known places and times were enough to identify 95\% of them~\cite{demontjoye2013unique}. Pseudonymized data are therefore accessible only to the researchers, and results are reported only in combined form. Firebase encrypts the data with AES-256 at rest and TLS 1.3 in transit, and Firebase Security Rules control access. Retention and deletion are set out in Table~\ref{tab:data} and Section~\ref{sec:retention}, and the application controls in Table~\ref{tab:privacy-controls}. A user can also ask for deletion at any time before the data are anonymized or combined into results.
 
 \end{enumerate}
 
 \subsection[Safety Protocol for the User Acceptance Testing]{Safety Protocol for the User Acceptance Testing}\label{sec:uat-safety}
 \textit{Setting and approved points.} All UAT rides were made inside the USC-TC campus, in a controlled setting, and no off-campus activity was done, so the off-campus documentation under CMO No. 63, s. 2017 did not apply. The approved pickup and drop-off points were other campus buildings, such as SAFAD and SAS, approved by the administrators before the testing, and outbound rides started at the Bunzel building (Section~\ref{sec:routing}). Testing was done within the campus roads only, at campus speed limits.
 
-\textit{Eligibility and vehicles.} Only drivers whose registration documents were verified by an administrator could offer rides: a valid driver's license, an OR/CR, a valid USC-TC Motor Vehicle Pass, and, for motorcycles, proof of a second helmet. Each driver used one registered vehicle and could not carry more passengers than its capacity, which the application checked. Verification did not depend on the willingness of a student to drive.
+\textit{Eligibility and vehicles.} Only drivers whose required documents (Section~\ref{sec:registration}) were verified by an administrator could offer rides. Each driver used one registered vehicle and could not carry more passengers than its capacity, which the application checked. Verification did not depend on the willingness of a student to drive.
 
 \textit{Conditions.} Rides were not made during heavy rain, flooding, or other unsafe weather or traffic conditions. Drivers did not handle the phone while the vehicle was moving; the application was used only while the vehicle was stopped.
 
@@ -1574,7 +1459,7 @@ Others & No access \\ \hline
 An incidental finding is information that appears during the testing without being a purpose of the study, such as a report of unsafe driving, harassment, an accident, or an accidental disclosure of sensitive information. The safety monitor assessed it first, and escalated it to the other researchers and the adviser in case of an injury, a threat, harassment, or a legal issue. Each incident was written in an incident log with only the participant code, the date, and a short description, and no unrelated personal information was collected. Participants were told about this in the informed consent form.
 
 \subsection[Retention and Destruction]{Retention and Destruction}\label{sec:retention}
-Retention follows one schedule for each category of data (Table~\ref{tab:data}). Detailed ride records, reports, ratings, emergency events, and requests gathered in the application are deleted after twelve (12) months by a scheduled Cloud Function, which first copies the Ride Token records into an anonymous record of the amount, status, and dates. Accounts and uploaded verification documents are kept until the user deletes the account. Consent forms, survey responses (preliminary and feedback), and the incident log are kept for three (3) years after the completion of the study as proof of consent and for the study records, and are then deleted. The combined results are part of the thesis and contain no names. At each deletion date, the responsible researcher deletes the Firebase data, the Google Forms responses, the downloaded files, the local copies, and the backups of that category, and shreds the paper copies; a second researcher checks the deletion and signs a destruction log. When a participant withdraws, his or her data are deleted on request, including the copies above, except for data that were already irreversibly anonymized or combined into results, which can no longer be taken out. This limit is stated in the informed consent form.
+Retention follows one schedule for each category of data (Table~\ref{tab:data}), and the retention of the application's own data is also described in Table~\ref{tab:privacy-controls}. Consent forms, survey responses (preliminary and feedback), and the incident log are kept for three (3) years after the completion of the study as proof of consent and for the study records, and are then deleted. The combined results are part of the thesis and contain no names. At each deletion date, the responsible researcher deletes the Firebase data, the Google Forms responses, the downloaded files, the local copies, and the backups of that category, and shreds the paper copies; a second researcher checks the deletion and signs a destruction log. When a participant withdraws, his or her data are deleted on request, including the copies above, except for data that were already irreversibly anonymized or combined into results, which can no longer be taken out. This limit is stated in the informed consent form.
 
 \subsection[Changes from the Proposal on the Advice of the REC]{Changes from the Proposal on the Advice of the REC}\label{sec:rec-changes}
 The proposal described the system and the study for a wider setting, with pickup and drop-off points along public roads outside the campus. The design of the system did not change: the application, the routing and matching rules, the mood classifier, and the Ride Token scheme are as described in Sections~\ref{sec:conceptual} to~\ref{sec:tokens}, and they can support routes beyond USC-TC. On the advice of the Research Ethics Committee (REC), which recommended that the research be conducted within the USC-TC campus as a controlled setting, the study was adjusted as follows. The changes concern how the system was tested, and each is described where it applies.
@@ -1606,29 +1491,20 @@ Testing was carried out in four phases. The first two phases were referred to as
         1. Unit testing (alpha) & Ride matching, Ride Token system, and API integration & Objectives 2 and 3 \\
         2. System testing (alpha) & The whole app together: two emulators, the admin side, and the live backend & Objective 1 \\
         3. Beta testing & Volunteer testers use the application on physical iOS and Android devices (rides are played on emulators), followed by the feedback survey & Objective 1 \\
-        4. User acceptance testing (UAT) & About 48 Computer Engineering students (25\% of the 191 target respondents) use the application for two weeks, inside the campus only, on physical devices (Android through Firebase App Distribution, iOS through Xcode), followed by the feedback survey & Objective 4 \\
+        4. User acceptance testing (UAT) & About 48 Computer Engineering students (25\% of the 191 target respondents) were planned to use the application for two weeks, inside the campus only, on physical devices (Android through Firebase App Distribution, iOS through Xcode), followed by the feedback survey; the UAT was held on 25 to 28 November 2026 with 46 students (Section~\ref{sec:uat-conduct}) & Objective 4 \\
         \hline
     \end{tabular}
 \end{table}
 
-\paragraph{Reference standard.} The four phases followed the test levels described in ISO/IEC/IEEE 29119 (Section~\ref{sec:standards}): unit testing of individual rules, system testing of the integrated application, and acceptance testing by the intended users, with beta testing by outside volunteers added before the acceptance phase. Following the documentation practice of the standard, each system test case recorded a step, an expected result, and an actual result per device, and the beta tasks were kept as a fixed written task list (Appendix~\ref{app:beta}). The expected results come from the specified rules, such as the acceptance and route-match distances of Table~\ref{tab:rules-by-setting}, and the token scenarios of Section~\ref{sec:tokens}, which corresponded to the requirement-based test design described in Part 4 of the standard. Part 11 of the standard, on AI-based systems, was a pointer for the mood classifier, which was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings (Chapter~4). The surveys of the beta testing and of the UAT measure usability, which is one of the quality characteristics of ISO/IEC 25010 and which its 2023 edition calls interaction capability~\cite{iso25010}. The standards served only as a reference framework; the testing was not assessed for conformance with them, and the application is not claimed to be compliant with or certified to any of them.
+\paragraph{Reference standard.} The four phases followed the test levels described in ISO/IEC/IEEE 29119 (Section~\ref{sec:standards}): unit testing of individual rules, system testing of the integrated application, and acceptance testing by the intended users, with beta testing by outside volunteers added before the acceptance phase. Following the documentation practice of the standard, each system test case recorded a step, an expected result, and an actual result per device, and the beta tasks were kept as a fixed written task list (Appendix~\ref{app:beta}). The expected results come from the specified rules, such as the acceptance and route-match distances of Table~\ref{tab:rules-by-setting}, and the token scenarios of Section~\ref{sec:tokens}, which corresponded to the requirement-based test design described in Part 4 of the standard. Part 11 of the standard, on AI-based systems, was a pointer for the mood classifier, which was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings (Chapter~4). The surveys of the beta testing and of the UAT measure usability, which is one of the quality characteristics of ISO/IEC 25010 and which its 2023 edition calls interaction capability~\cite{iso25010}. The Flutter tests, the Cloud Functions scripts, and the static analysis are tools that carry out the unit level, and a standard does not name the software that carries out its activities, so they are not requirements of any standard. They are verification, which asks whether the application was built right. They support the functional suitability and reliability of the application, which are characteristics of ISO/IEC 25010~\cite{iso25010}, and the static analysis supports its maintainability. Validation, which asks whether the right application was built~\cite{iso12207}, is the work of the beta testing and the user acceptance testing. The standards served only as a reference framework; the testing was not assessed for conformance with them, and the application is not claimed to be compliant with or certified to any of them.
 
 \paragraph{Testing approach.} The tester tasks and the survey were black box testing: the testers did not know the code and judged the application only by the inputs they gave and the outputs they saw \cite{gfgbox}. Beta testing means that a limited group of real users tries the application and gives feedback, and acceptance testing means that end users check that the application meets their requirements in realistic scenarios \cite{gfgacceptance}. The results were kept in two groups. Functional testing checks that the application works according to its specified requirements \cite{gfgfunctional}; it was the task list, where each task was recorded as Pass, Fail, or Could not try. Non-functional testing checks how well the application works rather than what it does \cite{gfgnonfunctional}; here it was the survey questions on speed, notifications, readability, reliability, and privacy and, in the user acceptance testing, the System Usability Scale. These were the testers' perceptions, not measurements, and no phase timed responses under load, so this study does not claim performance or load testing. The user acceptance phase was judged mainly on these usability and perception questions. The automated and rules tests run by the proponents were white box testing, because the tester knew the code, and checks made with partial knowledge of the internals, such as comparing a token award with the formula, were grey box testing \cite{gfgbox}.
 
 \paragraph{Installing the application on testing devices.}\label{sec:install}
 Android and iOS builds were installed in different ways. For alpha and beta testing, and for iOS devices in UAT, the application was built directly onto the device. Android builds for UAT were released through Firebase App Distribution instead (Section~\ref{sec:distribution}).
 
-On Android devices during alpha and beta testing, the proponents built the application onto the device from Android Studio. On iOS devices, the application was installed from Xcode in the following steps, which are also listed in Appendix~\ref{app:download}.
-\begin{enumerate}
-    \item The person installing the build signed in with an Apple ID in Xcode.
-    \item A Bundle Identifier was created for that Apple ID in Firebase and set up in the Google Cloud Console. A new Bundle Identifier was made for each Apple ID.
-    \item The GoogleService-Info.plist file of the Bundle Identifier was downloaded from Firebase and configured in Xcode.
-    \item In Xcode, under Signing \& Capabilities, the Apple ID was selected under Team and the Bundle Identifier was entered.
-    \item The iOS device was plugged in, and Developer Mode was enabled on it.
-    \item After the device restarted, the application was built onto it.
-    \item On the device, the Apple ID was trusted under General, VPN \& Device Management in the Settings application.
-    \item The SanCarGo application could then be opened.
-\end{enumerate}
+On Android devices during alpha and beta testing, the proponents built the application onto the device from Android Studio. On iOS devices, the application was installed from Xcode. The installation steps are in Appendix~\ref{app:download}.
+
 For alpha and beta testing, the proponents signed in with their own Apple IDs and used their own Bundle Identifiers. For the iOS devices in UAT, the proponents asked each participant to sign in with his or her Apple ID in Xcode during onboarding, on the proponents' computer, and every step after that was done in the same way. The proponents used free Apple ID accounts, and an application signed with a free Apple ID stops opening after seven days. The proponents therefore reinstalled the application on each iOS device after seven days.
 
 TestFlight and the App Store require a paid Apple Developer Program membership of about USD~99 per year, which the proponents judged not justified for a short testing period. Apple also does not publish how many devices one Apple ID can register. Participants had to turn on Developer Mode, which lowers some device protections, so they were informed of this and consented before installation.
@@ -1636,9 +1512,7 @@ TestFlight and the App Store require a paid Apple Developer Program membership o
 \subsubsection{Phase 1: Unit Testing}
 The mood AI is also a unit of the application, but it is not tested in this phase by pass or fail checks. A classifier has no single expected output for a given sound, so a check that must reach 100\% cannot show whether it works. ISO/IEC/IEEE 29119 Part 11, on AI-based systems, points to evaluation on data for a component of this kind. The AI is therefore evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings, in the tests that are planned below, and its results are in Section~\ref{sec:phase1-results}. The code around the AI, such as the mood rule, the microphone permission, the smoothing of labels, and the matching filter, is unit-tested in this phase like the rest of the application.
 
-\paragraph{What the unit tests are.} A unit test runs one small piece of the code on its own, such as a function or a class. The test gives the piece a fixed input, and it compares what comes back with an answer that the proponents wrote down beforehand from the rule in this manuscript. If the two are equal the test passes. If they differ the test fails and names the line and the two values. A widget test does the same for a part of a screen: Flutter builds the widget in memory, without a phone, taps or types on it as a user would, and checks what is shown. The tests use no real Firebase, GPS, or network. Where the code needs them, the test supplies a fixed stand-in, so the same input always gives the same result and a test can be repeated at any time. The tests are white box tests, because they were written with the code in view and each one checks a rule that the code contains.
-
-\paragraph{How the tests were run.} The command \texttt{flutter test} finds every file in the \texttt{test} folder whose name ends in \texttt{\_test.dart}, runs every test in it, prints a pass or a fail for each, and ends with an error code if any test failed. The command \texttt{flutter analyze} does not run the application. It reads all of the code and reports type errors, unused or deprecated code, and other faults that can be found without running it. The Cloud Functions are tested by the command \texttt{npm run test:functions}, which compiles the functions and then runs the verification scripts one by one, by \texttt{npm run test:rules}, which starts the Firebase emulator on the proponents' computer and tests the security rules against it, and by \texttt{npm run test:notification-route}. A script prints one line for each check and ends with an error code if any check failed. The Flutter tests are grouped into six areas, which Table~\ref{tab:unit-checks} describes. For each area the table gives what the tests check and a rule that one of its tests states.
+\paragraph{What the unit tests are and how they were run.} A unit test runs one small piece of the code with a fixed input and compares the result with an answer written beforehand from the rules of this manuscript, and a widget test does the same for a part of a screen that Flutter builds in memory, without a phone. The tests use no real Firebase, GPS, or network, so they can be repeated at any time, and they are white box tests, because each one checks a rule that the code contains. The command \texttt{flutter test} runs the Flutter tests and prints a pass or a fail for each, \texttt{flutter analyze} checks all of the code without running it, and \texttt{npm run test:functions}, \texttt{npm run test:rules}, and \texttt{npm run test:notification-route} run the server scripts, with the rules tested in the Firebase emulator. The Flutter tests are grouped into six areas, which Table~\ref{tab:unit-checks} describes with a rule that one test of each area states.
 
 \begin{table}[htbp]
     \centering
@@ -1653,7 +1527,7 @@ The mood AI is also a unit of the application, but it is not tested in this phas
         \hline
         Ride flow and matching & Trip direction from the campus geofence; the distances of the matching conditions; the route corridor; the vehicle preference; the passenger and driver ride screens and their cards & A point inside the Bunzel fence is outbound, a point outside is inbound, and a corner of the fence counts as inside. An inbound pickup is accepted at 100 m or closer, and an outbound pickup at 400 m or closer. A pickup 25 m behind the route origin is not matched. A passenger with no vehicle preference matches every driver. \\
         \hline
-        Tokens, fuel, and CES period & The Ride Token formula and its worked examples; the review of a claim; the fuel price document; the semester window & An 11 km car trip earns 11.44 tokens and a 4 km trip earns 4.16. A result is rounded up to the hundredth. An early drop-off earns 1 token, so a regular rider with 2.94 plus one early rider totals 3.94 and not 67.28. A fuel price that is missing, zero, or negative is read as no price, and no placeholder is used. The first day of a semester is inside it and the end date is outside. \\
+        Tokens, fuel, and CES period & The Ride Token formula and its worked examples; the review of a claim; the fuel price document; the semester window & At PHP 52 per liter and 10 km per liter, an 11 km trip earns 11.44 tokens and a 4 km trip earns 4.16. A result is rounded up to the hundredth. An early drop-off earns 1 token, so a regular rider with 2.94 plus one early rider totals 3.94 and not 67.28. A fuel price that is missing, zero, or negative is read as no price, and no placeholder is used. The first day of a semester is inside it and the end date is outside. \\
         \hline
         Admin, reports, and ratings & Ratings and their summary; the admin lists, filters, and searches; the report categories and statuses; the suspension record; the display of times and names & A rating is from one to five and feedback is at most 500 characters. A search never reaches outside the status that is selected. A suspension records who decided it, why, and the status before it. A name that cannot be read is shown as unknown and does not break the list. \\
         \hline
@@ -1664,7 +1538,7 @@ The mood AI is also a unit of the application, but it is not tested in this phas
     \end{tabular}
 \end{table}
 
-A test in the tokens area shows the method. It gives the Ride Token formula an 11 km trip, a car at 10 km per liter, and a fuel price of PHP 52 per liter, which are the inputs of the manuscript's first worked example. The fuel cost is 52 $\times$ (11 / 10) = 57.20, and dividing by the regulator of 5 gives 11.44. The test passes only if the function returns 11.44. If the function returned 11.43 or 11.45, for example because the rounding was changed, the test would fail and print both numbers. Another test in the same area builds a claim whose recorded award does not match its own figures and checks that the review screen flags it, so that the tests cover the detection of a wrong award and not only the arithmetic.
+For example, a test in the tokens area gives the Ride Token formula an 11 km trip, a car at 10 km per liter, and a fuel price of PHP 52 per liter, and it passes only if the result is 11.44.
 
 \paragraph{What the Cloud Functions scripts check.} The scripts test the code that runs on the server, where the rules that decide matching and the Ride Tokens live. Each script calls the real function code with fixed inputs, and it compares the output with the expected output, in the same way as the Flutter tests. Table~\ref{tab:unit-scripts} lists the nine scripts.
 
@@ -1701,8 +1575,6 @@ A test in the tokens area shows the method. It gives the Ride Token formula an 1
 The tests do not show that the application works on a real phone, with a real GPS signal, or with real users, and they do not show that two parts work together. These are the work of the system test cases, the beta testing, and the user acceptance testing. 
 
 \paragraph{What is not covered and what a pass means.} A few parts had no automated test of their own, namely the eleven push notification triggers, the privacy retention functions, the callable functions that create ride requests and calculate Ride Tokens, the emergency report function, and some client services for the trip lifecycle and notification navigation. These were covered by the system test cases instead. The proponents ran the unit tests in five rounds, and a test passed only when all five runs passed with no issue or error (5 of 5, or 100\%); it failed when 100\% was not reached, that is, when at least one of the five runs failed or had an error.
-
-The Flutter test suite (\texttt{flutter test}), the Cloud Functions scripts, and the Flutter static analysis (\texttt{flutter analyze}) are tools that carry out the unit level of the test levels of ISO/IEC/IEEE 29119. A standard does not name the software that carries out its activities, so they are not requirements of any standard. They are used as verification activities, which ask whether the application was built right. The unit tests support the functional suitability and the reliability of the application, which are characteristics of ISO/IEC 25010~\cite{iso25010}, and the static analysis supports its maintainability, because code that passes it without warnings is easier to analyze and change. Validation, which asks whether the right application was built~\cite{iso12207}, is the work of the beta testing and the user acceptance testing.
 
 \paragraph{Plan for the evaluation of the mood AI.} The mood AI is evaluated in eight tests, AI-1 to AI-8. Their results are reported in Section~\ref{sec:phase1-results} in the same order, and what they mean is discussed in Section~\ref{sec:discussion}. Table~\ref{tab:ai-verify} states which tests verify each requirement of Table~\ref{tab:ai-req}, and Table~\ref{tab:ai-tests} gives the data, the method, and the measures of each test. Where a published figure exists, it is reported beside the result as a reference point and not as a target, because the data differ. The tests of the application and of the matching function are part of the rest of this testing plan.
 
@@ -1992,7 +1864,7 @@ Respondents who were not selected did not receive an incentive. The incentives o
 \paragraph{User acceptance test.}\label{sec:uat-test}
 UAT evaluated the application in real use. From the respondents who chose to be testers, about 48 Computer Engineering students were to take part, with Years 1 to 3 prioritized because they were on campus more days of the week, which made matching and supervision possible; students of any year level could be selected, and the choice had no effect on grades. The number was 25\% of the 191 target respondents, which is about 48 students, and it was not set by a formula. It was the realistic expectation of the proponents for two reasons: the review of the REC takes time to process, which left little time to recruit and to test, and the controlled setting offered only a few routes that the student testers could take, so a larger group would have been difficult to match and to supervise. UAT was planned to last two weeks and was held inside the USC-TC campus only (Section~\ref{sec:routing}), as the REC recommended.
 
-\textit{Why actual rides are needed.} The beta testing in Phase 3 played the rides on emulators, and it could not show how the real GPS position drifts on a moving vehicle, how the battery and heat behave, whether live tracking continues when the phone is in a pocket, how the driver's microphone hears the cabin of a real vehicle, or how real students perceive the application when they actually offer and take a ride. These were the questions of Objective 4, and acceptance testing means that end users check the application in realistic scenarios~\cite{gfgacceptance}. The risks of real rides are real as well (Section~\ref{sec:lit-risks}), and so the UAT followed the emulator tests and the system tests, was limited to two weeks inside the campus, and was covered by the safety protocol and risk assessment of Sections~\ref{sec:uat-safety} and~\ref{sec:risk}.
+\textit{Why actual rides are needed.} The beta testing in Phase 3 played the rides on emulators, and it could not show how the real GPS position drifts on a moving vehicle, how the battery and heat behave, whether live tracking continues when the phone is in a pocket, how the driver's microphone hears the cabin of a real vehicle, or how real students perceive the application when they actually offer and take a ride. These were the questions of Objective 4, and acceptance testing means that end users check the application in realistic scenarios~\cite{gfgacceptance}. The risks of real rides are real as well (Section~\ref{sec:lit-risks}), and so the UAT followed the emulator tests and the system tests, was planned for two weeks (held on four days) inside the campus, and was covered by the safety protocol and risk assessment of Sections~\ref{sec:uat-safety} and~\ref{sec:risk}.
 
 \textit{Eligibility and exclusion.} Both roles: a student currently enrolled in the BS Computer Engineering program of USC-TC, at least 18 years old, who answered the preliminary survey, chose to be a tester, and gave informed consent, owned an Android or iOS phone, and uploaded a USC ID and study load that an administrator verified. Drivers also needed a valid driver's license, a valid USC campus vehicle sticker (Motor Vehicle Pass), a registered vehicle, and, for motorcycles, proof of a second helmet. Passengers had no vehicle requirement. A student was excluded if he or she was not enrolled in Computer Engineering, was under 18, could not provide the documents, or had withdrawn consent. The eligibility of a driver was checked by an administrator from the documents, and was separate from whether the student was willing to drive. When more eligible volunteers applied than the target of about 48, the participants were to be chosen from the Years 1 to 3 first, and then from the other year levels, so that drivers and passengers could be matched.
 

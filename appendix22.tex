@@ -1,0 +1,105 @@
+% Appendix: Additional Ride Token Scenarios
+\chapter{Additional Ride Token Scenarios}\label{app:scenarios}
+This appendix works the Ride Token scenarios that Section~\ref{sec:token-scenarios} summarizes in one line each. They use the same fuel price, the same vehicle, and the same formulas as the scenarios of that section. Scenarios K, L, and N are for the controlled setting and for demonstration only. Table~\ref{tab:scenario-summary} lists every scenario and what it shows.
+
+\vspace{1em}
+
+\noindent\textit{Scenario B: Short-Distance Carpooler (4 km one way)}
+\begin{itemize}
+    \item A Student Driver picks up Student Passenger A 4 km away.
+    \item Fuel consumption: 4/12 $\approx$ 0.33 L for 4 km.
+    \item At PHP 68.16 per liter, fuel cost $\approx$ PHP 22.72.
+    \item Token Regulator formula:
+    \[
+    \frac{22.72}{5} \approx 4.55 \text{ Tokens per trip}
+    \]
+    \item Round trip: \( 4.55 \times 2 = 9.10 \text{ Tokens/day} \)
+    \item Rides needed to reach 300 Tokens:
+    \[
+    \frac{300}{4.55} \approx 66 \text{ shared rides}
+    \]
+\end{itemize}
+
+
+\vspace{1em}
+\noindent\textit{Scenario E: Passengers Who Share a Pickup Point and a Destination}
+When passengers board at the same pickup point and leave at the same destination, the value of that stretch is split equally between them, and the distance ratio is not used because its denominator would be zero.
+\begin{itemize}
+    \item Passenger A and Passenger B board at the same pickup point 11 km from USC-TC and both travel to the campus.
+    \item The full value of the 11 km trip is 12.50 Ride Tokens (Scenario A).
+    \item The two passengers share it equally:
+    \[
+    \frac{12.50}{2} = 6.25 \text{ Ride Tokens each}
+    \]
+    \item The driver earns 12.50 Ride Tokens in total, the same as with one passenger, and not 25.00.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario F: An Early Drop-off on an Inbound Trip}
+This is the trip of Scenario C, made inbound to USC-TC, except that Passenger D asks to get off before the campus.
+\begin{itemize}
+    \item A, B, and C are regular riders and earn 12.50, 4.5, and 1.75 Ride Tokens, as in Scenario C.
+    \item D earns the flat rate of 1 Ride Token for the early drop-off, whatever the length of the ride.
+    \item D does not take part in the distance calculation, so the shares of A, B, and C do not change.
+    \item Total Ride Tokens earned:
+    \[
+    12.4960 + 4.5 + 1.75 + 1 = 19.7460 \approx 19.75 \text{ Ride Tokens}
+    \]
+    \item If D had stayed until the end, the total would have been 19.32 (Scenario C).
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario G: A Trip of Early Drop-offs Only}
+\begin{itemize}
+    \item On an inbound trip, three passengers are picked up and all three get off before the final drop-off.
+    \item Each earns the flat rate of 1 Ride Token, so the driver earns 3 Ride Tokens.
+    \item No fuel price or vehicle efficiency is needed to calculate this award.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario H: The First Passenger of an Outbound Trip Leaves Early}
+The driver of the mid-size SUV starts an outbound trip from the Bunzel building with two passengers. The first passenger asked for a drop-off point 6.0~km away, but the driver stopped 200~m before that point, outside the distance within which a drop-off can be confirmed (Table~\ref{tab:rules-by-setting}), so the ride was ended as an early drop-off after 5.8~km. The second passenger also leaves early.
+\begin{itemize}
+    \item The first passenger is priced like a regular rider, on the distance actually driven to the exit point (5.8 km):
+    \[
+    \frac{68.16 \times (5.8/12)}{5} \approx 6.59 \text{ Ride Tokens}
+    \]
+    \item Measuring to the requested drop-off point (6.0 km) would have given 6.82 Ride Tokens, which is not paid, so ending a ride early does not add anything.
+    \item The second passenger leaves early and earns the flat rate of 1 Ride Token.
+    \item Total Ride Tokens earned: $6.5888 + 1 = 7.5888 \approx 7.59$.
+    \item Under the flat rate alone, the first passenger would have earned only 1 Ride Token. On an inbound trip, both would have earned 1 each.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario K: Two Passengers on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
+\begin{itemize}
+    \item Passenger A and Passenger B board at the same campus building and travel to the same destination, 0.65 km away.
+    \item The full value of the trip is 0.74 Ride Tokens (Scenario J), shared equally:
+    \[
+    \frac{0.74}{2} = 0.37 \text{ Ride Tokens each}
+    \]
+    \item The driver earns 0.74 Ride Tokens in total.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario L: An Early Drop-off on a Campus-Length Trip}\\\textit{[Controlled setting, demonstration only]}
+\begin{itemize}
+    \item On the inbound trip of Scenario J, the passenger asks to get off before the destination, and the driver confirms.
+    \item The early drop-off earns the flat rate of 1 Ride Token, whatever the length of the ride.
+    \item If the passenger had stayed until the destination, the award would have been 0.74 Ride Tokens. On a short ride, the flat rate pays more than the fuel formula, which is the trade-off accepted for early drop-offs.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textit{Scenario N: The First Passenger of an Outbound Campus Trip Leaves Early}\\\textit{[Controlled setting, demonstration only]}
+The driver of the mid-size SUV starts an outbound trip from the Bunzel building with two passengers who both asked for the RH Building (0.65~km). The driver stops about 50~m before it, outside the distance within which a drop-off can be confirmed (Table~\ref{tab:rules-by-setting}), so the ride is ended as an early drop-off after 0.60~km.
+\begin{itemize}
+    \item The first passenger is priced like a regular rider, on the distance actually driven to the exit point (0.60 km):
+    \[
+    \frac{68.16 \times (0.60/12)}{5} \approx 0.69 \text{ Ride Tokens}
+    \]
+    \item Measuring to the requested drop-off point (0.65 km) would have given 0.74 Ride Tokens, which is not paid.
+    \item The second passenger leaves early and earns the flat rate of 1 Ride Token.
+    \item Total Ride Tokens earned: $0.6816 + 1 = 1.6816 \approx 1.69$.
+    \item On a campus-length trip, the rule for the first passenger pays less than the flat rate would (0.69 against 1), which is the opposite of Scenario H.
+\end{itemize}
+
