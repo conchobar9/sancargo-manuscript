@@ -2,7 +2,7 @@
 
 This chapter reports what the tests of Section~\ref{sec:phases} found and then discusses what the results mean. It follows the four phases of the testing plan in the order of the plan: Phase 1, unit testing, which includes the evaluation of the mood AI; Phase 2, system testing; Phase 3, beta testing; and Phase 4, user acceptance testing. Sections~\ref{sec:phase1-results} to~\ref{sec:uat-results} report the results of each phase, and each of them opens with a short recap of what was planned, so that the results can be read without turning back to Chapter~3. These sections say what was found and do not interpret it. All the discussion is in Section~\ref{sec:discussion}, the last section of the chapter, which discusses each phase in turn and then reads the results against the four objectives.
 
-Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and a dry run with 12 students on 16--20 November, and user acceptance testing (UAT) with 46 students on 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (415 tests, five rounds) were run on the final build, commit e74036b of 2 December 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The mood AI is also a unit of the application, but it was evaluated on data and not by pass or fail checks, so its results follow the unit tests within Phase 1. The results of the preliminary survey and the feedback survey of the UAT are reported with Phase 4.
+Alpha system testing was run on 1--6 November and 24 November 2026, beta testing on 7--12 November, and a dry run with 12 students on 16--20 November, and user acceptance testing (UAT) with 46 students on 25--28 November. The app changed after some of these runs (Section~\ref{sec:phases}). The Flutter analysis and unit tests (439 tests, five rounds) were run on the final build, commit e74036b of 2 December 2026. The Cloud Functions checks and the verification scripts were run on 1 December 2026 with Node v24.18.1. The mood AI is also a unit of the application, but it was evaluated on data and not by pass or fail checks, so its results follow the unit tests within Phase 1. The results of the preliminary survey and the feedback survey of the UAT are reported with Phase 4.
 
 \section{About This Chapter}
 \label{sec:about}
@@ -75,7 +75,7 @@ A Pass means that the application behaved as the expected result said, in the se
 
 \subsection{Flutter and Cloud Functions Tests}
 \label{sec:unit-results}
-Unit testing was run with \texttt{flutter test} and the Cloud Functions test suite. All 415 Flutter tests passed in every round of the final build, which was commit e74036b of 2 December 2026 on Flutter 3.44.4 and Dart 3.12.2, with no failures and none skipped (pass rule: Table~\ref{tab:resultlabels} and Section~\ref{sec:readresults}). The Flutter static analysis (\texttt{flutter analyze}) reported no issues on the final build. All eleven Cloud Functions verification scripts were run on the final build and all passed. The scripts cover matchRide, geofence, Places, Ride Tokens, Routes API, alternative drop-off ranking, the Firestore and Storage security rules, the notification route, the five-minute request expiry, and the administrator settings. The Flutter tests cover accounts and registration; ride flow and matching; tokens, fuel, and the CES period; admin, reports, and ratings; the code around the mood AI; and the shared interface and safety. Table~\ref{tab:unit} shows the Flutter tests by area, and Table~\ref{tab:unit-checks} in Chapter~3 states what the tests of each area check. A test passes when the value that the code returns, or what a widget shows on the screen, equals the value that was written down beforehand from a rule of this manuscript, so a pass means that the rule is implemented as written. The eleven scripts of Table~\ref{tab:unit-scripts} were judged in the same way, and a script passed only when every one of its checks passed. These tests cover the rules of the code and do not cover the behavior on a phone or with users, which is reported in the phases that follow.
+Unit testing was run with \texttt{flutter test} and the Cloud Functions test suite. All 439 Flutter tests passed in every round of the final build, which was commit e74036b of 2 December 2026 on Flutter 3.44.4 and Dart 3.12.2, with no failures and none skipped (pass rule: Table~\ref{tab:resultlabels} and Section~\ref{sec:readresults}). The Flutter static analysis (\texttt{flutter analyze}) reported no issues on the final build. All eleven Cloud Functions verification scripts were run on the final build and all passed. The scripts cover matchRide, geofence, Places, Ride Tokens, Routes API, alternative drop-off ranking, the Firestore and Storage security rules, the notification route, the five-minute request expiry, and the administrator settings. The Flutter tests cover accounts and registration; ride flow and matching; tokens, fuel, the CES period, and the app settings; admin, reports, and ratings; the code around the mood AI; and the shared interface and safety. Table~\ref{tab:unit} shows the Flutter tests by area, and Table~\ref{tab:unit-checks} in Chapter~3 states what the tests of each area check. A test passes when the value that the code returns, or what a widget shows on the screen, equals the value that was written down beforehand from a rule of this manuscript, so a pass means that the rule is implemented as written. The eleven scripts of Table~\ref{tab:unit-scripts} were judged in the same way, and a script passed only when every one of its checks passed. These tests cover the rules of the code and do not cover the behavior on a phone or with users, which is reported in the phases that follow.
 
 \begin{table}[htbp]
     \centering
@@ -88,13 +88,13 @@ Unit testing was run with \texttt{flutter test} and the Cloud Functions test sui
         \textbf{Area} & \textbf{Total cases} & \textbf{Result} \\
         \hline
         Accounts and registration & 46 & Pass \\
-        Ride flow and matching & 110 & Pass \\
-        Tokens, fuel, and CES period & 54 & Pass \\
+        Ride flow and matching & 114 & Pass \\
+        Tokens, fuel, CES period, and app settings & 72 & Pass \\
         Admin, reports, and ratings & 70 & Pass \\
         Mood detection (mood code only, without ride matching) & 84 & Pass \\
-        Shared UI and safety & 51 & Pass \\
+        Shared UI and safety & 53 & Pass \\
         \hline
-        \textbf{All areas} & \textbf{415} & \textbf{Pass} \\
+        \textbf{All areas} & \textbf{439} & \textbf{Pass} \\
         \hline
         Mood AI evaluation (classifier performance, not pass or fail checks) & \multicolumn{2}{c|}{See Section~\ref{sec:ai-results}} \\
         \hline
@@ -501,7 +501,7 @@ Table~\ref{tab:exit-assessed} reads each exit criterion of the plan (Section~\re
         \hline
         \textbf{Criterion} & \textbf{Target} & \textbf{Result} & \textbf{Verified} \\
         \hline
-        Flutter unit tests passing & 100\% & 415 of 415 in five rounds on commit e74036b (2 December 2026) & Yes \\
+        Flutter unit tests passing & 100\% & 439 of 439 in five rounds on commit e74036b (2 December 2026) & Yes \\
         \hline
         Cloud Functions and rules checks passing & All eleven scripts & All eleven passed on the final build (Node v24.18.1) & Yes \\
         \hline
@@ -857,7 +857,7 @@ This section discusses the results of Sections~\ref{sec:phase1-results} to~\ref{
 
 \subsection{Phase 1: Unit Tests and the Mood AI}
 \label{sec:disc-phase1}
-\textbf{The unit tests.} All 415 Flutter tests passed in every round of the final build, and all eleven verification scripts passed, so the unit level is complete. The automated checks of ride matching and the Ride Token system (Objectives 2 and 3) all passed. The mood AI was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings, which is the kind of evidence that the guidance of ISO/IEC/IEEE 29119 on AI-based systems (Part 11) points to for a component that cannot be verified by fixed expected outputs alone~\cite{iso29119site}. The testing was not assessed for conformance with the standard, so these statements describe how the evidence is organized and do not claim certification.
+\textbf{The unit tests.} All 439 Flutter tests passed in every round of the final build, and all eleven verification scripts passed, so the unit level is complete. The automated checks of ride matching and the Ride Token system (Objectives 2 and 3) all passed. The mood AI was evaluated on held-out data, on mixed audio, on the phones, and in a rating check on car recordings, which is the kind of evidence that the guidance of ISO/IEC/IEEE 29119 on AI-based systems (Part 11) points to for a component that cannot be verified by fixed expected outputs alone~\cite{iso29119site}. The testing was not assessed for conformance with the standard, so these statements describe how the evidence is organized and do not claim certification.
 
 \textbf{AI-1: the sound-type step.} The sound-type step worked at all three lengths and did not limit the length of the window, which was set together with the update interval (Section~\ref{sec:ai-confirm}). The published comparison of 93.3\% to 96.6\% on average over four road conditions~\cite{won2017adaptive} was measured on other data, so it is a reference point and not a target that was met. Quiet was the weakest class, and its test is a single source of 87 files. MUSAN noise is not the noise of a car, so these figures do not show how the step behaves in a real cabin, and the errors under heavy noise mostly became Quiet.
 
