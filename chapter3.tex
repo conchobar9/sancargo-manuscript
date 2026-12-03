@@ -29,11 +29,11 @@ Firebase Cloud Messaging supports push notifications for selected events, includ
 SanCarGo follows a client-server architecture. The Flutter mobile application provides the user interface, location and map interactions, while Firebase services support authentication, data storage, server-side processing, and notifications.
 Table~\ref{tab: tools} lists the tools and technologies used.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Development Tools and Technologies}
-    \small
-    \renewcommand{\arraystretch}{1.2}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.1}
 
     \begin{tabular}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.26\textwidth}|>{\raggedright\arraybackslash}p{0.45\textwidth}|}
         \hline
@@ -66,6 +66,7 @@ The tools of the mood AI, which are the models, the training data, and the on-de
 
 
 
+\Needspace{6\baselineskip}
 \section{System Features}
 
 \Needspace{5\baselineskip}
@@ -93,9 +94,14 @@ These features support ride coordination and administrative oversight. Their pre
 
 SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access.
 
+\Needspace{12\baselineskip}
 {
 \renewcommand{\arraystretch}{1.25}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{6.2cm}|c|c|c|}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\cmark}{{\color[rgb]{0,0.6,0}\ding{51}}}
+\renewcommand{\xmark}{{\color[rgb]{0.85,0,0}\ding{55}}}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{8.7cm}|c|c|c|}
 \caption{User Types and their Feature Access}\label{tab: user roles}\\
 \hline
 \textbf{Feature} & \textbf{Passenger} & \textbf{Driver} & \textbf{Admin} \\
@@ -127,7 +133,7 @@ User Registration and Login  & \cmark & \cmark & -- \\
         Approve/Deny Registrations & \xmark & \xmark & \cmark \\ 
         Manage Rides and Users & \xmark & \xmark & \cmark \\ 
         Review Ride Token Claims & \xmark & \xmark & \cmark \\ 
-        Manage Ride Points, Fuel Price, Semester Period, and App Settings & \xmark & \xmark & \cmark \\
+        Manage Ride Points, Fuel Price, Semester, App Settings & \xmark & \xmark & \cmark \\
         View Ride Records (subject to access rules) & \cmark & \cmark & \cmark \\
         Suspend/Remove Users & \xmark & \xmark & \cmark \\ 
         Generate User Reports & \xmark & \xmark & \cmark \\
