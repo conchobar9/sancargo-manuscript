@@ -12,7 +12,7 @@ This section answers the four objectives of Section~\ref{sec:objectives} in turn
 
 \textbf{Objective 2: ride matching with a mood-based AI.} The second objective was a real-time ride-matching algorithm that includes a mood-based AI. The matching rules run on the server, and they passed all their checks, including the mood filter and its handling of drivers without a label. The ten rides of the UAT were completed through this matching. The evidence is limited, because the checks test the rules and not how well the pairs matched or how fast. The mood AI itself was not validated: on 30 car recordings, its Lively and Calm labels matched those of two blind raters on 9 of 25 clips. The proponents therefore conclude that the second objective was met in part. The matching works as designed, and the AI is a working component, but its labels still need to be validated before they are relied on.
 
-\textbf{Objective 3: a non-monetary point system.} The third objective was a point system that rewards student-drivers without money, in collaboration with the USC CES Office. The Ride Token scheme meets this description. Tokens are calculated on the server from distance, the fuel price, and the vehicle category, and they are convertible into CES points and not into cash. The calculation passed the unit tests, the verification scripts, and the system cases on tokens and fuel. The conversion into CES points was not tested, because the tokens earned in the UAT were not converted. The drivers are to receive CES points through the CES project proposal and CES Form A, which the USC Community Extension Services Office approved. The proponents therefore conclude that the third objective was met, with the conversion itself still to be carried out.
+\textbf{Objective 3: a non-monetary point system.} The third objective was a point system that rewards student-drivers without money, in collaboration with the USC CES Office. The Ride Token scheme meets this description. Tokens are calculated on the server from distance, the fuel price, and the vehicle category, and they are convertible into CES points and not into cash. The calculation passed the unit tests, the verification scripts, and the system cases on tokens and fuel. The conversion into CES points was not tested, because the tokens earned in the UAT were not converted. The drivers are to receive CES points through the CES project proposal and CES Form A, which the USC Community Extension Services Office approved. The proponents therefore conclude that the third objective was met in part: the point system was built and tested, and the conversion into CES points was not carried out.
 
 \textbf{Objective 4: pilot testing with Computer Engineering students.} The fourth objective was to deploy the application and to conduct pilot testing with the students of the Department of Computer Engineering. The pilot was carried out with 46 students, after a preliminary survey of 114 respondents. The mean SUS score of 80.4 was above the target of 68, and every experience rating was above 3.8. The pilot was smaller and shorter than planned, with four days instead of the planned two weeks and only ten rides, made by 15 of the 46 participants. It shows that students could use the application, but it shows less about how the application behaves on rides. Most of the use was stationary, and the effects on emissions and traffic congestion were not measured, so the results do not show the sustainability benefit that motivates the project. The proponents therefore conclude that the fourth objective was met for usability and only in part for the behavior of the application on the road.
 
@@ -20,8 +20,7 @@ Taken together, the results show that a ridesharing application for students, wh
 
 \section{Recommendations}
 \label{sec:recs}
-Based on the findings in Sections~\ref{sec:ai} and~\ref{sec:disc-phase1}, the following improvements to the mood AI are recommended for future work.
-The recommendations are grouped into the mood AI, the application, testing, and deployment.
+Based on the findings of Chapter~4, the following improvements are recommended for future work. They are grouped into the mood AI, the application, testing, and deployment.
 
 \subsection{Mood AI}
 
@@ -65,7 +64,7 @@ The recommendations are grouped into the mood AI, the application, testing, and 
 
 \subsection{Deployment}
 
-\textbf{Use a paid Apple Developer Program membership for iOS testing.} It would remove the limits of free Apple IDs: about 100 test devices, distribution through TestFlight without cables, Developer Mode, or seven-day reinstalls, and push notifications on iOS.
+\textbf{Use a paid Apple Developer Program membership for iOS testing.} It would remove the limits of a free Apple ID: testers could install through TestFlight without cables or Developer Mode, the application would not have to be reinstalled every seven days, and push notifications would work on iOS.
 
 \textbf{Enable multi-factor sign-in for administrator accounts.} Administrators can approve registrations and read the documents of participants. Multi-factor sign-in was not enabled for them in this study, and it should be enabled before the application is opened to more users.
 
