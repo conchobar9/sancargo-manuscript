@@ -253,3 +253,15 @@
       {\fbox{\parbox[c][6.2cm][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Screenshot pending:\\[2pt]\texttt{#2}}}}\\[3pt]
     {\footnotesize #3}
   \end{minipage}}
+
+% Compact float handling to save paper: tighter spacing around floats and a more permissive packing of figures and tables
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 4pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}

@@ -94,7 +94,7 @@ These features support ride coordination and administrative oversight. Their pre
 
 SanCarGo defines three principal user roles: passenger, driver, and administrator. Access to functions and data is governed by authentication, approval status, role checks, and the applicable Firebase Security Rules. Table~\ref{tab: user roles} shows the features each role can access.
 
-\Needspace{12\baselineskip}
+\Needspace{8\baselineskip}
 {
 \renewcommand{\arraystretch}{1.25}
 \small
@@ -1239,7 +1239,6 @@ Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in wi
 
 This flow ensures that a central authority maintains order, enforces safety protocols, and provides accountability within the USC student ridesharing ecosystem.
 
-\clearpage
 \subsection{Exceptional Situations and Fallbacks}\label{sec:flow-exceptions}
 The flows above describe the normal course of a ride. This subsection collects what the application does when something is missing or fails, so that each case can be found in one place. Two principles run through the cases. The extras, which are the mood AI, the route fallback, and the notifications, must not stop a ride or stop a driver from offering rides. What decides who is matched, or how many Ride Tokens are paid, is decided by the server, and the server refuses instead of guessing when its input is missing: a request is not created without the server, there is no fallback fuel price, and a passenger who chose specific moods is not matched with a driver whose mood is unknown. Table~\ref{tab:exceptions} lists the situations. The last column gives the evidence in this paper: the unit tests, the system cases of Appendix~\ref{app:systemcases}, or the controlled-setting test run. ``Checked by the proponents'' means that the proponents verified the case by hand after they implemented it, without a numbered system case or a recorded result.
 
@@ -1266,12 +1265,15 @@ A pending passenger moves away from the pickup point & The pending request is ca
 A request stays pending for five minutes & The request expires and is cancelled, and the passenger sees a notice. & The request leaves the queue, and the passenger can request again. & Checked by the proponents \\ \hline
 \end{longtable}}
 
-\Needspace{18\baselineskip}
+\Needspace{8\baselineskip}
 \section{Safety Measures}\label{sec:safety}
 \subsection{Registration}\label{sec:registration}
 To ensure the security and accountability of all users within the platform, especially since this service involves ridesharing among students, the following safety measures and verification steps will be strictly implemented during registration and ongoing use:\par\nopagebreak[4]
-\vspace{1em}
-\Needspace{12\baselineskip}
+\begingroup
+\setlist[itemize]{itemsep=0pt,topsep=0pt,parsep=0pt,partopsep=0pt}
+\setlist[enumerate]{itemsep=2pt,topsep=2pt,parsep=0pt}
+\vspace{0.5em}
+\Needspace{8\baselineskip}
 \noindent\textbf{Document Verification Requirements (for Drivers)}\par
 \nopagebreak
 \begin{enumerate}
@@ -1314,13 +1316,13 @@ To ensure the security and accountability of all users within the platform, espe
        
 \end{enumerate}
 
-\vspace{1em}
-\Needspace{8\baselineskip}
+\vspace{0.5em}
+\Needspace{6\baselineskip}
 \noindent\textbf{Document Verification Requirements (for Students)}\par
 \nopagebreak
 The Parent's Permit is not a requirement of this study, because all testing is inside the campus, in the controlled setting, and every participant is an adult who gives his or her own informed consent. The application itself still lists it among the required documents, because it is built for the design setting, in which students would go in and out of the campus.
 
-\Needspace{8\baselineskip}
+\Needspace{5\baselineskip}
 \begin{enumerate}
     \item USC School ID
 \nopagebreak
@@ -1336,8 +1338,8 @@ The Parent's Permit is not a requirement of this study, because all testing is i
         
 \end{enumerate}
 
-\vspace{1em}
-\Needspace{8\baselineskip}
+\vspace{0.5em}
+\Needspace{6\baselineskip}
 \noindent\textbf{Terms of Use and Behavioral Guidelines}\par
 \nopagebreak
 \begin{enumerate}
@@ -1360,6 +1362,7 @@ The Parent's Permit is not a requirement of this study, because all testing is i
     \end{itemize}
 \end{enumerate}
 
+\endgroup
 The documents are uploaded to Cloud Storage, where each file is limited to 5~MB and to PDF, JPEG, or PNG format, and can be read only by the applicant and the administrators. An application cannot be changed after it is submitted, and no ride feature can be used until an administrator approves it.
 
 These requirements aim to create a trusted, school-exclusive ridesharing environment, where safety, transparency, and accountability are prioritized. Additional in-application features like user ratings, ride tracking, and authenticated logins further support secure ride experiences for both passengers and drivers.
@@ -1427,7 +1430,8 @@ Account withdrawal requires authentication and is refused while the user has a p
 Table~\ref{tab:risk} lists the foreseeable risks of the UAT to drivers, passengers, and other road users, the circumstances in which each could occur, its likelihood and potential severity, and how it is reduced. Likelihood and severity are the proponents' judgment (low, moderate, or high) for a test of one to two weeks inside the campus, and are not measured values.
 
 \begin{footnotesize}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
 \caption[Risk assessment of the user acceptance testing]{Risk assessment of the user acceptance testing}\label{tab:risk}\\
 \hline
 \textbf{Risk} & \textbf{Who} & \textbf{Circumstance} & \textbf{Likelihood} & \textbf{Severity} & \textbf{Mitigation} \\ \hline
@@ -1451,7 +1455,8 @@ Unequal pressure to join (social, academic) & CpE students & Researchers and adv
 Table~\ref{tab:data} lists every category of personal data, the people it comes from, the purpose, the legal basis, where it is stored, and how long it is kept. The legal basis for all categories is the informed consent of the participant under the Data Privacy Act of 2012 (RA 10173). The enrollment documents are uploaded by the participants themselves with their consent, and the researchers do not access university records. The terms of the third-party services used, which are Firebase and Google Cloud, Google Forms, and the Google Maps Platform, are accepted by the researchers as service users.
 
 \begin{footnotesize}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}}
 \caption[Categories of personal data, purpose, storage, and retention]{Categories of personal data, purpose, storage, and retention}\label{tab:data}\\
 \hline
 \textbf{Data} & \textbf{Data subjects} & \textbf{Purpose} & \textbf{Storage and protection} & \textbf{Retention} \\ \hline
@@ -1485,7 +1490,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 \textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs are to be reviewed as stated above. Multi-factor sign-in for administrator accounts is not enabled, and it is recommended before wider release.
 
 \begin{footnotesize}
-\begin{longtable}{p{0.22\textwidth}p{0.62\textwidth}}
+\begin{longtable}{p{0.28\textwidth}p{0.66\textwidth}}
 \caption[Access-control matrix]{Access-control matrix}\label{tab:access}\\
 \hline
 \textbf{Role} & \textbf{Access} \\ \hline
