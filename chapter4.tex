@@ -36,16 +36,19 @@ Table~\ref{tab:ch4-map} shows where the plan, the results, and the discussion of
 \label{sec:readresults}
 The tests reported in this chapter are the unit tests, the system test cases, and the beta tester tasks. Each result is recorded under one fixed label, and a label means the same thing wherever it appears. Table~\ref{tab:resultlabels} states the meanings once, so that the tables that follow can be read without further explanation.
 
-\begin{table}[H]
-    \centering
-    \caption{Meaning of the Result Labels}
-    \label{tab:resultlabels}
-    \small
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.50\textwidth}|}
-        \hline
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.50\textwidth}|}
+    \caption{Meaning of the Result Labels}\label{tab:resultlabels}\\
+    \hline
         \textbf{Label} & \textbf{Used for} & \textbf{Meaning} \\
         \hline
+    \endfirsthead
+    \hline
+        \textbf{Label} & \textbf{Used for} & \textbf{Meaning} \\
+        \hline
+    \endhead
+    \endfoot
         Pass & Unit tests, system cases, beta tasks & The actual result matched the expected result written before the test. A unit test, or a system case that could be replicated on an emulator without driving, was run by the proponents in five rounds and is a Pass only when all five runs passed with no issue or error (5 of 5, or 100\%). A system case that involved driving, such as completing a ride, was run once and is a Pass when that run passed. A beta task had a single round and is a Pass when it gave the expected result in that round. \\
         \hline
         Fail & Unit tests, system cases, beta tasks & The actual result differed from the expected result. A unit test or a five-round system case is a Fail when 100\% was not reached, that is, when at least one of the five runs failed or had an error. A system case that involved driving, or a beta task, is a Fail when its single run gave a different result. Every Fail was treated as a defect and entered, with a severity, in the retrospective defect log (Section~\ref{sec:phases} and Appendix~\ref{app:defects}); a beta tester also writes what was seen instead. \\
@@ -56,8 +59,8 @@ The tests reported in this chapter are the unit tests, the system test cases, an
         \hline
         N/A & System cases, per device & The case does not apply to that device, or cannot be tested on it because of a limit of the test setup and not because of how the application behaved. It is not a Fail. \\
         \hline
-    \end{tabular}
-\end{table}
+\end{longtable}
+}
 
 Pass rates count only what was actually run. A Pass counts in favor, a Fail counts against, and an N/A or Could not try result is left out of the count, which is why the iPhone columns of Table~\ref{tab:system} show 28 cases run instead of 32, and why the beta pass rate ignores Could not try. These results are still reported separately, so that a reader can see how many cases were not run and why, and none of them is hidden inside a pass rate. In this study, N/A applies to the four push notification cases (S-E1 to S-E4) on the two iPhones, because the free Apple IDs used could not receive push notifications (see the iOS notification limit, Section~\ref{sec:system-results}). No unit test was skipped in this study.
 
