@@ -6,7 +6,7 @@
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.95\textwidth]{images/pdf_system_architecture.png}
-    \caption{Conceptual Framework: SanCarGo System Architecture}
+    \caption[Conceptual Framework]{Conceptual Framework: SanCarGo System Architecture}
     \label{fig:conceptual}
 \end{figure}
 
@@ -165,7 +165,7 @@ The routing system classifies trips relative to an operational polygon around th
     \centering
     \uishot[0.50\textwidth]{geofence-current}{(a) Current geofence, used for testing}\hfill
     \uishot[0.46\textwidth]{geofence-previous}{(b) Previous geofence}
-    \caption{The USC-TC geofence of the application: (a) the current geofence around the Bunzel Building, which is used for testing, and (b) the previous geofence}
+    \caption[The USC-TC geofence of the application]{The USC-TC geofence of the application: (a) the current geofence around the Bunzel Building, which is used for testing, and (b) the previous geofence}
     \label{fig:geofence}
 \end{figure}
 
@@ -188,7 +188,7 @@ Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
+    \caption[Estimated Proximity Zone for Inbound USC-TC Ride]{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
     \label{fig: Proximity zone inbound}
 \end{figure}
 
@@ -200,14 +200,14 @@ The direction follows the passenger's position while the screen is open. A passe
 \begin{figure}[htbp]
     \centering
     \uishot[0.26\textwidth]{po-leaves-bunzel-switches-inbound}{}
-    \caption{Passenger screen after leaving the Bunzel geofence: the outbound screen has switched to the inbound screen}
+    \caption[Passenger screen after leaving the Bunzel geofence]{Passenger screen after leaving the Bunzel geofence: the outbound screen has switched to the inbound screen}
     \label{fig:ui-leaves-bunzel}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
-    \caption{Estimated Proximity Zone for Outbound USC-TC Ride (design setting, illustration)}
+    \caption[Estimated Proximity Zone for Outbound USC-TC Ride]{Estimated Proximity Zone for Outbound USC-TC Ride (design setting, illustration)}
     \label{fig: Proximity zone outbound}
 \end{figure}
 
@@ -217,7 +217,7 @@ The application requests route geometry, distance, and duration through a Fireba
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
-    \caption{Sample Outbound Route from Bunzel (design setting, illustration)}
+    \caption[Sample Outbound Route from Bunzel]{Sample Outbound Route from Bunzel (design setting, illustration)}
     \label{fig: generated route}
 \end{figure}
 
@@ -227,14 +227,14 @@ During a trip, the regular movement-based rerouting check can request an updated
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.92\textwidth]{images/Routing Figure.png} % Adjust width as needed
-    \caption{Routing Example (design setting, illustration)}
+    \caption[Routing Example]{Routing Example (design setting, illustration)}
     \label{fig:routing}
 \end{figure}
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=0.48\textwidth]{images/recalculated outbound.png} % Adjust width as needed
-    \caption{Sample Recalculated Route after Driver Deviates (Outbound TC) (design setting, illustration)}
+    \caption[Sample Recalculated Route after Driver Deviates (Outbound TC)]{Sample Recalculated Route after Driver Deviates (Outbound TC) (design setting, illustration)}
     \label{fig: recalculated route}
 \end{figure}
 
@@ -292,7 +292,7 @@ For an inbound trip, the driver sees a route toward Bunzel and the approved pick
         \includegraphics[width=\linewidth]{images/pdf_inbound_matching.jpg}\\[3pt]
         {\footnotesize (b) Driver Inbound screen (controlled setting)}
     \end{minipage}
-    \caption{The inbound driver side: pickup points along the route and the requests listed on the Driver Inbound screen}
+    \caption[The inbound driver side]{The inbound driver side: pickup points along the route and the requests listed on the Driver Inbound screen}
     \label{fig:inbound-driver}
 \end{figure}
 
@@ -303,7 +303,7 @@ When the driver accepts a request, \texttt{matchRide} checks the conditions in F
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
     \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{images/Ride_Matching_Conditions_Flowchart_Clean.png}
-    \caption{Ride-Matching Conditions Checked by the Driver Application and Server (Distances of the Controlled Setting)}
+    \caption[Ride-Matching Conditions Checked by the Driver Application and Server]{Ride-Matching Conditions Checked by the Driver Application and Server (Distances of the Controlled Setting)}
     \label{fig: matching conditions}
 \end{figure}
 
@@ -313,7 +313,7 @@ Once a passenger has been accepted, switching the driver's Available switch off 
     \centering
     \uishot[0.30\textwidth]{di-paused}{(a) Driver Inbound with new requests paused after a passenger was accepted}\hspace{1.5em}
     \uishot[0.30\textwidth]{pi-too-far-20m}{(b) Alert for a passenger more than 20~m from the selected pickup point (controlled setting)}
-    \caption{Inbound screens: new requests paused (driver) and the pickup distance alert (passenger)}
+    \caption[Inbound screens]{Inbound screens: new requests paused (driver) and the pickup distance alert (passenger)}
     \label{fig:ui-inbound-states}
 \end{figure}
 
@@ -334,7 +334,7 @@ For outbound rides, the trip begins at the Bunzel Lobby pickup point. The driver
         \includegraphics[width=\linewidth]{images/pdf_outbound_matching.jpg}\\[3pt]
         {\footnotesize (b) Driver Outbound screen (controlled setting)}
     \end{minipage}
-    \caption{The outbound driver side: drop-off points along the route and the requests listed on the Driver Outbound screen}
+    \caption[The outbound driver side]{The outbound driver side: drop-off points along the route and the requests listed on the Driver Outbound screen}
     \label{fig:outbound-driver}
 \end{figure}
 
@@ -349,7 +349,7 @@ Before the first pickup is confirmed, a ``Start the trip?'' dialog warns the dri
     \uishot[0.27\textwidth]{do-start-trip-dialog}{(a) The ``Start the trip?'' dialog}\hfill
     \uishot[0.27\textwidth]{do-confirm-toofar}{(b) Too far: no Confirm drop-off}\hfill
     \uishot[0.27\textwidth]{do-confirm-in-range}{(c) Within 30~m: Confirm drop-off}
-    \caption{The Driver Outbound screen at the start of the trip and at the drop-off confirmation (controlled setting). The drop-off button appears only after the driver comes within 30~m of the passenger's destination}
+    \caption[The Driver Outbound screen at the start of the trip and at the drop-off confirmation]{The Driver Outbound screen at the start of the trip and at the drop-off confirmation (controlled setting). The drop-off button appears only after the driver comes within 30~m of the passenger's destination}
     \label{fig:ui-confirm}
 \end{figure}
 
@@ -393,10 +393,10 @@ The matching logic is the same in both settings. What changes is the size of the
 
 % \flowsplit{caption}{label}{chart name}: a compact swimlane flowchart (images/compact-flowcharts/<name>.png),
 % set as one figure at full text width so that it fits on a single page.
-\providecommand{\flowsplit}[3]{%
+\providecommand{\flowsplit}[4][]{%
   \begin{figure}[htbp]\centering
-    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/compact-flowcharts/#3.png}
-    \caption{#1}\label{#2}
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{images/compact-flowcharts/#4.png}
+    \ifx&#1&\caption{#2}\else\caption[#1]{#2}\fi\label{#3}
   \end{figure}}
 
 \section{Mood-based AI Matching System}
@@ -500,7 +500,7 @@ Figure~\ref{fig:ai-flow} shows the flow. The microphone gives a continuous strea
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=1.0\textwidth]{images/ai_flow.png}
-    \caption{Flow of the mood AI from the microphone to the matching function.}
+    \caption[Flow of the mood AI from the microphone to the matching function]{Flow of the mood AI from the microphone to the matching function.}
     \label{fig:ai-flow}
 \end{figure}
 
@@ -564,7 +564,7 @@ Figure~\ref{fig:ui-mood} shows the screens of the feature. While the first label
     \uishot[0.25\textwidth]{driver-mood-sensing}{(d) Sensing mood}\hfill
     \uishot[0.25\textwidth]{driver-mood-resolved}{(e) Label confirmed}\hfill
     \uishot[0.25\textwidth]{passenger-motorcycle-mood-note}{(f) Motorcycle: no mood choice}
-    \caption{Screens of the mood feature: the consent dialog and the status shown when the microphone is not allowed, the notice shown when a driver starts a ride, the two states of the driver's mood pill, and the passenger's screen when Motorcycle is chosen}
+    \caption[Screens of the mood feature]{Screens of the mood feature: the consent dialog and the status shown when the microphone is not allowed, the notice shown when a driver starts a ride, the two states of the driver's mood pill, and the passenger's screen when Motorcycle is chosen}
     \label{fig:ui-mood}
 \end{figure}
 
@@ -808,7 +808,7 @@ This subsection explains how the \texttt{calculateRideTokens} Cloud Function app
 \begin{figure}[htbp]
     \centering
     \flowimg{0.95}{fig-token-flow}
-    \caption{Flow of the server-side Ride Token calculation. The driver's phone sends only the trip identifier. It sends no distance, fuel price, or amount, and it cannot write to the reward ledger.}
+    \caption[Flow of the server-side Ride Token calculation]{Flow of the server-side Ride Token calculation. The driver's phone sends only the trip identifier. It sends no distance, fuel price, or amount, and it cannot write to the reward ledger.}
     \label{fig:token-flow}
 \end{figure}
 
@@ -836,21 +836,21 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 \begin{figure}[htbp]
     \centering
     \uishot[0.85\textwidth]{fig-fuel-doe-page}{}
-    \caption{The page of the DOE that lists the weekly reports of the Visayas pump prices, which the system reads. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
+    \caption[The page of the DOE that lists the weekly reports of the Visayas pump prices]{The page of the DOE that lists the weekly reports of the Visayas pump prices, which the system reads. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
     \label{fig:fuel-doe-page}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
     \uishot[0.95\textwidth]{fig-fuel-doe-report}{}
-    \caption{The prices that the system extracts from the weekly report for the last week of November 2026, with the Cebu City rows for RON 91 gasoline and for diesel marked by the box. The report prints no Common Price for Cebu City this week, so the median of the individual retailer prices is used. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
+    \caption[The prices that the system extracts from the weekly report for the last week of November 2026]{The prices that the system extracts from the weekly report for the last week of November 2026, with the Cebu City rows for RON 91 gasoline and for diesel marked by the box. The report prints no Common Price for Cebu City this week, so the median of the individual retailer prices is used. Source: Philippine Department of Energy, Visayas retail pump prices, retrieved 29 November 2026.}
     \label{fig:fuel-doe-report}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
     \uishot[0.80\textwidth]{fig-fuel-config-doc}{}
-    \caption{The \texttt{config/fuel\_price} document in the Firebase console after the sync of 28 November 2026, with the prices, the two bases, the week, the city, and the source}
+    \caption[The \texttt{config/fuel\_price} document in the Firebase console after the sync of 28 November 2026]{The \texttt{config/fuel\_price} document in the Firebase console after the sync of 28 November 2026, with the prices, the two bases, the week, the city, and the source}
     \label{fig:fuel-config-doc}
 \end{figure}
 
@@ -860,7 +860,7 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
     \uishot[0.22\textwidth]{after-token-history}{(b) Token History, Approved filter}\hfill
     \uishot[0.22\textwidth]{admin-fuel-price}{(c) Admin Fuel Price}\hfill
     \uishot[0.22\textwidth]{fig-token-period}{(d) Admin Semester Period}
-    \caption{Screens of the Ride Token system. (a) The driver's completion screen shows the award as pending administrator review. (b) The driver's Token History with the Approved filter on shows three approved claims with their amounts, status, and dates. (c) The admin Fuel Price screen shows the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button. (d) The admin Semester Period screen with the dates set for the 2026 First Semester}
+    \caption[Screens of the Ride Token system]{Screens of the Ride Token system. (a) The driver's completion screen shows the award as pending administrator review. (b) The driver's Token History with the Approved filter on shows three approved claims with their amounts, status, and dates. (c) The admin Fuel Price screen shows the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button. (d) The admin Semester Period screen with the dates set for the 2026 First Semester}
     \label{fig:ui-token}
 \end{figure}
 
@@ -1140,9 +1140,9 @@ Figure~\ref{fig:driver menu} shows the user flow for the Driver Menu. The driver
 
 \paragraph{Inbound USC-TC} Figures~\ref{fig: Driver Inbound} and~\ref{fig: Driver Inbound 2} show the process a student driver follows when offering rides to USC-TC. The application draws a route from the driver's location to the Bunzel Lobby (Figure~\ref{fig:ui-driver-inbound}a). When the driver switches \emph{Available} on, the application saves the driver's availability, begins sharing the driver's location, and, for cars, starts mood detection (Section~\ref{sec:ai}). Requests whose pickup point lies within the route-match distance of the route are listed, oldest first at each pickup point, and drawn on the map (Figure~\ref{fig:ui-driver-inbound}b). The driver accepts a request by tapping \emph{Accept}, or turns on \emph{Auto-accept}, in which case the application accepts the oldest eligible request itself. In both cases the server repeats the checks of Section~\ref{sec:matching} before the request is accepted. After an acceptance, the seat count drops and the route is rebuilt through the accepted pickup points (Figure~\ref{fig:ui-driver-inbound}c). At each pickup point the driver taps \emph{Confirm pickup}; the first confirmation starts the trip and live tracking for the passengers. If the driver leaves the route by 75~m or more, the route is recalculated automatically. During the trip, a passenger may ask for an early drop-off, which the driver confirms. A driver may cancel a passenger who has not yet been picked up, which frees the seat, or end the whole trip early, in which case the passengers on board are recorded as \emph{terminated early} and no Ride Tokens are earned. When every accepted passenger has been picked up, the driver taps \emph{Complete ride} (Figure~\ref{fig:ui-driver-inbound}d).
 
-    \flowsplit{Driver Inbound to USC-TC (1 of 2): going available and accepting requests}{fig: Driver Inbound}{Driver Inbound 1}
+    \flowsplit[Driver Inbound to USC-TC (1 of 2)]{Driver Inbound to USC-TC (1 of 2): going available and accepting requests}{fig: Driver Inbound}{Driver Inbound 1}
 
-    \flowsplit{Driver Inbound to USC-TC (2 of 2): the trip}{fig: Driver Inbound 2}{Driver Inbound 2}
+    \flowsplit[Driver Inbound to USC-TC (2 of 2)]{Driver Inbound to USC-TC (2 of 2): the trip}{fig: Driver Inbound 2}{Driver Inbound 2}
 
     \begin{figure}[htbp]
         \centering
@@ -1156,9 +1156,9 @@ Figure~\ref{fig:driver menu} shows the user flow for the Driver Menu. The driver
 
 \paragraph{Outbound USC-TC} In Figures~\ref{fig:Driver Outbound} and~\ref{fig:Driver Outbound 2}, the driver offers rides from the campus to various destinations (for example, homes or malls). The driver types a destination in the search box or drops a pin on the map (Figure~\ref{fig:ui-driver-outbound}a). The application saves the destination, draws the route from the Bunzel Lobby, and lists the approved drop-off points along that route, each with the number of passengers waiting to be dropped there (Figure~\ref{fig:ui-driver-outbound}b). After switching \emph{Available} on, the driver accepts the requests for the drop-off points they are willing to serve (Figure~\ref{fig:ui-driver-outbound}c), or uses \emph{Auto-accept}. The server checks that the driver is within 400~m of the Bunzel Lobby and applies the other conditions of Section~\ref{sec:matching}. Accepted passengers are grouped by drop-off point. At the Bunzel Lobby the driver confirms each pickup, which starts the trip. Along the route the driver confirms each drop-off when within the confirmation distance of its point (Table~\ref{tab:rules-by-setting}) (Figure~\ref{fig:ui-driver-outbound}d); when the last passenger is dropped off, the trip is complete. Early drop-offs, cancellations, and early termination work as in the inbound flow.
 
-    \flowsplit{Driver Outbound from USC-TC (1 of 2): going available and accepting requests}{fig:Driver Outbound}{Driver Outbound 1}
+    \flowsplit[Driver Outbound from USC-TC (1 of 2)]{Driver Outbound from USC-TC (1 of 2): going available and accepting requests}{fig:Driver Outbound}{Driver Outbound 1}
 
-    \flowsplit{Driver Outbound from USC-TC (2 of 2): the trip}{fig:Driver Outbound 2}{Driver Outbound 2}
+    \flowsplit[Driver Outbound from USC-TC (2 of 2)]{Driver Outbound from USC-TC (2 of 2): the trip}{fig:Driver Outbound 2}{Driver Outbound 2}
 
     \begin{figure}[htbp]
         \centering
@@ -1178,9 +1178,9 @@ Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The
 
 \paragraph{Inbound USC-TC} Figures~\ref{fig: Passenger Inbound} and~\ref{fig: Passenger Inbound 2} outline the passenger's journey to the campus. The application shows the approved pickup points near the passenger, each marked \emph{In range} or \emph{Too far} (Figure~\ref{fig:ui-pax-inbound}a). A request can only be made for a point within the inbound request distance of the passenger. The passenger then chooses which moods to accept and a vehicle preference, where \emph{Any} matches every driver (Figure~\ref{fig:ui-pax-inbound}b), and taps \emph{Request ride}. The server creates the request, sets its direction from the passenger's own position, and fixes the passenger's place in the first-in, first-out queue of that pickup point. The waiting screen reads \emph{Looking for a driver} (Figure~\ref{fig:ui-pax-inbound}c). If the passenger moves away from the pickup point by more than that distance while waiting, the request is cancelled automatically. After about two minutes without a match, the passenger may accept more moods or vehicle types; this edits the same request, so the queue place does not change (Section~\ref{sec:moodmatch}). When a driver accepts, the passenger is notified, can follow the driver's location on the map, and can chat with the driver (Figure~\ref{fig:ui-pax-inbound}d). If the driver cancels or ends the trip early, the passenger sees a notice and may request again. A passenger who needs to leave before the end can ask for an early drop-off, which the driver confirms.
 
-    \flowsplit{Passenger Inbound to USC-TC (1 of 2): requesting a ride}{fig: Passenger Inbound}{Passenger Inbound 1}
+    \flowsplit[Passenger Inbound to USC-TC (1 of 2)]{Passenger Inbound to USC-TC (1 of 2): requesting a ride}{fig: Passenger Inbound}{Passenger Inbound 1}
 
-    \flowsplit{Passenger Inbound to USC-TC (2 of 2): the trip}{fig: Passenger Inbound 2}{Passenger Inbound 2}
+    \flowsplit[Passenger Inbound to USC-TC (2 of 2)]{Passenger Inbound to USC-TC (2 of 2): the trip}{fig: Passenger Inbound 2}{Passenger Inbound 2}
 
     \begin{figure}[htbp]
         \centering
@@ -1194,9 +1194,9 @@ Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The
 
 \paragraph{Outbound USC-TC} Figures~\ref{fig: Passenger Outbound} and~\ref{fig: Passenger Outbound 2} detail how a passenger books a trip from the campus to an external destination. The passenger must be inside the geofence, and the Bunzel Lobby is the only pickup point (Table~\ref{tab:rules-by-setting}). The passenger opens the drop-off picker and selects one of the approved drop-off points (Figure~\ref{fig:ui-pax-outbound}a), sets the preferences as for inbound trips, and taps \emph{Request ride}. If no driver accepts, the passenger can try a different drop-off point; the alternatives are ranked by how many available drivers are heading that way (Figure~\ref{fig:ui-pax-outbound}b, Section~\ref{sec:matching}). Once a driver accepts, the passenger is notified (Figure~\ref{fig:ui-pax-outbound}c), is picked up at the Bunzel Lobby, and is dropped off at the chosen point.
 
-    \flowsplit{Passenger Outbound from USC-TC (1 of 2): requesting a ride}{fig: Passenger Outbound}{Passenger Outbound 1}
+    \flowsplit[Passenger Outbound from USC-TC (1 of 2)]{Passenger Outbound from USC-TC (1 of 2): requesting a ride}{fig: Passenger Outbound}{Passenger Outbound 1}
 
-    \flowsplit{Passenger Outbound from USC-TC (2 of 2): the trip}{fig: Passenger Outbound 2}{Passenger Outbound 2}
+    \flowsplit[Passenger Outbound from USC-TC (2 of 2)]{Passenger Outbound from USC-TC (2 of 2): the trip}{fig: Passenger Outbound 2}{Passenger Outbound 2}
 
     \begin{figure}[htbp]
         \centering
@@ -1221,7 +1221,7 @@ Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens w
         \uishot[0.22\textwidth]{after-chat}{(b) Ride chat}\hfill
         \uishot[0.22\textwidth]{after-report}{(c) Report a problem}\hfill
         \uishot[0.22\textwidth]{after-emergency}{(d) Emergency button}
-        \caption{Screens after and during a ride. The driver's completion screen and the Token History are in Figure~\ref{fig:ui-token}}
+        \caption[Screens after and during a ride]{Screens after and during a ride. The driver's completion screen and the Token History are in Figure~\ref{fig:ui-token}}
         \label{fig:ui-after}
     \end{figure}
 
@@ -1245,7 +1245,7 @@ Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in wi
         \centering
         \uishot[0.30\textwidth]{admin-ridelogs-grouped}{(a) Rides grouped by trip}\hspace{2em}
         \uishot[0.30\textwidth]{admin-ridelogs-expanded}{(b) One trip expanded}
-        \caption{The admin Ride Logs screen, with the counts of the day, the filters by direction, and the trips grouped by status}
+        \caption[The admin Ride Logs screen]{The admin Ride Logs screen, with the counts of the day, the filters by direction, and the trips grouped by status}
         \label{fig:ui-ridelogs}
     \end{figure}
 
