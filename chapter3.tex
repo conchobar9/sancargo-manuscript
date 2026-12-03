@@ -182,20 +182,22 @@ The application maintains a local copy of the polygon for an immediate direction
 \subsection{Inbound Trips}
 An inbound trip ends at the Bunzel Lobby. The driver starts outside the geofence, and the application draws the route from the driver's location to the Bunzel Lobby. The driver interface lists the requests whose pickup points lie within the route-match distance of the remaining route, and the passenger must be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). After the driver accepts a request, the route is rebuilt through the accepted pickup points and ends at the Bunzel Lobby. The trip is complete when the driver is inside the geofence or within 150~m of the Bunzel Lobby. Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.38\textwidth,height=0.72\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
-    \caption{Example of an Inbound Route toward Bunzel}
-    \label{fig:pdf-inbound-route}
-\end{figure}
-
 Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig: generated route}, \ref{fig:routing}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
-    \includegraphics[width=0.54\textwidth]{images/Proximity zone inbound.png} % Adjust width as needed
-    \caption[Estimated Proximity Zone for Inbound USC-TC Ride]{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
-    \label{fig: Proximity zone inbound}
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{images/pdf_inbound_route.jpg}
+        \captionof{figure}{Example of an Inbound Route toward Bunzel}
+        \label{fig:pdf-inbound-route}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{images/Proximity zone inbound.png}
+        \captionof{figure}[Estimated Proximity Zone for Inbound USC-TC Ride]{Estimated Proximity Zone for Inbound USC-TC Ride (design setting, illustration)}
+        \label{fig: Proximity zone inbound}
+    \end{minipage}
 \end{figure}
 
 \subsection{Outbound Trips}
@@ -205,16 +207,9 @@ The direction follows the passenger's position while the screen is open. A passe
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.26\textwidth]{po-leaves-bunzel-switches-inbound}{}
+    \uishot[0.34\textwidth]{po-leaves-bunzel-switches-inbound}{}
     \caption[Passenger screen after leaving the Bunzel geofence]{Passenger screen after leaving the Bunzel geofence: the outbound screen has switched to the inbound screen}
     \label{fig:ui-leaves-bunzel}
-\end{figure}
-
-\begin{figure}[htbp] % 'h' means "here" (suggested placement)
-    \centering
-    \includegraphics[width=0.54\textwidth]{images/Proximity zone outbound.png} % Adjust width as needed
-    \caption[Estimated Proximity Zone for Outbound USC-TC Ride]{Estimated Proximity Zone for Outbound USC-TC Ride (design setting, illustration)}
-    \label{fig: Proximity zone outbound}
 \end{figure}
 
 \subsection{Generated Route}
@@ -222,9 +217,18 @@ The application requests route geometry, distance, and duration through a Fireba
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
-    \includegraphics[width=0.48\textwidth]{images/outbound route.png} % Adjust width as needed
-    \caption[Sample Outbound Route from Bunzel]{Sample Outbound Route from Bunzel (design setting, illustration)}
-    \label{fig: generated route}
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{images/Proximity zone outbound.png}
+        \captionof{figure}[Estimated Proximity Zone for Outbound USC-TC Ride]{Estimated Proximity Zone for Outbound USC-TC Ride (design setting, illustration)}
+        \label{fig: Proximity zone outbound}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{images/outbound route.png}
+        \captionof{figure}[Sample Outbound Route from Bunzel]{Sample Outbound Route from Bunzel (design setting, illustration)}
+        \label{fig: generated route}
+    \end{minipage}
 \end{figure}
 
 \subsection{Rerouting}
@@ -317,8 +321,8 @@ Once a passenger has been accepted, switching the driver's Available switch off 
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.30\textwidth]{di-paused}{(a) Driver Inbound with new requests paused after a passenger was accepted}\hspace{1.5em}
-    \uishot[0.30\textwidth]{pi-too-far-20m}{(b) Alert for a passenger more than 20~m from the selected pickup point (controlled setting)}
+    \uishot[0.50\textwidth]{di-paused}{(a) Driver Inbound with new requests paused after a passenger was accepted}\hfill
+    \uishot[0.50\textwidth]{pi-too-far-20m}{(b) Alert for a passenger more than 20~m from the selected pickup point (controlled setting)}
     \caption[Inbound screens]{Inbound screens: new requests paused (driver) and the pickup distance alert (passenger)}
     \label{fig:ui-inbound-states}
 \end{figure}
