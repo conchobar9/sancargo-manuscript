@@ -169,9 +169,9 @@ The routing system classifies trips relative to an operational polygon around th
 
 \begin{figure}[htbp]
     \centering
-    \uishot[0.50\textwidth]{geofence-current}{(a) Current geofence, used for testing}\hfill
-    \uishot[0.46\textwidth]{geofence-previous}{(b) Previous geofence}
-    \caption[The USC-TC geofence of the application]{The USC-TC geofence of the application: (a) the current geofence around the Bunzel Building, which is used for testing, and (b) the previous geofence}
+    \uishot[0.50\textwidth]{geofence-current}{(a) Controlled setting geofence, used for testing}\hfill
+    \uishot[0.46\textwidth]{geofence-previous}{(b) Design setting geofence}
+    \caption[The USC-TC geofence of the application]{The USC-TC geofence of the application: (a) the controlled setting geofence around the Bunzel Building, which is used for testing, and (b) the design setting geofence}
     \label{fig:geofence}
 \end{figure}
 
@@ -182,7 +182,7 @@ The application maintains a local copy of the polygon for an immediate direction
 \subsection{Inbound Trips}
 An inbound trip ends at the Bunzel Lobby. The driver starts outside the geofence, and the application draws the route from the driver's location to the Bunzel Lobby. The driver interface lists the requests whose pickup points lie within the route-match distance of the remaining route, and the passenger must be within the inbound request distance of the selected pickup point (Table~\ref{tab:rules-by-setting}). After the driver accepts a request, the route is rebuilt through the accepted pickup points and ends at the Bunzel Lobby. The trip is complete when the driver is inside the geofence or within 150~m of the Bunzel Lobby. Figure~\ref{fig:pdf-inbound-route} shows an example of the driver's inbound route interface toward Bunzel.
 
-Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig: generated route}, \ref{fig:routing}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the previous geofence and routes outside the campus, and they are not screenshots of the current application (Figure~\ref{fig:geofence}).
+Figures~\ref{fig: Proximity zone inbound}, \ref{fig: Proximity zone outbound}, \ref{fig: generated route}, \ref{fig:routing}, and~\ref{fig: recalculated route} illustrate the routing logic of the design setting, in which trips run between the campus and places outside it. They were prepared before the geofence was reduced to the Bunzel Building for testing, so they show the design setting geofence and routes outside the campus, and they are not screenshots of the controlled setting of the application (Figure~\ref{fig:geofence}).
 
 \begin{figure}[htbp] % 'h' means "here" (suggested placement)
     \centering
