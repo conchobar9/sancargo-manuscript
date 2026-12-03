@@ -175,6 +175,8 @@
 
 % ********************************** Appendices ********************************
 
+\makeatletter\@openrightfalse\let\cleardoublepage\clearpage\makeatother % appendices open on the next page, so no blank pages between them
+\clearpage\thispagestyle{empty}\mbox{}\clearpage % one blank page before the appendices
 \begin{appendices} % Using appendices environment for more functunality
 
 \include{Appendix15/appendix15}
