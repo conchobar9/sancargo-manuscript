@@ -1563,15 +1563,22 @@ TestFlight and the App Store require a paid Apple Developer Program membership o
 \subsubsection{Phase 1: Unit Testing}
 \paragraph{What the unit tests are and how they were run.} A unit test runs one small piece of the code with a fixed input and compares the result with an answer written beforehand from the rules of this manuscript, and a widget test does the same for a part of a screen that Flutter builds in memory, without a phone. The tests use no real Firebase, GPS, or network, so they can be repeated at any time, and they are white box tests, because each one checks a rule that the code contains. The command \texttt{flutter test} runs the Flutter tests and prints a pass or a fail for each, \texttt{flutter analyze} checks all of the code without running it, and \texttt{npm run test:functions}, \texttt{npm run test:rules}, and \texttt{npm run test:notification-route} run the server scripts, with the rules tested in the Firebase emulator. The Flutter tests are grouped into six areas, which Table~\ref{tab:unit-checks} describes with a rule that one test of each area states.
 
-\begin{table}[htbp]
-    \centering
-    \caption{What the Flutter unit tests check, by area}\label{tab:unit-checks}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{|p{2.6cm}|p{4.8cm}|p{5.4cm}|}
-        \hline
-        \textbf{Area} & \textbf{What the tests check} & \textbf{Example of a rule that a test states} \\
-        \hline
+\Needspace{9\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}p{0.47\textwidth}|}
+\caption{What the Flutter unit tests check, by area}\label{tab:unit-checks}\\
+\hline
+\textbf{Area} & \textbf{What the tests check} & \textbf{Example of a rule that a test states} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Area} & \textbf{What the tests check} & \textbf{Example of a rule that a test states} \\
+\hline
+\endhead
+\endfoot
+\hline
         Accounts and registration & Email and link validators; the documents required of each role; upload size and file type; password change; the 7-day session limit; access to the passenger and driver modes; leaving the registration form & Only USC student email addresses are accepted. A motorcycle driver also submits evidence of the helmets, and a car driver does not. A file larger than 5 MB is refused. A session that is exactly 7 days old is still valid and one that is just older is expired. \\
         \hline
         Ride flow and matching & Trip direction from the campus geofence; the distances of the matching conditions; the route corridor; the vehicle preference; the passenger and driver ride screens and their cards & A point inside the Bunzel fence is outbound, a point outside is inbound, and a corner of the fence counts as inside. An inbound pickup is accepted at 100 m or closer, and an outbound pickup at 400 m or closer. A pickup 25 m behind the route origin is not matched. A passenger with no vehicle preference matches every driver. \\
@@ -1584,8 +1591,8 @@ TestFlight and the App Store require a paid Apple Developer Program membership o
         \hline
         Shared interface and safety & The parts of the interface used by every screen; the confirmation of the emergency report; the alert that must be read; the guided tour; the seat stepper & The Emergency button shows a confirmation before an alert is sent. The button of a blocking alert stays disabled until its countdown ends, and a tap outside the alert does not close it. The seat stepper never goes below one seat and stops at the capacity of the vehicle. \\
         \hline
-    \end{tabular}
-\end{table}
+\end{longtable}
+}
 
 For example, a test in the tokens area gives the Ride Token formula an 11 km trip, a car at 10 km per liter, and a fuel price of PHP 52 per liter, and it passes only if the result is 11.44.
 
@@ -1792,6 +1799,33 @@ System testing will run 32 cases that exercise the application as a whole throug
 \paragraph{Limit on iOS notifications.} The iOS devices use free Apple IDs and not paid Apple Developer accounts, and an application installed with a free Apple ID cannot receive push notifications (Section~\ref{sec:scope}). The notification cases (S-E1 to S-E4) are therefore planned for the emulator and the Android phone only, and are marked N/A on the iPhones.
 
 \Needspace{5\baselineskip}
+\paragraph{Coverage of the key features.}\label{sec:keycases} The key features of the application are tested by the system cases and not by a separate set of tests. Table~\ref{tab:keyfeatures} maps each feature to the cases that cover it.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Key features and the system cases that test them}\label{tab:keyfeatures}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.36\textwidth}|>{\raggedright\arraybackslash}p{0.27\textwidth}|}
+        \hline
+        \textbf{Key feature} & \textbf{What is checked} & \textbf{Cases} \\
+        \hline
+        Authentication and sign-up & Registration with a USC email, email verification, and administrator approval before the account can be used & S-A1 to S-A6 \\
+        \hline
+        Ride request and matching & A passenger's request is offered to an eligible nearby driver, who accepts or declines it & S-B1, S-B2, S-C1 to S-C6 \\
+        \hline
+        Live tracking and navigation & A passenger follows the assigned driver on the map through the trip & S-B3 \\
+        \hline
+        Ride completion and Ride Tokens & The correct award is calculated on the server and appears for review & S-D1 to S-D4 \\
+        \hline
+        Admin controls & An administrator approves, denies, and suspends accounts, and the suspended account loses access & S-A4 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The CES point conversion is not a case of its own. The application only shows the CES point equivalent of the approved Ride Tokens, which is 1 CES point for every 100, and the CES Office credits the actual points through the approved CES Form A (Section~\ref{sec:scope}). The equivalent that the application shows is part of the Ride Token calculation that the cases S-D1 to S-D4 check.
+
+\Needspace{5\baselineskip}
 Defects are recorded in a defect log. Each entry records the date, the defect, who found and who fixed it, a severity, a status, and the retest. Severity follows four levels, set by the proponents when the defect is entered:
 \nopagebreak
 \begin{itemize}
@@ -1958,58 +1992,3 @@ The SUS score of each UAT participant will be computed by subtracting 1 from the
 where $x_i$ is the answer to statement $i$. The scores will be averaged
 
 After each survey closes, the proponents will read the comments, which are every Fail comment in the beta survey and the open responses in both surveys, group the repeated ones, and give each real problem a severity of Critical, Major, Minor, or Cosmetic, as defined in Section~\ref{sec:phases}.
-
-\subsection{Test Cases for Key Features}\label{sec:keycases} %\\
-\Needspace{5\baselineskip}
-\indent Each feature will undergo specific test scenarios to confirm that it performs as expected. Below is a breakdown of the major features and their corresponding validation methods:
-\nopagebreak
-\begin{enumerate}
-    \item Authentication and Sign-Up
-\nopagebreak
-        \begin{itemize}
-            \item Test Scenario: A user registers using their USC email.
-            \item Expected Outcome: 
-            A verification link is sent to the email address, and the account can be used only after the link is confirmed and an administrator approves the registration.
-            \item Testing Method: Manual testing by attempting sign-ups with valid and invalid credentials.
-        \end{itemize}
-
-    \item Ride Request and Matching
-\nopagebreak
-        \begin{itemize}
-            \item Test Scenario: A passenger requests a ride from their location to USC.
-            \item Expected Outcome: The system offers the request to a nearby available driver, who receives a notification to accept or decline it.
-            \item Testing Method: Functional testing using different device combinations (driver and passenger accounts).
-        \end{itemize}
-
-    \item Live Tracking and Navigation
-\nopagebreak
-        \begin{itemize}
-            \item Test Scenario: A passenger tracks their assigned driver in real time.
-            \item Expected Outcome: The application continuously updates the driver’s location on the map.
-            \item Testing Method: Field testing using two devices in separate locations.
-        \end{itemize}
-        
-    \item Ride Completion and Token System
-Test Scenario: Upon completing a ride, the system awards Ride Tokens to the driver.
-Expected Outcome: The correct amount of tokens is credited to the driver’s account.
-Testing Method: Simulated rides with pre-defined token calculations to check accuracy.
-
-    \item CES Point Conversion (planned)
-\nopagebreak
-        \begin{itemize}
-            \item Test Scenario: A driver with 100 approved Ride Tokens is credited 1 CES point by the CES Office.
-            \item Expected Outcome: The CES Office records the point, and the profile of the driver in the application shows the same CES point equivalent of the approved tokens.
-            \item Testing Method: Comparison of the records of the CES Office with the CES point equivalent shown in the application.
-            \item The application does not convert Ride Tokens itself; the drivers are to receive CES points through the approved CES Form A (Section~\ref{sec:scope}). The CES point equivalent that the application shows, which is 1 CES point for every 100 Ride Tokens, is part of the Ride Token calculation that the cases S-D1 to S-D4 check.
-        \end{itemize}
-        
-    \item Admin Controls
-\nopagebreak
-        \begin{itemize}
-            \item Test Scenario: An admin suspends a user who has violated the rules.
-            \item Expected Outcome: The user’s account is disabled, preventing further ride requests.
-            \item Testing Method: Admin attempts to suspend and reinstate test accounts.
-        \end{itemize}
-\end{enumerate}
-
-\vspace{1em}
