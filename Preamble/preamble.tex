@@ -245,11 +245,11 @@
 }
 
 % \uishot[width]{file-name-without-extension}{caption under the screen}
-% Defined here so that any chapter can place a screenshot from images/ui/.
+% Defined here so that any chapter can place a screenshot from Chapter3/Figs/ui/.
 \providecommand{\uishot}[3][0.23\textwidth]{%
   \begin{minipage}[t]{#1}\centering
-    \IfFileExists{images/ui/#2.png}%
-      {\includegraphics[width=\linewidth]{images/ui/#2.png}}%
+    \IfFileExists{Chapter3/Figs/ui/#2.png}%
+      {\includegraphics[width=\linewidth]{Chapter3/Figs/ui/#2.png}}%
       {\fbox{\parbox[c][6.2cm][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize Screenshot pending:\\[2pt]\texttt{#2}}}}\\[3pt]
     {\footnotesize #3}
   \end{minipage}}
