@@ -64,6 +64,8 @@ Firebase Security Rules govern requests from client applications, whereas the Ad
 
 The tools of the mood AI, which are the models, the training data, and the on-device runtime, are described in Section~\ref{sec:ai}. The models ship inside the application, so updating them requires an application update.
 
+Firebase and the Google Maps, Routes and Places services are billed by use. The operating cost was not estimated.
+
 
 
 \Needspace{6\baselineskip}
@@ -385,6 +387,8 @@ The matching logic is the same in both settings. What changes is the size of the
 \textit{What does not change.} The server-side checks of \texttt{matchRide}, the queue order, the capacity limit, the mood and vehicle filters, the early drop-off, the Ride Token formulas and the semester ceilings, and the privacy controls are the same in both settings. The outbound acceptance distance is the same in both, and pickup confirmation has no distance check in either.
 
 \textit{What this means for the results.} Because the formulas do not depend on the setting but the distances do, the Ride Tokens earned in the controlled setting are small (Scenarios J to N), and they are shown to demonstrate the behavior and not as a typical outcome. A result gathered in the controlled setting shows that the rules work at the scale of the campus; it does not by itself show how they perform for commuters on public roads, which the study did not test.
+
+Adding another campus would need its own terminal rule, its own geofence polygon, and its own set of approved ride points. The matching rules themselves do not change.
 
 % \uishot[width]{file-name-without-extension}{caption under the screen}
 \providecommand{\uishot}[3][0.23\textwidth]{%
@@ -809,6 +813,8 @@ Only drivers receive Ride Tokens; passengers do not earn tokens. When passengers
 An early drop-off, in which a passenger leaves the vehicle before the final drop-off, earns a flat 1 Ride Token for each such passenger, whatever its length or location. The exception is the first passenger of an outbound trip: if that passenger leaves early, for example because the driver stopped just outside the confirmation radius of the drop-off point and the ride had to be ended as an early drop-off, the passenger is priced like a regular rider and the award is calculated from the distance actually driven to where the passenger got off. The distance is measured to the actual exit point and not to the requested drop-off point, so a driver cannot claim a full trip by ending a ride shortly after pickup. The first passenger is the one picked up earliest. On inbound trips every early drop-off earns the flat rate. An early passenger paid at the flat rate does not take part in the distance calculation above and does not change anyone else's share. This was chosen because an early passenger's exit point can be any GPS position: when it fell a few meters from another passenger's pick-up, the ratio in Equation~(\ref{eq:extra}) divided by a near-zero gap and produced values of 67 to 101 Ride Tokens for rides that burned only a few tokens' worth of fuel. A trip made only of early drop-offs needs no fuel price or vehicle efficiency.
 
 The ceilings above are enforced on the server. The driver's running total cannot exceed 300 Ride Tokens in the current semester or 1,800 across the program. A ride that would pass a ceiling still completes, but the award is cut to the amount that fits and the excess is forfeited, not carried over; the ledger keeps both the uncapped value and the reason for the cut so that the administrator can see what the trip was really worth. The semester is defined by the dates that the administrator sets on the Semester Period screen. Until those dates are set, only the 1,800 ceiling applies.
+
+The incentive is tied to fuel, so a short or fuel-efficient ride earns little. The safeguards are the regulator that divides the fuel cost by 5, the cap of 300 Ride Tokens per semester, the cap of 1,800 Ride Tokens over the program, and the flat 1 Ride Token for an early drop-off. No minimum ride length exists.
 
 \subsection{Server-side Calculation of Ride Tokens}\label{sec:token-server}
 This subsection explains how the \texttt{calculateRideTokens} Cloud Function applies the formulas of this section. It does not change any formula, number, or decision stated above.
@@ -1372,7 +1378,7 @@ A former LTFRB employee who reviewed the thesis proposal recommended limiting dr
 
 \subsection{Ethical Considerations and Data Management}
 \paragraph{Application data security and retention.}
-Table~\ref{tab:privacy-controls} summarizes the application controls described in this section. The Firestore and Storage rules among them are covered by the rules tests. The retention and withdrawal functions have no automated test of their own and are covered by the system cases on safety and privacy (Appendix~\ref{app:systemcases}). The controls that the researchers carry out by hand, such as the review of the access logs, are described as planned.
+Table~\ref{tab:privacy-controls} summarizes the application controls described in this section. The Firestore and Storage rules among them are covered by the rules tests. The retention and withdrawal functions have no automated test of their own and are covered by the system cases on safety and privacy (Appendix~\ref{app:systemcases}). The controls that the researchers carry out by hand, such as consulting the access logs, are not covered by automated tests.
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.62\textwidth}|}
 \caption{Privacy and Security Controls in SanCarGo}\label{tab:privacy-controls}\\
@@ -1477,7 +1483,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 \end{footnotesize}
 
 \subsection[Data Flow, Storage, and Access]{Data Flow, Storage, and Access}\label{sec:dataflow}
-\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase, which provides Authentication, Firestore, Cloud Storage, and Cloud Functions, the Google Maps Platform for route and place requests, and Google Forms for the surveys, and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the researchers will review the access logs every week during the testing. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
+\textit{Data flow and monitoring.} Figure~\ref{fig:dataflow} shows what is sent, to whom, and where it is processed. Data move only between the participant's phone, Firebase, which provides Authentication, Firestore, Cloud Storage, and Cloud Functions, the Google Maps Platform for route and place requests, and Google Forms for the surveys, and are viewed by the researchers through the administrator screens and Google accounts. Access to the Firebase project and to the Google Forms is logged by the platforms, and the logs are available to the researchers at any time. The researchers do not review them on a fixed schedule. Data are shared with no one outside the research team and the service providers above. In case of unauthorized disclosure, the researchers stop the access, inform the adviser and the Research Ethics Committee, and inform the affected participants.
 
 \begin{figure}[htbp]
 \centering
@@ -1487,7 +1493,7 @@ System and access logs; incident log & Researchers; participants in an incident 
 
 \textit{Storage.} Digital research data are stored in Firebase (Google Cloud) and in the researchers' Google accounts, and downloaded files are kept only in a closed, password-protected folder on the researchers' laptops, which are locked with a password and are not shared. No identifiable research data are kept on removable media such as memory sticks. Backups are made only inside the same accounts. Credentials and encryption keys are kept out of the source code and are restricted to the researchers. Local copies in the phones of the participants (the application cache) are cleared at the end of the testing. Signed paper forms are scanned and kept in a closed folder.
 
-\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs are to be reviewed as stated above. Multi-factor sign-in for administrator accounts is not enabled, and it is recommended before wider release.
+\textit{Access.} Table~\ref{tab:access} shows who may access what. Permissions follow the least-privilege principle, and the access logs can be consulted at any time, as stated above. Multi-factor sign-in for administrator accounts is not enabled, and it is recommended before wider release.
 
 \begin{footnotesize}
 \begin{longtable}{p{0.28\textwidth}p{0.66\textwidth}}

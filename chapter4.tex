@@ -489,6 +489,10 @@ Table~\ref{tab:measure} gives the measurements recorded during system testing. R
     \par\smallskip{\footnotesize Emulator: Google Pixel 8 Pro. Android: Samsung Galaxy A06 5G. iOS 1: iPhone 17. iOS 2: iPhone 15 Pro Max. App size is that of the release build, read from each phone's storage settings.}
 \end{table}
 
+The installed app is about 197--199 MB. Part of this is the bundled mood-detection models and the two inference runtimes they need. The size was not broken down further.
+
+No response-time target was set in advance and no load test was run. Performance was observed only during the system, beta and user acceptance tests.
+
 \subsection{Exit Criteria and Coverage of the Key Features}\label{sec:alpha-exit}
 Table~\ref{tab:exit-assessed} reads each exit criterion of the plan (Section~\ref{sec:phases}) against the results reported above. All six can be read from these results. The two criteria on open defects rest on the retrospective defect log of Appendix~\ref{app:defects}, which was compiled from the commit history after testing and covers fixes from 1 November 2026 onward, so a defect fixed before the first November commit of 7 November may be missing from it. Defects were rated Critical, which is data loss, a safety or security problem, or a core flow that cannot be completed, or Major, Minor, or Cosmetic, as defined in Section~\ref{sec:phases}. The log holds 21 defects: none Critical, six Major, and fifteen Minor, and all were fixed (Table~\ref{tab:def-summary}).
 

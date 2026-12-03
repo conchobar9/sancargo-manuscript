@@ -24,7 +24,7 @@ To achieve this goal, the project has the following objectives:
 
 \section{Scope and Limitations}\label{sec:scope}
 \subsection{Scope}
-This project covers the development and testing of SanCarGo, a ridesharing mobile application for Android and iOS intended for students traveling to and from the University of San Carlos - Talamban Campus (USC-TC). Trips to and from the Downtown Campus are excluded. Only gasoline- and diesel-powered cars and motorcycles are supported; pure electric vehicles are excluded. The application supports two trip types:
+This project covers the development and testing of SanCarGo, a ridesharing mobile application for Android and iOS intended for students traveling to and from the University of San Carlos - Talamban Campus (USC-TC). Trips to and from the Downtown Campus are excluded. Only gasoline- and diesel-powered cars and motorcycles are supported; pure electric vehicles are excluded. SanCarGo is software only. It needs no new hardware and runs on the phones that students already own. The application supports two trip types:
 \begin{itemize}
     \item \textbf{Inbound:} a student-driver picks up student-passengers at pickup points along the route to USC-TC.
     \item \textbf{Outbound:} a student-driver leaves USC-TC and drops off passengers at points along the route to the driver's destination.
@@ -45,6 +45,7 @@ Access is limited to verified USC students and administrators, and no money is e
     \item \textbf{Platform and distribution.} The application is not released on Google Play or the App Store. The iOS test devices use free Apple IDs, which cannot receive push notifications (Section~\ref{sec:install}).
     \item \textbf{Safety features.} Incident reports and emergency alerts reach administrators through the admin dashboard. Neither contacts emergency services or other emergency contacts (Section~\ref{sec:safety}).
     \item \textbf{Mood AI.} The mood AI is evaluated on data and in a small rating check on car recordings, so its labels are not validated as a measure of how students perceive the sound in a car. Battery use is not measured.
+    \item \textbf{Accessibility.} No accessibility evaluation (for example WCAG or screen-reader testing) was done.
 \end{itemize}
 
 \section{Significance of the Study}
