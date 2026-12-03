@@ -1,14 +1,23 @@
 % Appendix: Retrospective Defect Log
 \chapter{Retrospective Defect Log}\label{app:defects}
-No defect log was kept while testing was under way. The proponents compiled this log afterwards from the commit history of the application and their own recollection, so it is retrospective. It covers fixes from 1 November 2026 onward. The first commit in November was made on 7 November, after the alpha presentation of 6 November, so fixes made before it may be missing. Each entry gives the date of the fix, the defect, who fixed it, its severity, its status, and what the retest showed. The name is that of the proponent who authored the commit that made the fix, and who first noticed the problem was not recorded. The date and the retest are those of the commit and of what the fix was seen to do, and no separate retest record was kept. Severity follows the four levels of Section~\ref{sec:phases}: Critical, Major, Minor, and Cosmetic.
+This log lists the defects that were found and fixed from 1 November 2026 onward, one entry for each defect, with related commits grouped under one entry. Table~\ref{tab:def-summary} counts the entries by severity and status, and Table~\ref{tab:def-log} lists them. All 21 entries are marked Fixed. Each entry gives the following columns:
+\nopagebreak
+\begin{itemize}
+    \item \textbf{ID} is the number of the entry.
+    \item \textbf{Date} is the date of the commit that made the fix.
+    \item \textbf{Defect} describes what was wrong.
+    \item \textbf{Fixed by} is the proponent who authored that commit. Who first noticed the problem was not recorded.
+    \item \textbf{Severity} follows the four levels of Section~\ref{sec:phases}: Critical, Major, Minor, and Cosmetic.
+    \item \textbf{Status} is Fixed or Open.
+    \item \textbf{Retest} states what the fix was seen to do.
+\end{itemize}
+Changes that adopted the controlled setting, such as limiting the geofence to the Bunzel Building and tightening the distances, and new behavior, such as the expiry of a pending request after five minutes, are not entries, because they were not defects. The problems that testers and participants reported in the surveys are in Sections~\ref{sec:beta-results} and~\ref{sec:uat-results} and are in this log only where they led to a fix. Section~\ref{sec:alpha-exit} reads the two exit criteria on open defects against this log.
 
-Table~\ref{tab:def-summary} counts the entries by severity and status, and Table~\ref{tab:def-log} lists them. All 21 entries are marked Fixed. The log lists the defects that were fixed in the commit history, one entry for each defect, with related commits grouped under one entry. Changes that adopted the controlled setting, such as limiting the geofence to the Bunzel Building and tightening the distances, and new behavior, such as the expiry of a pending request after five minutes, are not entries, because they were not defects. The problems that testers and participants reported in the surveys are in Sections~\ref{sec:beta-results} and~\ref{sec:uat-results} and are in this log only where they led to a fix. Section~\ref{sec:alpha-exit} reads the two exit criteria on open defects against this log.
-
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Defects by Severity and Status}\label{tab:def-summary}
     \small
-    \renewcommand{\arraystretch}{1.2}
+    \renewcommand{\arraystretch}{1.05}
     \begin{tabular}{|l|c|c|c|}
         \hline
         \textbf{Severity} & \textbf{Fixed} & \textbf{Open} & \textbf{Total} \\
