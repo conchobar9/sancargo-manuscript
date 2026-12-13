@@ -84,9 +84,9 @@ SanCarGo provides features for requesting, coordinating, and monitoring shared r
     \item \textbf{Destination selection and early drop-off}: For an outbound trip, the driver can select a destination through place search or a map pin. The normal drop-off confirmation requires the driver to be within the drop-off distance of the passenger's destination (Table~\ref{tab:rules-by-setting}); early drop-off is handled separately.
     \item \textbf{Ride history, feedback, and reports}: Users can review ride records and submit ratings or reports through the application.
     \item \textbf{Mood-based matching}: Passengers choose the moods they accept, and the driver's phone rates the sound in the car as Lively, Calm, or Quiet (Section~\ref{sec:ai}). The mood is applied as a filter when a driver accepts a request.
-    \item \textbf{Ride Tokens and CES points}: For student drivers, the system tracks accumulated Ride Tokens and shows their CES point equivalent (Section~\ref{sec:tokens}), where 100 Ride Tokens equal 1 CES point. The CES Office credits the actual CES points, which rewards the contribution of the driver to shared transportation.
+    \item \textbf{Ride Tokens and CES points}: For student drivers, the system tracks accumulated Ride Tokens and shows their CES point equivalent (Section~\ref{sec:tokens}), where 100 Ride Tokens equal 1 CES point. A driver can see the full history in the Ride Token History and download it as a PDF Token Ledger (Section~\ref{sec:token-ledger}). The CES Office credits the actual CES points, which rewards the contribution of the driver to shared transportation.
     \item \textbf{Emergency alert}: The application provides an alert that records the event and notifies administrators. It should not be described as a direct connection to emergency responders.
-    \item \textbf{Account verification and administration}: Registration requires verification and administrative review. Administrators can review registrations, manage users and ride points, review Ride Token claims, set the fuel price and semester period that drive the Ride Token system, and examine reports and ride records.
+    \item \textbf{Account verification and administration}: Registration requires verification and administrative review. Administrators can review registrations, manage users and ride points, review Ride Token claims and view a driver's Token Ledger, set the fuel price and semester period that drive the Ride Token system, and examine reports and ride records.
     \item \textbf{Connectivity and error handling}: The application indicates loss of connectivity and records supported errors through Firebase Crashlytics. Server-dependent actions, including request creation and acceptance, require a connection.
 \end{itemize}
 These features support ride coordination and administrative oversight. Their presence alone does not establish improved safety, reduced emissions, or reduced travel costs; such outcomes require separate evidence.
@@ -134,7 +134,9 @@ User Registration and Login  & \cmark & \cmark & -- \\
         
         Approve/Deny Registrations & \xmark & \xmark & \cmark \\ 
         Manage Rides and Users & \xmark & \xmark & \cmark \\ 
+        View Own Ride Token History, Download Token Ledger & \xmark & \cmark & \xmark \\ 
         Review Ride Token Claims & \xmark & \xmark & \cmark \\ 
+        View a Driver's Token Ledger (no download) & \xmark & \xmark & \cmark \\ 
         Manage Ride Points, Fuel Price, Semester, App Settings & \xmark & \xmark & \cmark \\
         View Ride Records (subject to access rules) & \cmark & \cmark & \cmark \\
         Suspend/Remove Users & \xmark & \xmark & \cmark \\ 
@@ -873,10 +875,10 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 \begin{figure}[htbp]
     \centering
     \uishot[0.22\textwidth]{after-driver-complete}{(a) Driver completion screen}\hfill
-    \uishot[0.22\textwidth]{after-token-history}{(b) Token History, Approved filter}\hfill
+    \uishot[0.22\textwidth]{ledger-history-claims}{(b) Ride Token History, claims}\hfill
     \uishot[0.22\textwidth]{admin-fuel-price}{(c) Admin Fuel Price}\hfill
     \uishot[0.22\textwidth]{fig-token-period}{(d) Admin Semester Period}
-    \caption[Screens of the Ride Token system]{Screens of the Ride Token system. (a) The driver's completion screen shows the award as pending administrator review. (b) The driver's Token History with the Approved filter on shows three approved claims with their amounts, status, and dates. (c) The admin Fuel Price screen shows the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button. (d) The admin Semester Period screen with the dates set for the 2026 First Semester}
+    \caption[Screens of the Ride Token system]{Screens of the Ride Token system. (a) The driver's completion screen shows the award as pending administrator review. (b) The driver's Ride Token History lists the claims of each semester with the ride, the amount, the status, and the date. (c) The admin Fuel Price screen shows the current gasoline and diesel prices, the week covered, the basis used, the last sync, and the Refresh now button. (d) The admin Semester Period screen with the dates set for the 2026 First Semester}
     \label{fig:ui-token}
 \end{figure}
 
@@ -903,6 +905,36 @@ A parsed price must be a positive number under PHP 300 per liter. If the page, t
 
 \textit{Verification.} An automated script of 105 checks covers the arithmetic. It reproduces the worked examples of this section, the equal split, the flat early drop-off, the rule for the first passenger, and the ceilings.
 
+
+\subsection{The Token Ledger}\label{sec:token-ledger}
+The panel required that a driver be able to see the history of the Ride Tokens for as long as the driver has an account, and to take it out of the application. The Token Ledger is the response to this requirement. It is not a separate store. The ledger is the set of Ride Token claims that the calculation of Section~\ref{sec:token-server} already writes, so nothing new is stored elsewhere and the security rules did not change: a claim can be read by the driver who earned it and by administrators.
+
+\textit{The driver's view.} A \textbf{Ride Token History} button on the Profile and Rewards screen opens the history (Figure~\ref{fig:ui-ledger}). It replaced the earlier screen that generated a CES certificate image. From top to bottom, the screen shows the progress of the driver against the program ceiling of 1,800 Ride Tokens and the semester ceiling of 300 Ride Tokens with their CES point equivalents, the totals of the previous semesters, a \textbf{Download Token Ledger} button, and then every claim grouped by semester, with the ride that it was for and its status of Pending Review, Approved, or Dismissed. The screen is read only. Approving and dismissing claims stay with the administrator.
+
+\textit{The PDF.} The Token Ledger is built on the phone from the same data that the screen shows, with one tap and no choice of format. It has three parts: a summary with the approved Ride Tokens, the CES points, the number of approved rides, and a table of the semesters against the semester ceiling; a grand total; and the approved rides listed by semester, each semester with a subtotal and a running total. Only approved claims are listed, and a note states how many pending or dismissed claims are not counted. The CES points in the summary and in the grand total are whole points, rounded down, because the CES Office credits whole points only. The grand total is rounded from all the approved tokens together, so it can be higher than the semester rows added up, and a footnote of the PDF says so. The screens keep two decimals. The file is saved to the Downloads folder on Android, or to the application's folder that appears in the Files application on iOS. The PDF is only the proof. Claiming the CES points happens at the CES Office, outside the application.
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{ledger-profile}{(a) Profile and Rewards}\hfill
+    \uishot[0.30\textwidth]{ledger-history-top}{(b) Ride Token History}\hfill
+    \uishot[0.30\textwidth]{ledger-pdf}{(c) The Token Ledger PDF, first page}
+    \caption[The driver's Ride Token History and the Token Ledger]{The driver's Ride Token History and the Token Ledger. (a) The Ride Token History button on the Profile and Rewards screen. (b) The history, with the progress against the two ceilings, the previous semesters, and the Download Token Ledger button. (c) The first page of the downloaded PDF}
+    \label{fig:ui-ledger}
+\end{figure}
+
+\textit{The administrator's view.} A Users list under Records and Setup shows the approved accounts, which can be filtered to all users, passengers, or drivers, with the total of the approved Ride Tokens of each driver. Opening a driver, or pressing \textbf{View Token Ledger} on a pending claim of the Token Claims screen, opens the same ledger on the screen, read only (Figure~\ref{fig:ui-ledger-admin}). Administrators have no PDF. The download is for the driver.
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.30\textwidth]{admin-users}{(a) Users, Drivers filter}\hspace{2em}
+    \uishot[0.30\textwidth]{admin-driver-ledger}{(b) A driver's Token Ledger}
+    \caption[The administrator's view of the Token Ledger]{The administrator's view of the Token Ledger. (a) The Users list, filtered to drivers, with the approved total of each driver. (b) A driver's ledger on the screen, without a download}
+    \label{fig:ui-ledger-admin}
+\end{figure}
+
+\textit{What each claim keeps.} A history that lasts as long as the account cannot depend on records that are deleted earlier. The ride records are deleted after twelve months, and the semester setting holds only the current term. For this reason, the calculation of Section~\ref{sec:token-server} saves, on each claim, a label of the ride (for example, the direction and the pickup and drop-off points), the direction, the semester with its dates, and the date on which the links to the passengers expire. The claims are grouped by semester with the dates that the administrator sets on the Semester Period screen when they cover the claim, and otherwise with the USC calendar, in which the first semester runs from August to December, the second semester from January to May, and the summer from June to July, in Manila time. Groups are keyed by the calendar term, so a claim that carries the administrator's label and a claim that carries the calendar label of the same term fall in one group. The calendar rule is written once on the phone and once on the server, and a verification script and a Flutter test check that the two agree.
+
+\textit{Retention.} The claims are kept for as long as the account exists. After twelve months, the scheduled function removes only the fields that point to a passenger, so that the history and the 1,800 ceiling stay correct without keeping a link to another person (Section~\ref{sec:dataflow}). Withdrawing the account deletes the claims after the anonymous aggregate (amount, status, and dates) is archived.
 
 \subsection{Example Scenarios}\label{sec:token-scenarios}
 
@@ -1203,7 +1235,7 @@ Figure~\ref{fig: passenger menu} shows the user flow for the Passenger Menu. The
 
 \subsection{After the Ride}
 \label{sec:flow-after}
-Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-token}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Token History (Figure~\ref{fig:ui-token}b). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}a). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}b). Either user can report a problem, and an emergency button is available during a ride; Figure~\ref{fig:ui-after}c and d show it, and Section~\ref{sec:uat-safety} states what it does and does not do.
+Figures~\ref{fig:after-driver} and~\ref{fig:after-passenger} show what happens when a trip ends. For the driver, the application records the ride, and the server measures the route and calculates the Ride Tokens; the client sends only the trip identifier and never a distance or a fuel price (Section~\ref{sec:tokens}). The completion screen shows the award as pending administrator review (Figure~\ref{fig:ui-token}a). An administrator checks each claim with its per-passenger breakdown, and the result appears in the driver's Ride Token History (Figure~\ref{fig:ui-token}b), from which the driver can download the Token Ledger (Section~\ref{sec:token-ledger}). Passengers see a completion screen with an optional rating of the driver, which can also be given later from Ride Records (Figure~\ref{fig:ui-after}a). The matched pair can keep chatting for a short time after the ride (Figure~\ref{fig:ui-after}b). Either user can report a problem, and an emergency button is available during a ride; Figure~\ref{fig:ui-after}c and d show it, and Section~\ref{sec:uat-safety} states what it does and does not do.
 
     \flowsplit{Driver After the Ride}{fig:after-driver}{Driver After}
 
@@ -1227,7 +1259,8 @@ Figure~\ref{fig: admin menu} shows the Admin Menu. The administrator signs in wi
 \begin{itemize}
     \item Registrations: Admins view, approve, or deny registration requests, giving a reason when denying. Student drivers must submit essential documents such as the driver's license, OR/CR, and proof of university enrollment, which admins verify before granting access. Admins can also suspend and reinstate accounts, reset access, or update user details based on flagged behavior or violations.
     \item Reports: Admins receive and review reports from passengers and drivers, flag critical issues, and take appropriate action. A separate list shows the emergency alerts that users have raised.
-    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim.
+    \item Users: Admins see the approved accounts, filtered to all users, passengers, or drivers, with the Ride Token total of each driver, and can open a driver's Token Ledger on the screen (Section~\ref{sec:token-ledger}).
+    \item Token Claims: Admins review each Ride Token award together with the recorded distances and the per-passenger breakdown. The screen re-derives the award from the recorded distances and flags the claim when the figures do not match, and the administrator approves or dismisses the claim. A View Token Ledger button opens the ledger of the driver who made the claim.
     \item Ride Logs: The system stores the final record of each ride. Admins use these logs, grouped by trip and filtered by period and direction, to review ride history and ensure compliance with guidelines (Figure~\ref{fig:ui-ridelogs}).
     \item Ride Points: Admins maintain the approved pickup and drop-off points.
     \item Fuel Price and Semester Period: Admins check or refresh the DOE fuel price and its sync status, and set the dates of the semester that applies the 300-token cap.
@@ -1392,7 +1425,7 @@ Ride requests and acceptance & Server-side Cloud Functions handle request creati
 Registration documents & Cloud Storage rules restrict access and uploads by declared content type and size. \\ \hline
 Driver location and route & The driver-availability record may store location and a notification route; database rules and server functions govern access and processing. \\ \hline
 Participant and vehicle details & A trigger sets a ten-day expiry for selected fields; a scheduled function removes them after expiry. Other identifiers may remain. \\ \hline
-Selected operational records & A scheduled function processes eligible records after twelve months in batches. \\ \hline
+Selected operational records & A scheduled function processes eligible records after twelve months in batches. Ride Token claims are kept for the life of the account, and only the fields that point to a passenger are removed. \\ \hline
 Account withdrawal & An authenticated function deletes specified records subject to ride-status checks; selected aggregate fields are retained without a direct user identifier. \\ \hline
 \end{longtable}}
 
@@ -1402,7 +1435,7 @@ Firebase Authentication identifies signed-in users. Firestore Security Rules res
 
 Registration documents are stored in Cloud Storage under the applicant’s identifier. The source rules allow the applicant and approved administrators to read them and restrict uploads to files with a declared PDF, JPEG, or PNG content type and a size of no more than 5~MB. Replacement and deletion are restricted according to the registration state.
 
-A scheduled function processes selected operational records after twelve months, including rides, reports, ratings, emergency events, and completed or cancelled requests. Processing occurs in batches, so deletion is not necessarily immediate at the twelve-month mark. A trigger sets a ten-day expiry for selected participant profile and driver vehicle details when a ride record is created; the scheduled job removes those fields after expiry. Other identifiers may remain until later deletion, so removing these fields does not make the entire ride record anonymous.
+A scheduled function processes selected operational records after twelve months, including rides, reports, ratings, emergency events, and completed or cancelled requests. Processing occurs in batches, so deletion is not necessarily immediate at the twelve-month mark. A trigger sets a ten-day expiry for selected participant profile and driver vehicle details when a ride record is created; the scheduled job removes those fields after expiry. Other identifiers may remain until later deletion, so removing these fields does not make the entire ride record anonymous. Ride Token claims are the exception to the twelve-month rule: they are kept for as long as the driver's account exists, so that the driver can keep and download the Token Ledger (Section~\ref{sec:token-ledger}), and at twelve months the function removes only the fields that point to a passenger.
 
 Account withdrawal requires authentication and is refused while the user has a pending, accepted, or active ride. The implemented withdrawal function removes the authentication account, uploaded registration documents, profile, and specified associated records. It retains selected aggregate fields without a direct user identifier; this alone does not establish that the retained data cannot be re-identified. These descriptions reflect the source code; the deployed configuration, deletion behavior, backups, and access controls should be verified through testing before being reported as confirmed outcomes.
 
@@ -1475,7 +1508,7 @@ Consent: online tick box, and signed paper form (UAT participants) & All partici
 USC ID, study load; driver's license, OR/CR, MVP, helmet proof & UAT participants & Verification of eligibility & Firebase Cloud Storage; readable only by the participant and administrators; PDF, JPEG, or PNG up to 5 MB & Until the user deletes the account \\ \hline
 Account profile and vehicle details & UAT participants & Operating the application & Firebase Firestore, pseudonymous ID, Security Rules, AES-256 at rest, TLS 1.3 in transit & Until the user deletes the account \\ \hline
 Precise location (GPS) during an active ride & UAT participants & Ride matching and live tracking & A driver's latest position and planned route are held in the driver's availability record in Firestore while the driver is available, and are deleted when the driver goes offline or finishes the trip. A passenger's position is used to check the request and is not saved. No continuous track of a trip is kept, and the researchers do not collect or analyze location tracks. The position where an early drop-off is requested is kept with the request and the ride record. & Availability record: until the driver goes offline or finishes the trip. Early drop-off position: 12 months with the ride record. \\ \hline
-Ride history: labels of the pickup and drop-off points, timestamps, Ride Token records & UAT participants & Token computation and evaluation & Firebase Firestore, pseudonymous ID; names and vehicle details removed from the ride record 10 days after completion; the anonymous token record (amount, status, dates) is kept for the results & 12 months after the ride, then deleted \\ \hline
+Ride history: labels of the pickup and drop-off points, timestamps, Ride Token records & UAT participants & Token computation and evaluation & Firebase Firestore, pseudonymous ID; names and vehicle details removed from the ride record 10 days after completion; the token record (amount, status, dates, ride label) is kept so that the driver keeps the Token Ledger and for the results & For the life of the account; 12 months after the ride, the fields that point to a passenger are removed \\ \hline
 Microphone audio sample (drivers) & Student-drivers & Mood classification & Processed in the phone and not stored or sent; only the mood label is used & Not retained \\ \hline
 Feedback responses (tester code for beta testers only) & Beta testers; UAT participants & Evaluation of the application & Google Forms, no names or emails; exported to a password-protected file & 3 years after the study, then deleted \\ \hline
 System and access logs; incident log & Researchers; participants in an incident & Security and safety follow-up & Firebase and Google Cloud logs; incident log with code, date, and short description only & Logs: under the Firebase and Google Cloud retention settings; incident log: 3 years after the study, then deleted \\ \hline
