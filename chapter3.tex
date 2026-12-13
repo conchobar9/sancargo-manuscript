@@ -911,15 +911,22 @@ The panel required that a driver be able to see the history of the Ride Tokens f
 
 \textit{The driver's view.} A \textbf{Ride Token History} button on the Profile and Rewards screen opens the history (Figure~\ref{fig:ui-ledger}). It replaced the earlier screen that generated a CES certificate image. From top to bottom, the screen shows the progress of the driver against the program ceiling of 1,800 Ride Tokens and the semester ceiling of 300 Ride Tokens with their CES point equivalents, the totals of the previous semesters, a \textbf{Download Token Ledger} button, and then every claim grouped by semester, with the ride that it was for and its status of Pending Review, Approved, or Dismissed. The screen is read only. Approving and dismissing claims stay with the administrator.
 
-\textit{The PDF.} The Token Ledger is built on the phone from the same data that the screen shows, with one tap and no choice of format. It has three parts: a summary with the approved Ride Tokens, the CES points, the number of approved rides, and a table of the semesters against the semester ceiling; a grand total; and the approved rides listed by semester, each semester with a subtotal and a running total. Only approved claims are listed, and a note states how many pending or dismissed claims are not counted. The CES points in the summary and in the grand total are whole points, rounded down, because the CES Office credits whole points only. The grand total is rounded from all the approved tokens together, so it can be higher than the semester rows added up, and a footnote of the PDF says so. The screens keep two decimals. The file is saved to the Downloads folder on Android, or to the application's folder that appears in the Files application on iOS. The PDF is only the proof. Claiming the CES points happens at the CES Office, outside the application.
+\textit{The PDF.} The Token Ledger (Figure~\ref{fig:ui-ledger-pdf}) is built on the phone from the same data that the screen shows, with one tap and no choice of format. It has three parts: a summary with the approved Ride Tokens, the CES points, the number of approved rides, and a table of the semesters against the semester ceiling; a grand total; and the approved rides listed by semester, each semester with a subtotal and a running total. Only approved claims are listed, and a note states how many pending or dismissed claims are not counted. The CES points in the summary and in the grand total are whole points, rounded down, because the CES Office credits whole points only. The grand total is rounded from all the approved tokens together, so it can be higher than the semester rows added up, and a footnote of the PDF says so. The screens keep two decimals. The file is saved to the Downloads folder on Android, or to the application's folder that appears in the Files application on iOS. The PDF is only the proof. Claiming the CES points happens at the CES Office, outside the application.
 
 \begin{figure}[htbp]
     \centering
     \uishot[0.30\textwidth]{ledger-profile}{(a) Profile and Rewards}\hfill
-    \uishot[0.30\textwidth]{ledger-history-top}{(b) Ride Token History}\hfill
-    \uishot[0.30\textwidth]{ledger-pdf}{(c) The Token Ledger PDF, first page}
-    \caption[The driver's Ride Token History and the Token Ledger]{The driver's Ride Token History and the Token Ledger. (a) The Ride Token History button on the Profile and Rewards screen. (b) The history, with the progress against the two ceilings, the previous semesters, and the Download Token Ledger button. (c) The first page of the downloaded PDF}
+    \uishot[0.30\textwidth]{ledger-history-top}{(b) Ride Token History, top}\hfill
+    \uishot[0.30\textwidth]{ledger-history-claims}{(c) Ride Token History, claims}
+    \caption[The driver's Ride Token History]{The driver's Ride Token History. (a) The Ride Token History button on the Profile and Rewards screen. (b) The top of the history, with the progress against the two ceilings, the previous semesters, and the Download Token Ledger button. (c) The same screen scrolled down, with the claims grouped by semester, each with its ride, amount, status, and date}
     \label{fig:ui-ledger}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \uishot[0.42\textwidth]{ledger-pdf}{The Token Ledger PDF, first page}
+    \caption[The Token Ledger PDF]{The first page of the downloaded Token Ledger PDF, with the Summary, the Grand total, and the start of the approved rides. The CES Points show 0 of 18 because the CES Points in the Summary and the Grand total are whole points, rounded down, and the approved total of this test account, 43.43 Ride Tokens, is under 100. The app screens show the same total with two decimals, 0.43 of 18}
+    \label{fig:ui-ledger-pdf}
 \end{figure}
 
 \textit{The administrator's view.} A Users list under Records and Setup shows the approved accounts, which can be filtered to all users, passengers, or drivers, with the total of the approved Ride Tokens of each driver. Opening a driver, or pressing \textbf{View Token Ledger} on a pending claim of the Token Claims screen, opens the same ledger on the screen, read only (Figure~\ref{fig:ui-ledger-admin}). Administrators have no PDF. The download is for the driver.
