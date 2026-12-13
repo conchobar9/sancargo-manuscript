@@ -36,3 +36,17 @@ All four are full-frame 1280x2856, the same crop as the 640x1428 files in images
 | do-requests.png | RETAKE | Replaces images/ui/do-requests.png: Driver Outbound, Available on, Live location + Quiet pills, AI disclaimer, two pending requests from USC-TC Bunzel Lobby (to USC TC PORTAL, "on your route") |
 | driver-mood-off.png | NEW | images/ui/driver-mood-off.png: microphone denied, Available on, pill "Mood sensing off — microphone permission not allowed." |
 | driver-mic-consent.png | NEW | images/ui/driver-mic-consent.png: "Sense the ride mood?" dialog with "Without a detected mood, only passengers choosing Any mood can match." Supersedes the stale driver-mood-consent.png |
+
+## Token Ledger figures (2026-12-13 build)
+
+All 1280x2856 full-frame, status bar showing clock and battery only. Names and USC emails of real accounts are blurred.
+
+| File | Where to place it |
+|---|---|
+| ledger-profile.png | Driver Profile & Rewards with the Ride Token History button |
+| ledger-history-top.png | Ride Token History: Progress (43.43 / 1,800; 29.78 / 300), Previous semesters, Download Token Ledger |
+| ledger-history-claims.png | Same screen scrolled: claims by semester with Pending Review, Approved and Dismissed pills, ride, amount, date |
+| ledger-pdf.png | Page 1 of the downloaded PDF at 150 dpi, A4 portrait (1241x1754): Summary, Grand total, start of approved rides. CES Points show 0 because the approved total is under 100 tokens |
+| admin-users.png | Admin Records and Setup > Users, Drivers filter, token total per driver |
+| admin-driver-ledger.png | Admin read-only driver ledger (View only, no download button) |
+Not captured: the optional pending card with View Token Ledger on Token Claims.
